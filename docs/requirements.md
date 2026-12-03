@@ -44,6 +44,8 @@ bottles form a read-only shelf of monthly history.
   remain absent.
 - If an older bottle is still unsealed when the app is reopened, the user must
   seal or purge it before the current bottle can be created.
+- Calendar months, “today,” and transaction date validation use the device’s
+  current local timezone.
 
 ## Actors
 
@@ -75,6 +77,8 @@ bottles form a read-only shelf of monthly history.
    year-month bottle.
 10. If an older bottle is unsealed at startup, the system shall block creation
     of the current bottle until the older bottle is sealed or purged.
+11. The system shall determine calendar month boundaries using the device’s
+    current local timezone.
 
 ### Categories
 
@@ -92,8 +96,8 @@ bottles form a read-only shelf of monthly history.
 1. The system shall allow a user to add a positive expense to exactly one
    unsealed bottle and exactly one non-archived category.
 2. The system shall store amount as integer euro cents in a `Long`.
-3. The system shall default the date to today and allow the user to select a
-   date belonging to the open bottle’s month.
+3. The system shall default the date to today in the device’s local timezone
+   and allow the user to select a date belonging to the open bottle’s month.
 4. The system shall allow editing and deleting transactions while the bottle
    is unsealed.
 5. The system shall make transactions in sealed bottles read-only.
