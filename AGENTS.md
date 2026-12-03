@@ -17,6 +17,26 @@
 5. Set the status to `Agent status: Complete (<agent-or-session>)` only when
    the feature’s acceptance behavior is verified.
 
+## Handling discoveries and new requirements
+
+- Feature specifications are living documents. If implementation or testing
+  reveals a missing clarification, update the current feature’s EARS
+  requirements and tasks, then run another implementation/test iteration.
+- If a discovery changes behavior shared by multiple features, update
+  `docs/requirements.md` first and then update every affected feature file.
+- If a discovery is a bug or an incomplete acceptance condition, fix the
+  existing feature and keep its number.
+- If a request adds a distinct, independently deliverable capability, create
+  the next unused file under `docs/features` (for example
+  `10-export-backup.md`). Never renumber existing features.
+- A new feature may depend on earlier features; state that dependency in its
+  description and tasks.
+- If a completed feature needs new behavior later, prefer a new follow-up
+  feature. Reopen the old feature only when the original acceptance criteria
+  were wrong or incomplete.
+- Update requirements and feature tasks before implementation when the change
+  is known. Do not silently change behavior only in code.
+
 ## Engineering rules
 
 - Store money only as integer euro cents in `Long`; format euros only at the UI

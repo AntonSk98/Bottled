@@ -11,6 +11,8 @@ open-bottle state for the current calendar month.
   flow requiring a capacity in euro cents.
 - When setup completes, the system shall create one unsealed bottle for the
   current calendar month.
+- The system shall determine the current calendar month and “today” using the
+  device’s local timezone.
 - While a bottle is unsealed, the system shall show its month and allow its
   capacity to be increased or decreased.
 - If capacity or spending changes, the system shall derive remaining and
@@ -25,4 +27,3 @@ Agent status: Unassigned
 - [ ] Add the open bottle entity, DAO, repository, and ViewModel state.
 - [ ] Add capacity editing with integer-cent validation.
 - [ ] Implement pure remaining/overflow calculations and unit tests.
-
