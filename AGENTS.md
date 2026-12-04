@@ -13,8 +13,12 @@
    `Agent status: In progress (<agent-or-session>)`.
 3. Mark each task `[~]` while actively working on it and `[x]` when verified.
    Return incomplete tasks to `[ ]` and explain the blocker below the task.
-4. After implementation, run the smallest relevant JVM build or test command.
-5. Set the status to `Agent status: Complete (<agent-or-session>)` only when
+4. Update the selected feature's requirements and tasks when acceptance
+   behavior changes; update `docs/requirements.md` and every affected feature
+   file when behavior is shared. Keep feature files focused on specifications
+   and task tracking; do not add implementation notes unless requested.
+5. After implementation, run the smallest relevant JVM build or test command.
+6. Set the status to `Agent status: Complete (<agent-or-session>)` only when
    the feature’s acceptance behavior is verified.
 
 ## Handling discoveries and new requirements
@@ -47,7 +51,12 @@
 - Reuse existing Android, Kotlin, and project patterns instead of inventing
   custom abstractions or replacing standard library/framework behavior.
 - Document public or non-obvious behavior briefly and explain decisions rather
-  than narrating obvious code. Keep documentation accurate as behavior changes.
+  than narrating obvious code. Add concise KDoc to public Kotlin classes,
+  interfaces, and non-obvious APIs. Keep documentation accurate as behavior
+  changes.
+- Put Kotlin API and implementation documentation in KDoc rather than
+  duplicating implementation details in feature specifications. Update
+  requirements and affected feature files when acceptance behavior changes.
 - Prefer existing dependencies and the version catalog. Ask before adding a
   new library.
 - Do not add network code, cloud SDKs, accounts, analytics, ads, bank APIs, or

@@ -1,4 +1,21 @@
 <resources>
     <string name="app_name">Bottled</string>
     <string name="foundation_placeholder">Deine Flasche beginnt hier.</string>
+    <string name="first_launch_title">Richte deine erste Flasche ein</string>
+    <string name="first_launch_message">Wähle das Budget für deinen Monat.</string>
+    <string name="capacity_input_label">Monatliches Budget</string>
+    <string name="create_bottle">Flasche erstellen</string>
+    <string name="open_bottle_title">Flasche für %1$s</string>
+    <string name="remaining_label">Übrig</string>
+    <string name="capacity_metric_label">Monatsbudget</string>
+    <string name="overflow_label">Überschreitung</string>
+    <string name="capacity_edit_title">Budget anpassen</string>
+    <string name="capacity_edit_description">Du kannst den Betrag im Laufe des Monats erhöhen oder verringern.</string>
+    <string name="save_capacity">Budget speichern</string>
+    <string name="amount_error_empty">Gib einen Betrag ein.</string>
+    <string name="amount_error_format">Gib einen gültigen Eurobetrag ein.</string>
+    <string name="amount_error_negative">Der Betrag darf nicht negativ sein.</string>
+    <string name="amount_error_precision">Verwende höchstens zwei Nachkommastellen.</string>
+    <string name="amount_error_large">Der Betrag ist zu groß.</string>
+    <string name="amount_error_open_bottle_exists">Es gibt bereits eine offene Flasche.</string>
 </resources>
