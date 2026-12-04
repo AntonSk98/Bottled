@@ -19,10 +19,10 @@ money conventions, string resources, and test baseline.
 
 ## Tasks
 
-Agent status: Unassigned
+Agent status: Complete (Copilot)
 
-- [ ] Define shared domain value types and money formatting at the UI edge.
-- [ ] Configure Room, KSP, Coroutines, and lifecycle dependencies through the
+- [x] Define shared domain value types and money formatting at the UI edge.
+- [x] Configure Room, KSP, Coroutines, and lifecycle dependencies through the
   version catalog.
-- [ ] Create string-resource structure for English and German.
-- [ ] Add baseline local-JVM test helpers and verify a clean debug build.
+- [x] Create string-resource structure for English and German.
+- [x] Add baseline local-JVM test helpers and verify a clean debug build.
