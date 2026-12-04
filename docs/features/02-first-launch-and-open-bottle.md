@@ -21,9 +21,12 @@ open-bottle state for the current calendar month.
 
 ## Tasks
 
-Agent status: Unassigned
+Agent status: In progress (Copilot)
 
-- [ ] Implement first-launch setup state and validation.
-- [ ] Add the open bottle entity, DAO, repository, and ViewModel state.
-- [ ] Add capacity editing with integer-cent validation.
-- [ ] Implement pure remaining/overflow calculations and unit tests.
+- [x] Implement first-launch setup state and validation.
+- [x] Add the open bottle entity, DAO, repository, and ViewModel state.
+- [x] Add capacity editing with integer-cent validation.
+- [x] Implement pure remaining/overflow calculations and unit tests.
+- [ ] Manually verify first-launch and open-bottle UI behavior.
+  - Blocked: Both screens were visually checked on the connected phone, but
+    amount entry and submission were not manually exercised.
