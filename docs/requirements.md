@@ -82,13 +82,20 @@ bottles form a read-only shelf of monthly history.
 
 ### Categories
 
-1. The system shall allow a user to create a category with a name and curated
-   pastel color.
+1. The system shall allow a user to create a category with a trimmed,
+   non-empty name and a color selected from the curated pastel palette.
 2. The system shall allow a user to rename and recolor a category.
-3. The system shall archive, rather than hard-delete, a category referenced by
+3. The curated category palette shall contain 48 colors, and each color shall
+   be assigned to no more than one category at a time.
+4. When a category is edited, its current color shall remain available to that
+   category, while colors assigned to other categories shall not be selectable.
+5. Archived categories shall continue to reserve their assigned colors.
+6. If no unassigned color remains, the system shall prevent category creation
+   and explain that no colors are available.
+7. The system shall archive, rather than hard-delete, a category referenced by
    any transaction.
-4. The system shall allow an archived category to be restored.
-5. The system shall hide archived categories from new-transaction pickers while
+8. The system shall allow an archived category to be restored.
+9. The system shall hide archived categories from new-transaction pickers while
    retaining their historical transactions and totals.
 
 ### Transactions
