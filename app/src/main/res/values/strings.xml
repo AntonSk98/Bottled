@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Bottled</string>
+    <string name="foundation_placeholder">Your bottle starts here.</string>
 </resources>
