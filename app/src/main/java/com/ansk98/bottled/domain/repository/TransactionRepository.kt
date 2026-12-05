@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 /** Recoverable reason a transaction write was rejected by current bottle or category state. */
 enum class TransactionWriteError {
+    TITLE_REQUIRED,
     BOTTLE_NOT_OPEN,
     CATEGORY_UNAVAILABLE,
     DATE_OUTSIDE_BOTTLE_MONTH,
@@ -21,7 +22,7 @@ interface TransactionRepository {
     /** Emits a bottle's transactions newest first. */
     fun observeTransactions(bottleId: Long): Flow<List<ExpenseTransaction>>
 
-    /** Adds a positive expense to the specified open bottle and active category. */
+    /** Adds a positive expense with a non-blank title to an open bottle and active category. */
     suspend fun createTransaction(
         bottleId: Long,
         categoryId: Long,

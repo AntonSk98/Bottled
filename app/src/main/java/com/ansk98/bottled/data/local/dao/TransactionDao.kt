@@ -45,7 +45,9 @@ interface TransactionDao {
         if (!isTransactionInOpenBottle(transaction.id, transaction.bottleId)) {
             throw TransactionWriteException(TransactionWriteError.BOTTLE_NOT_OPEN)
         }
-        if (!isCategoryAvailable(transaction.categoryId)) {
+        if (!isCategoryAvailable(transaction.categoryId) &&
+            !hasCategory(transaction.id, transaction.categoryId)
+        ) {
             throw TransactionWriteException(TransactionWriteError.CATEGORY_UNAVAILABLE)
         }
         return update(
@@ -107,6 +109,9 @@ interface TransactionDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM categories WHERE id = :categoryId AND isArchived = 0)")
     suspend fun isCategoryAvailable(categoryId: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE id = :transactionId AND categoryId = :categoryId)")
+    suspend fun hasCategory(transactionId: Long, categoryId: Long): Boolean
 
     @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE id = :transactionId)")
     suspend fun transactionExists(transactionId: Long): Boolean

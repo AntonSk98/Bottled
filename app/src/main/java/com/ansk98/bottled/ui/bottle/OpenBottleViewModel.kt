@@ -110,11 +110,12 @@ class OpenBottleViewModel(
     }
 
     /** Updates the current open bottle's capacity after validating the entered euros. */
-    fun updateCapacity(input: String, locale: Locale) {
-        val currentState = _uiState.value as? OpenBottleUiState.Open ?: return
-        when (val result = parseEuroAmountInput(input, locale)) {
+    fun updateCapacity(input: String, locale: Locale): Boolean {
+        val currentState = _uiState.value as? OpenBottleUiState.Open ?: return false
+        return when (val result = parseEuroAmountInput(input, locale)) {
             is EuroAmountInputResult.Invalid -> {
                 _uiState.value = currentState.copy(validationError = result.error)
+                false
             }
             is EuroAmountInputResult.Valid -> {
                 _uiState.value = currentState.copy(validationError = null, isSavingCapacity = true)
@@ -131,6 +132,7 @@ class OpenBottleViewModel(
                         }
                     }
                 }
+                true
             }
         }
     }

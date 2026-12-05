@@ -4,19 +4,28 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.room.Room
 import com.ansk98.bottled.data.local.BottledDatabase
 import com.ansk98.bottled.data.repository.RoomCategoryRepository
@@ -26,6 +35,8 @@ import com.ansk98.bottled.ui.category.CategoryManagementScreen
 import com.ansk98.bottled.ui.category.CategoryManagementViewModel
 import com.ansk98.bottled.ui.bottle.OpenBottleScreen
 import com.ansk98.bottled.ui.bottle.OpenBottleViewModel
+import com.ansk98.bottled.ui.BottledIcon
+import com.ansk98.bottled.ui.BottledIconType
 import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
 import com.ansk98.bottled.ui.theme.BottledTheme
 
@@ -61,44 +72,100 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        )
         setContent {
             BottledTheme {
                 var selectedScreen by rememberSaveable { mutableIntStateOf(0) }
+                var showCategoryManagement by rememberSaveable { mutableStateOf(false) }
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {
-                        NavigationBar {
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.background,
+                            tonalElevation = 0.dp,
+                        ) {
                             NavigationBarItem(
                                 selected = selectedScreen == 0,
-                                onClick = { selectedScreen = 0 },
-                                icon = {},
+                                onClick = {
+                                    selectedScreen = 0
+                                    showCategoryManagement = false
+                                },
+                                icon = {
+                                    BottledIcon(
+                                        BottledIconType.BOTTLE,
+                                        tint = if (selectedScreen == 0) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                },
                                 label = { Text(stringResource(R.string.navigation_bottle)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                ),
                             )
                             NavigationBarItem(
                                 selected = selectedScreen == 1,
-                                onClick = { selectedScreen = 1 },
-                                icon = {},
-                                label = { Text(stringResource(R.string.navigation_categories)) },
+                                onClick = {
+                                    selectedScreen = 1
+                                    showCategoryManagement = false
+                                },
+                                icon = {
+                                    BottledIcon(
+                                        BottledIconType.SHELF,
+                                        tint = if (selectedScreen == 1) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                },
+                                label = { Text(stringResource(R.string.navigation_shelf)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                ),
                             )
                         }
                     },
                 ) { innerPadding ->
                     val contentModifier = Modifier.padding(innerPadding)
-                    if (selectedScreen == 0) {
+                    if (showCategoryManagement) {
+                        CategoryManagementScreen(
+                            viewModel = categoryManagementViewModel,
+                            modifier = contentModifier,
+                        )
+                    } else if (selectedScreen == 0) {
                         OpenBottleScreen(
                             viewModel = openBottleViewModel,
                             transactionViewModel = transactionManagementViewModel,
+                            onManageCategories = {
+                                selectedScreen = 0
+                                showCategoryManagement = true
+                            },
                             modifier = contentModifier,
                         )
                     } else {
-                        CategoryManagementScreen(
-                            viewModel = categoryManagementViewModel,
+                        ShelfPlaceholder(
                             modifier = contentModifier,
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ShelfPlaceholder(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BottledIcon(
+            BottledIconType.SHELF,
+            modifier = Modifier.padding(bottom = 16.dp),
+        )
+        Text(stringResource(R.string.shelf_history_pending))
     }
 }

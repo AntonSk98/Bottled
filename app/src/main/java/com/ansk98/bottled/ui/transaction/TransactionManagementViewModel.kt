@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 /** Recoverable failures from transaction persistence operations. */
 enum class TransactionManagementError {
     STORAGE,
+    TITLE_REQUIRED,
     BOTTLE_NOT_OPEN,
     CATEGORY_UNAVAILABLE,
     DATE_OUTSIDE_BOTTLE_MONTH,
@@ -144,6 +145,15 @@ class TransactionManagementViewModel(
         val state = _uiState.value
         val bottle = state.bottle ?: return false
         if (state.isLoading || state.isSaving) return false
+        if (note.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(amountError = null, inputError = TransactionInputError.TITLE_REQUIRED, operationError = null)
+            }
+            return false
+        }
+        val existingCategoryId = state.transactions
+            .firstOrNull { it.id == transactionId }
+            ?.categoryId
         val parsedAmount = parseEuroAmountInput(amountInput, locale)
         val amount = when (parsedAmount) {
             is EuroAmountInputResult.Invalid -> {
@@ -159,7 +169,8 @@ class TransactionManagementViewModel(
                         date = date,
                         bottleMonth = bottle.yearMonth,
                         categoryId = categoryId,
-                        availableCategoryIds = state.availableCategories.map(Category::id).toSet(),
+                        availableCategoryIds = state.availableCategories.map(Category::id).toSet() +
+                            listOfNotNull(existingCategoryId),
                     )
                 ) {
                     is TransactionInputResult.Invalid -> {
@@ -220,7 +231,8 @@ class TransactionManagementViewModel(
 
     /** Deletes a transaction after the UI has obtained explicit confirmation. */
     suspend fun deleteTransaction(transactionId: Long): Boolean {
-        _uiState.update { it.copy(operationError = null) }
+        if (_uiState.value.isSaving) return false
+        _uiState.update { it.copy(operationError = null, isSaving = true) }
         return try {
             val deleted = transactionRepository.deleteTransaction(transactionId)
             if (!deleted) {
@@ -235,6 +247,8 @@ class TransactionManagementViewModel(
         } catch (_: SQLiteException) {
             _uiState.update { it.copy(operationError = TransactionManagementError.STORAGE) }
             false
+        } finally {
+            _uiState.update { it.copy(isSaving = false) }
         }
     }
 
@@ -257,6 +271,7 @@ class TransactionManagementViewModel(
 }
 
 private fun TransactionWriteException.toManagementError() = when (error) {
+    TransactionWriteError.TITLE_REQUIRED -> TransactionManagementError.TITLE_REQUIRED
     TransactionWriteError.BOTTLE_NOT_OPEN -> TransactionManagementError.BOTTLE_NOT_OPEN
     TransactionWriteError.CATEGORY_UNAVAILABLE -> TransactionManagementError.CATEGORY_UNAVAILABLE
     TransactionWriteError.DATE_OUTSIDE_BOTTLE_MONTH ->

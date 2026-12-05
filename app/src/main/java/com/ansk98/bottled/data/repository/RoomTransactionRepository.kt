@@ -36,7 +36,7 @@ class RoomTransactionRepository(
             bottleId = bottleId,
             categoryId = categoryId,
             amountCents = amountCents.cents,
-            note = note.normalizeNote(),
+            note = note.requireTitle(),
             timestampEpochMillis = timestamp,
         )
         return entity.toDomain(dao.insertIfAllowed(entity))
@@ -58,7 +58,7 @@ class RoomTransactionRepository(
                 bottleId = bottleId,
                 categoryId = categoryId,
                 amountCents = amountCents.cents,
-                note = note.normalizeNote(),
+                note = note.requireTitle(),
                 timestampEpochMillis = timestamp,
             ),
         )
@@ -82,7 +82,9 @@ class RoomTransactionRepository(
         require(amountCents.cents > 0) { "Transaction amount must be positive." }
     }
 
-    private fun String?.normalizeNote(): String? = this?.trim()?.takeIf(String::isNotEmpty)
+    private fun String?.requireTitle(): String =
+        this?.trim()?.takeIf(String::isNotEmpty)
+            ?: throw TransactionWriteException(TransactionWriteError.TITLE_REQUIRED)
 
     private fun TransactionEntity.toDomain(id: Long = this.id) = ExpenseTransaction(
         id = id,
