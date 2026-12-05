@@ -1,0 +1,113 @@
+package com.ansk98.bottled.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import com.ansk98.bottled.data.local.entity.TransactionEntity
+import com.ansk98.bottled.domain.repository.TransactionWriteError
+import com.ansk98.bottled.domain.repository.TransactionWriteException
+import kotlinx.coroutines.flow.Flow
+
+/** Database operations for transactions, guarded by their bottle and category state. */
+@Dao
+interface TransactionDao {
+    /** Emits a bottle's transactions newest first. */
+    @Query(
+        "SELECT * FROM transactions WHERE bottleId = :bottleId " +
+            "ORDER BY timestampEpochMillis DESC, id DESC",
+    )
+    fun observeTransactions(bottleId: Long): Flow<List<TransactionEntity>>
+
+    /** Returns the current open bottle row, if one exists. */
+    @Query("SELECT * FROM monthly_bottles WHERE openSlot = 1 LIMIT 1")
+    suspend fun getOpenBottle(): com.ansk98.bottled.data.local.entity.MonthlyBottleEntity?
+
+    /** Inserts a transaction only while its bottle and category remain writable. */
+    @Transaction
+    suspend fun insertIfAllowed(transaction: TransactionEntity): Long {
+        require(transaction.amountCents > 0) { "Transaction amount must be positive." }
+        if (!isBottleOpen(transaction.bottleId)) {
+            throw TransactionWriteException(TransactionWriteError.BOTTLE_NOT_OPEN)
+        }
+        if (!isCategoryAvailable(transaction.categoryId)) {
+            throw TransactionWriteException(TransactionWriteError.CATEGORY_UNAVAILABLE)
+        }
+        return insert(transaction)
+    }
+
+    /** Updates a transaction only while its original bottle and selected category are writable. */
+    @Transaction
+    suspend fun updateIfAllowed(transaction: TransactionEntity): Boolean {
+        require(transaction.amountCents > 0) { "Transaction amount must be positive." }
+        if (!transactionExists(transaction.id)) return false
+        if (!isTransactionInOpenBottle(transaction.id, transaction.bottleId)) {
+            throw TransactionWriteException(TransactionWriteError.BOTTLE_NOT_OPEN)
+        }
+        if (!isCategoryAvailable(transaction.categoryId)) {
+            throw TransactionWriteException(TransactionWriteError.CATEGORY_UNAVAILABLE)
+        }
+        return update(
+            transactionId = transaction.id,
+            categoryId = transaction.categoryId,
+            amountCents = transaction.amountCents,
+            note = transaction.note,
+            timestampEpochMillis = transaction.timestampEpochMillis,
+        ) > 0
+    }
+
+    /** Deletes a transaction only while its bottle is still open. */
+    @Transaction
+    suspend fun deleteIfAllowed(transactionId: Long): Boolean {
+        if (!transactionExists(transactionId)) return false
+        if (!isTransactionInOpenBottle(transactionId)) {
+            throw TransactionWriteException(TransactionWriteError.BOTTLE_NOT_OPEN)
+        }
+        return delete(transactionId) > 0
+    }
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(transaction: TransactionEntity): Long
+
+    @Query(
+        "UPDATE transactions SET categoryId = :categoryId, amountCents = :amountCents, " +
+            "note = :note, timestampEpochMillis = :timestampEpochMillis " +
+            "WHERE id = :transactionId",
+    )
+    suspend fun update(
+        transactionId: Long,
+        categoryId: Long,
+        amountCents: Long,
+        note: String?,
+        timestampEpochMillis: Long,
+    ): Int
+
+    @Query("DELETE FROM transactions WHERE id = :transactionId")
+    suspend fun delete(transactionId: Long): Int
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM monthly_bottles " +
+            "WHERE id = :bottleId AND openSlot = 1 AND isSealed = 0)",
+    )
+    suspend fun isBottleOpen(bottleId: Long): Boolean
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM transactions t JOIN monthly_bottles b ON b.id = t.bottleId " +
+            "WHERE t.id = :transactionId AND b.openSlot = 1 AND b.isSealed = 0)",
+    )
+    suspend fun isTransactionInOpenBottle(transactionId: Long): Boolean
+
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM transactions t JOIN monthly_bottles b ON b.id = t.bottleId " +
+            "WHERE t.id = :transactionId AND t.bottleId = :bottleId " +
+            "AND b.openSlot = 1 AND b.isSealed = 0)",
+    )
+    suspend fun isTransactionInOpenBottle(transactionId: Long, bottleId: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM categories WHERE id = :categoryId AND isArchived = 0)")
+    suspend fun isCategoryAvailable(categoryId: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE id = :transactionId)")
+    suspend fun transactionExists(transactionId: Long): Boolean
+}

@@ -104,7 +104,9 @@ bottles form a read-only shelf of monthly history.
    unsealed bottle and exactly one non-archived category.
 2. The system shall store amount as integer euro cents in a `Long`.
 3. The system shall default the date to today in the device’s local timezone
-   and allow the user to select a date belonging to the open bottle’s month.
+   when today belongs to the open bottle’s month; otherwise it shall default
+   to the nearest date within that month. The system shall allow the user to
+   select only dates belonging to the open bottle’s month.
 4. The system shall allow editing and deleting transactions while the bottle
    is unsealed.
 5. The system shall make transactions in sealed bottles read-only.
