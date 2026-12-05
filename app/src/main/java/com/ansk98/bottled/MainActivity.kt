@@ -21,10 +21,12 @@ import androidx.room.Room
 import com.ansk98.bottled.data.local.BottledDatabase
 import com.ansk98.bottled.data.repository.RoomCategoryRepository
 import com.ansk98.bottled.data.repository.RoomMonthlyBottleRepository
+import com.ansk98.bottled.data.repository.RoomTransactionRepository
 import com.ansk98.bottled.ui.category.CategoryManagementScreen
 import com.ansk98.bottled.ui.category.CategoryManagementViewModel
 import com.ansk98.bottled.ui.bottle.OpenBottleScreen
 import com.ansk98.bottled.ui.bottle.OpenBottleViewModel
+import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
 import com.ansk98.bottled.ui.theme.BottledTheme
 
 /** Hosts local persistence and the bottle/category screens. */
@@ -34,7 +36,7 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             BottledDatabase::class.java,
             "bottled.db",
-        ).addMigrations(BottledDatabase.MIGRATION_1_2).build()
+        ).addMigrations(BottledDatabase.MIGRATION_1_2, BottledDatabase.MIGRATION_2_3).build()
     }
 
     private val openBottleViewModel: OpenBottleViewModel by viewModels {
@@ -46,6 +48,14 @@ class MainActivity : ComponentActivity() {
     private val categoryManagementViewModel: CategoryManagementViewModel by viewModels {
         CategoryManagementViewModel.Factory(
             RoomCategoryRepository(database.categoryDao()),
+        )
+    }
+
+    private val transactionManagementViewModel: TransactionManagementViewModel by viewModels {
+        TransactionManagementViewModel.Factory(
+            RoomTransactionRepository(database.transactionDao()),
+            RoomCategoryRepository(database.categoryDao()),
+            RoomMonthlyBottleRepository(database.monthlyBottleDao()),
         )
     }
 
@@ -78,6 +88,7 @@ class MainActivity : ComponentActivity() {
                     if (selectedScreen == 0) {
                         OpenBottleScreen(
                             viewModel = openBottleViewModel,
+                            transactionViewModel = transactionManagementViewModel,
                             modifier = contentModifier,
                         )
                     } else {

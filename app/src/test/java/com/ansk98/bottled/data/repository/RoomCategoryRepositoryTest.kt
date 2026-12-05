@@ -204,7 +204,10 @@ class RoomCategoryRepositoryTest {
             context,
             BottledDatabase::class.java,
             databaseName,
-        ).addMigrations(BottledDatabase.MIGRATION_1_2).allowMainThreadQueries().build()
+        ).addMigrations(
+            BottledDatabase.MIGRATION_1_2,
+            BottledDatabase.MIGRATION_2_3,
+        ).allowMainThreadQueries().build()
         try {
             val bottle = upgradedDatabase.monthlyBottleDao().observeOpenBottle().first()
             val upgradedRepository = RoomCategoryRepository(upgradedDatabase.categoryDao())

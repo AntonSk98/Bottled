@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,9 +30,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ansk98.bottled.R
+import com.ansk98.bottled.ui.formatting.EuroAmountInputErrorText
 import com.ansk98.bottled.ui.formatting.EuroAmountInputError
 import com.ansk98.bottled.ui.formatting.formatAsAmountInput
 import com.ansk98.bottled.ui.formatting.formatForUi
+import com.ansk98.bottled.ui.transaction.TransactionManagementSection
+import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -39,10 +43,27 @@ import java.util.Locale
 @Composable
 fun OpenBottleScreen(
     viewModel: OpenBottleViewModel,
+    transactionViewModel: TransactionManagementViewModel,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsState()
+    val transactionState by transactionViewModel.uiState.collectAsState()
     val locale = Locale.getDefault()
+
+    val openState = state as? OpenBottleUiState.Open
+    LaunchedEffect(
+        openState?.bottle?.id,
+        transactionState.bottle?.id,
+        transactionState.totalSpendingCents,
+    ) {
+        if (
+            !transactionState.isLoading &&
+            openState?.bottle?.id != null &&
+            openState.bottle.id == transactionState.bottle?.id
+        ) {
+            viewModel.updateTotalSpending(transactionState.totalSpendingCents)
+        }
+    }
 
     when (val currentState = state) {
         OpenBottleUiState.Loading -> {
@@ -63,6 +84,7 @@ fun OpenBottleScreen(
         is OpenBottleUiState.Open -> OpenBottleContent(
             state = currentState,
             locale = locale,
+            transactionViewModel = transactionViewModel,
             onAmountChanged = viewModel::clearValidationError,
             onSaveCapacity = { amount -> viewModel.updateCapacity(amount, locale) },
             modifier = modifier,
@@ -114,7 +136,7 @@ private fun SetupContent(
                     label = { Text(stringResource(R.string.capacity_input_label)) },
                     isError = state.validationError != null,
                     supportingText = state.validationError?.let { error ->
-                        { Text(amountErrorText(error)) }
+                        { Text(EuroAmountInputErrorText(error)) }
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -135,6 +157,7 @@ private fun SetupContent(
 private fun OpenBottleContent(
     state: OpenBottleUiState.Open,
     locale: Locale,
+    transactionViewModel: TransactionManagementViewModel,
     onAmountChanged: () -> Unit,
     onSaveCapacity: (String) -> Unit,
     modifier: Modifier,
@@ -230,7 +253,7 @@ private fun OpenBottleContent(
                     label = { Text(stringResource(R.string.capacity_input_label)) },
                     isError = state.validationError != null,
                     supportingText = state.validationError?.let { error ->
-                        { Text(amountErrorText(error)) }
+                        { Text(EuroAmountInputErrorText(error)) }
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -244,6 +267,10 @@ private fun OpenBottleContent(
                 }
             }
         }
+        TransactionManagementSection(
+            bottle = state.bottle,
+            viewModel = transactionViewModel,
+        )
     }
 }
 
@@ -270,15 +297,3 @@ private fun MetricCard(
         }
     }
 }
-
-@Composable
-private fun amountErrorText(error: EuroAmountInputError): String = stringResource(
-    when (error) {
-        EuroAmountInputError.EMPTY -> R.string.amount_error_empty
-        EuroAmountInputError.INVALID_FORMAT -> R.string.amount_error_format
-        EuroAmountInputError.NEGATIVE -> R.string.amount_error_negative
-        EuroAmountInputError.TOO_PRECISE -> R.string.amount_error_precision
-        EuroAmountInputError.TOO_LARGE -> R.string.amount_error_large
-        EuroAmountInputError.OPEN_BOTTLE_EXISTS -> R.string.amount_error_open_bottle_exists
-    },
-)
