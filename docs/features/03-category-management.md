@@ -7,6 +7,8 @@ behavior, and safe handling of categories referenced by transactions.
 
 ## EARS requirements
 
+- When an existing transaction is edited, its archived category may remain
+  assigned, but no other archived category may be newly assigned.
 - The system shall start with no categories.
 - When the user saves a trimmed, non-empty name and a color from the curated
   pastel palette, the system shall create a category available to new
@@ -28,6 +30,8 @@ behavior, and safe handling of categories referenced by transactions.
   pickers and retain its historical totals.
 - When the user restores an archived category, the system shall make it
   available to new transactions again.
+- When the user opens category management from the bottle screen, the system
+  shall provide it in the settings menu with a category icon.
 
 ## Tasks
 

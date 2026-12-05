@@ -5,6 +5,7 @@ import java.time.YearMonth
 
 /** Validation failures for adding or editing a transaction. */
 enum class TransactionInputError {
+    TITLE_REQUIRED,
     NON_POSITIVE_AMOUNT,
     DATE_OUTSIDE_BOTTLE_MONTH,
     CATEGORY_UNAVAILABLE,

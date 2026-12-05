@@ -97,6 +97,9 @@ bottles form a read-only shelf of monthly history.
 8. The system shall allow an archived category to be restored.
 9. The system shall hide archived categories from new-transaction pickers while
    retaining their historical transactions and totals.
+10. When editing a transaction, the system shall allow its existing archived
+    category to remain assigned, but shall not allow assigning another archived
+    category.
 
 ### Transactions
 
@@ -110,26 +113,51 @@ bottles form a read-only shelf of monthly history.
 4. The system shall allow editing and deleting transactions while the bottle
    is unsealed.
 5. The system shall make transactions in sealed bottles read-only.
-6. The system shall support an optional note.
+6. The system shall require a non-empty, trimmed transaction title for new and
+   edited transactions. Existing transactions without a title shall remain
+   visible and shall require a title when edited.
+7. The transaction form shall present the title before the amount and open
+   without focusing an input or showing the keyboard. It shall keep its save
+   and cancel actions accessible when the keyboard is open.
+8. The transaction form shall scroll as one surface, without a separate
+   category-list scroll area.
 
 ### Visualization and navigation
 
-1. The bottle screen shall show the month, header plus action, settings,
-   category side labels, proportional colored bands, remaining air, and
-   Bottle/Shelf navigation.
-2. The bottle screen shall not show total budget text or a bottom add button.
-3. When spending exceeds capacity, the bottle shall show a cracked,
+1. The bottle screen shall show the current month and year, a header add action,
+   a settings menu, the proportional bottle illustration, and Bottle/Shelf
+   bottom navigation. The month and year shall remain visible on narrow screens.
+2. The bottle screen shall show only categories with transactions in the open
+   bottle, with each category's name and euro total beside the bottle.
+3. The bottle screen shall show proportional colored bands and remaining money
+   as labeled air above the liquid.
+4. The bottle illustration and category labels shall adapt to available screen
+   width while keeping labels legible, with the bottle centered and labels to
+   its right as in the visual reference.
+5. The bottle screen shall not show total budget text, a separate expenses
+   block beneath the bottle, or a bottom add button.
+6. When the user taps the header add action, the system shall open the
+   title-first add-transaction form.
+7. When the user opens the settings menu, the system shall provide access to
+   category management with a category icon.
+8. When spending exceeds capacity, the bottle shall show a cracked,
    overflowing state with capped foam, drips, crack leak, and puddle.
-4. The transactions popup shall be collapsed by default and grouped by
+9. The transactions popup shall be collapsed by default and grouped by
    category.
-5. Tapping the bottle, a band, or a side label shall open that popup; tapping
+10. Tapping the bottle, a band, or a side label shall open that popup; tapping
    a band or label shall pre-expand its category.
-6. The shelf shall show sealed bottles with month labels and distinct
+11. The shelf shall show sealed bottles with month labels and distinct
    in-plus and overspent artwork.
-7. Tapping a sealed bottle shall open its transactions popup in read-only mode.
-8. The shelf shall group sealed bottles by calendar year.
-9. The shelf shall order year groups and bottles within each group newest first.
-10. The shelf shall omit months for which no bottle exists.
+12. Tapping a sealed bottle shall open its transactions popup in read-only mode.
+13. The shelf shall group sealed bottles by calendar year.
+14. The shelf shall order year groups and bottles within each group newest first.
+15. The shelf shall omit months for which no bottle exists.
+16. The app shall use the reference's warm light appearance regardless of the
+    device's dark-mode or dynamic-color settings.
+17. When the user swipes an open bottle's transaction right, the popup shall
+    reveal an edit icon; swiping left shall reveal a delete icon. Tapping the
+    edit icon shall open the editor, and tapping delete shall request
+    confirmation. Tapping the transaction itself shall not open the editor.
 
 ### Purge and safety
 
@@ -143,7 +171,8 @@ bottles form a read-only shelf of monthly history.
 
 - `MonthlyBottle(id, yearMonth, totalCapacityCents, isSealed, status)`
 - `Category(id, name, colorHex, icon, isArchived)`
-- `Transaction(id, bottleId, categoryId, amountCents, note, timestamp)`
+- `Transaction(id, bottleId, categoryId, amountCents, title, timestamp)`; the
+  existing nullable note column retains legacy untitled transactions.
 
 Derived values must not be persisted: category sums, remaining cents,
 overflow cents, and overspent status.

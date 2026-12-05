@@ -51,7 +51,7 @@ class RoomTransactionRepositoryTest {
     }
 
     @Test
-    fun createTransaction_persistsCentsDateAndNormalizedOptionalNote() = runBlocking {
+    fun createTransaction_persistsCentsDateAndNormalizedTitle() = runBlocking {
         val bottle = bottleRepository.createOpenBottle(
             YearMonth.of(2026, 3),
             EuroCents(25_000),
@@ -86,7 +86,7 @@ class RoomTransactionRepositoryTest {
                     bottle.id,
                     category.id,
                     EuroCents(0),
-                    null,
+                    "Lunch",
                     LocalDate.of(2026, 12, 1),
                 )
             }
@@ -122,7 +122,7 @@ class RoomTransactionRepositoryTest {
                     bottle.id,
                     category.id,
                     EuroCents(100),
-                    null,
+                    "Lunch",
                     LocalDate.of(2026, 12, 1),
                 )
             }
@@ -142,7 +142,7 @@ class RoomTransactionRepositoryTest {
             bottle.id,
             category.id,
             EuroCents(100),
-            null,
+            "Lunch",
             LocalDate.of(2026, 12, 1),
         )
 
@@ -180,7 +180,7 @@ class RoomTransactionRepositoryTest {
             bottle.id,
             category.id,
             EuroCents(100),
-            null,
+            "Lunch",
             LocalDate.of(2026, 12, 1),
         )
         database.openHelper.writableDatabase.execSQL(
@@ -204,5 +204,67 @@ class RoomTransactionRepositoryTest {
             runBlocking { repository.deleteTransaction(transaction.id) }
         }
         assertEquals(transaction, repository.observeTransactions(bottle.id).first().single())
+    }
+
+    @Test
+    fun createAndUpdate_rejectBlankTitlesWithoutChangingTransactions() = runBlocking {
+        val bottle = bottleRepository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(25_000))
+        val category = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
+        val date = LocalDate.of(2026, 12, 1)
+
+        listOf(null, "", "   ").forEach { title ->
+            val error = assertThrows(TransactionWriteException::class.java) {
+                runBlocking {
+                    repository.createTransaction(bottle.id, category.id, EuroCents(100), title, date)
+                }
+            }
+            assertEquals(TransactionWriteError.TITLE_REQUIRED, error.error)
+        }
+        val created = repository.createTransaction(bottle.id, category.id, EuroCents(100), "Lunch", date)
+        val error = assertThrows(TransactionWriteException::class.java) {
+            runBlocking {
+                repository.updateTransaction(created.id, bottle.id, category.id, EuroCents(200), " ", date)
+            }
+        }
+        assertEquals(TransactionWriteError.TITLE_REQUIRED, error.error)
+        assertEquals(created, repository.observeTransactions(bottle.id).first().single())
+    }
+
+    @Test
+    fun legacyUntitledTransaction_remainsVisibleAndCanBeTitled() = runBlocking {
+        val bottle = bottleRepository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(25_000))
+        val category = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
+        val date = LocalDate.of(2026, 12, 1)
+        val created = repository.createTransaction(bottle.id, category.id, EuroCents(100), "Lunch", date)
+        database.openHelper.writableDatabase.execSQL(
+            "UPDATE transactions SET note = NULL WHERE id = ?",
+            arrayOf(created.id),
+        )
+
+        assertEquals(null, repository.observeTransactions(bottle.id).first().single().note)
+        assertTrue(repository.updateTransaction(created.id, bottle.id, category.id, EuroCents(100), "  Meal  ", date))
+        assertEquals("Meal", repository.observeTransactions(bottle.id).first().single().note)
+    }
+
+    @Test
+    fun updateTransaction_mayKeepButNotNewlyAssignAnArchivedCategory() = runBlocking {
+        val bottle = bottleRepository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(25_000))
+        val original = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
+        val other = categoryRepository.createCategory("Travel", CategoryColor.BLUE.hex)
+        val date = LocalDate.of(2026, 12, 1)
+        val created = repository.createTransaction(bottle.id, original.id, EuroCents(100), "Lunch", date)
+        categoryRepository.archiveCategory(original.id)
+        categoryRepository.archiveCategory(other.id)
+
+        assertTrue(repository.updateTransaction(created.id, bottle.id, original.id, EuroCents(200), "Meal", date))
+        val error = assertThrows(TransactionWriteException::class.java) {
+            runBlocking {
+                repository.updateTransaction(created.id, bottle.id, other.id, EuroCents(200), "Meal", date)
+            }
+        }
+        assertEquals(TransactionWriteError.CATEGORY_UNAVAILABLE, error.error)
+        val updated = repository.observeTransactions(bottle.id).first().single()
+        assertEquals(original.id, updated.categoryId)
+        assertEquals("Meal", updated.note)
     }
 }
