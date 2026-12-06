@@ -45,6 +45,8 @@ import com.ansk98.bottled.R
 import com.ansk98.bottled.domain.model.Category
 import com.ansk98.bottled.domain.model.CategoryColor
 import com.ansk98.bottled.domain.model.CategoryInputError
+import java.time.format.TextStyle
+import java.util.Locale
 
 /** Full-screen editor for creating, editing, archiving, and restoring categories. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -76,13 +78,6 @@ fun CategoryManagementScreen(
                 text = stringResource(R.string.category_management_title),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        item {
-            Text(
-                text = stringResource(R.string.category_management_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         item {
@@ -118,19 +113,13 @@ fun CategoryManagementScreen(
                             leadingIcon = { ColorSwatch(color) },
                         )
                     }
-                    TextButton(
-                        onClick = { isColorPickerOpen = true },
-                        enabled = state.availableColors.isNotEmpty(),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (state.selectedColor == null) {
-                                    R.string.category_color_choose
-                                } else {
-                                    R.string.category_color_change
-                                },
-                            ),
-                        )
+                    if (state.selectedColor == null) {
+                        TextButton(
+                            onClick = { isColorPickerOpen = true },
+                            enabled = state.availableColors.isNotEmpty(),
+                        ) {
+                            Text(stringResource(R.string.category_color_choose))
+                        }
                     }
                 }
                 if (state.availableColors.isEmpty()) {
@@ -207,9 +196,72 @@ fun CategoryManagementScreen(
                     onEdit = { viewModel.editCategory(category) },
                     onArchive = { viewModel.archiveCategory(category.id) },
                     onRestore = { viewModel.restoreCategory(category.id) },
+                    onDelete = { viewModel.requestDeletion(category) },
                 )
             }
         }
+    }
+
+    state.deletionDialog?.let { dialog ->
+        val hasReferences = dialog.referencingBottles.isNotEmpty()
+        AlertDialog(
+            onDismissRequest = viewModel::dismissDeletion,
+            title = {
+                Text(stringResource(if (hasReferences) R.string.category_in_use_title else R.string.category_delete_title))
+            },
+            text = {
+                Column(
+                    modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            if (hasReferences) R.string.category_in_use_message else R.string.category_delete_message,
+                            dialog.category.name,
+                        ),
+                    )
+                    if (dialog.referencingBottles.any { it.isSealed }) {
+                        Text(stringResource(R.string.category_in_use_unseal))
+                    }
+                    dialog.referencingBottles.forEach { bottle ->
+                        val month = bottle.yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                        Text(
+                            stringResource(
+                                R.string.category_in_use_bottle,
+                                month,
+                                bottle.yearMonth.year,
+                                stringResource(
+                                    if (bottle.isSealed) R.string.bottle_status_sealed else R.string.shelf_status_active,
+                                ),
+                            ),
+                        )
+                    }
+                    state.operationError?.let { error ->
+                        Text(operationErrorText(error), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = {
+                if (hasReferences) {
+                    TextButton(onClick = viewModel::dismissDeletion) {
+                        Text(stringResource(R.string.category_close))
+                    }
+                } else {
+                    TextButton(onClick = viewModel::confirmDeletion, enabled = !state.isSaving) {
+                        Text(stringResource(R.string.category_delete))
+                    }
+                }
+            },
+            dismissButton = if (!hasReferences) {
+                {
+                    TextButton(onClick = viewModel::dismissDeletion, enabled = !state.isSaving) {
+                        Text(stringResource(R.string.category_cancel))
+                    }
+                }
+            } else {
+                null
+            },
+        )
     }
 
     if (isColorPickerOpen) {
@@ -248,12 +300,14 @@ fun CategoryManagementScreen(
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun CategoryRow(
     category: Category,
     enabled: Boolean,
     onEdit: () -> Unit,
     onArchive: () -> Unit,
     onRestore: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -290,15 +344,18 @@ private fun CategoryRow(
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onEdit, enabled = enabled) {
-                    Text(stringResource(R.string.category_edit))
-                }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (category.isArchived) {
                     TextButton(onClick = onRestore, enabled = enabled) {
                         Text(stringResource(R.string.category_restore))
                     }
+                    TextButton(onClick = onDelete, enabled = enabled) {
+                        Text(stringResource(R.string.category_delete))
+                    }
                 } else {
+                    TextButton(onClick = onEdit, enabled = enabled) {
+                        Text(stringResource(R.string.category_edit))
+                    }
                     TextButton(onClick = onArchive, enabled = enabled) {
                         Text(stringResource(R.string.category_archive))
                     }

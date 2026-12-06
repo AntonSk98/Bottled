@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -94,6 +95,7 @@ class MainActivity : ComponentActivity() {
             BottledTheme {
                 var selectedScreen by rememberSaveable { mutableIntStateOf(0) }
                 var showCategoryManagement by rememberSaveable { mutableStateOf(false) }
+                val screenStateHolder = rememberSaveableStateHolder()
                 BackHandler {
                     if (showCategoryManagement || selectedScreen != 0) {
                         showCategoryManagement = false
@@ -169,15 +171,17 @@ class MainActivity : ComponentActivity() {
                             modifier = contentModifier,
                         )
                     } else if (selectedScreen == 0) {
-                        OpenBottleScreen(
-                            viewModel = openBottleViewModel,
-                            transactionViewModel = transactionManagementViewModel,
-                            onManageCategories = {
-                                selectedScreen = 0
-                                showCategoryManagement = true
-                            },
-                            modifier = contentModifier,
-                        )
+                        screenStateHolder.SaveableStateProvider("bottle") {
+                            OpenBottleScreen(
+                                viewModel = openBottleViewModel,
+                                transactionViewModel = transactionManagementViewModel,
+                                onManageCategories = {
+                                    selectedScreen = 0
+                                    showCategoryManagement = true
+                                },
+                                modifier = contentModifier,
+                            )
+                        }
                     } else {
                         ShelfScreen(
                             viewModel = shelfViewModel,

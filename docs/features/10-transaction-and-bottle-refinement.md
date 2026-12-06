@@ -19,6 +19,9 @@ the bottle screen artwork.
   be assigned to another archived category.
 - The transaction form shall keep its actions accessible with the keyboard
   open and use one scroll area for the form and its categories.
+- When no active category is available, the add form shall offer a rounded plus
+  action to category management while preserving the draft on return, as
+  specified by feature 16.
 - The bottle header shall show the full month and year at narrow widths.
 - When the user swipes an open-bottle transaction right or left, the system
   shall reveal an edit or delete icon respectively.

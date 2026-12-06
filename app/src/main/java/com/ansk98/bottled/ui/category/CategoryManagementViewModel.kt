@@ -9,7 +9,9 @@ import com.ansk98.bottled.domain.model.CategoryColor
 import com.ansk98.bottled.domain.model.CategoryColorAlreadyAssignedException
 import com.ansk98.bottled.domain.model.CategoryInputError
 import com.ansk98.bottled.domain.model.CategoryInputResult
+import com.ansk98.bottled.domain.model.MonthlyBottle
 import com.ansk98.bottled.domain.model.validateCategoryInput
+import com.ansk98.bottled.domain.repository.CategoryDeletionResult
 import com.ansk98.bottled.domain.repository.CategoryRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,12 @@ enum class CategoryManagementError {
     COLOR_ALREADY_ASSIGNED,
 }
 
+/** A pending confirmation or the bottles preventing deletion. */
+data class CategoryDeletionDialog(
+    val category: Category,
+    val referencingBottles: List<MonthlyBottle> = emptyList(),
+)
+
 /** State used by the category editor and its active/archived category list. */
 data class CategoryManagementUiState(
     val categories: List<Category> = emptyList(),
@@ -35,6 +43,7 @@ data class CategoryManagementUiState(
     val operationError: CategoryManagementError? = null,
     val isLoading: Boolean = true,
     val isSaving: Boolean = false,
+    val deletionDialog: CategoryDeletionDialog? = null,
 ) {
     /** Palette colors not assigned to a different category, including archived categories. */
     val availableColors: List<CategoryColor>
@@ -59,10 +68,17 @@ class CategoryManagementViewModel(
             repository.observeCategories().collect { categories ->
                 _uiState.update { state ->
                     val updated = state.copy(categories = categories, isLoading = false)
-                    updated.copy(
-                        selectedColor = updated.selectedColor
-                            ?.takeIf { it in updated.availableColors }
-                            ?: updated.availableColors.firstOrNull(),
+                    val editingStillActive = updated.editingCategoryId == null ||
+                        categories.any { it.id == updated.editingCategoryId && !it.isArchived }
+                    val editable = if (editingStillActive) updated else updated.copy(
+                        name = "",
+                        selectedColor = null,
+                        editingCategoryId = null,
+                    )
+                    editable.copy(
+                        selectedColor = editable.selectedColor
+                            ?.takeIf { it in editable.availableColors }
+                            ?: editable.availableColors.firstOrNull(),
                     )
                 }
             }
@@ -92,6 +108,7 @@ class CategoryManagementViewModel(
 
     /** Loads an existing category into the editor. */
     fun editCategory(category: Category) {
+        if (category.isArchived || _uiState.value.isSaving) return
         _uiState.update {
             val editing = it.copy(
                 name = category.name,
@@ -192,7 +209,8 @@ class CategoryManagementViewModel(
     }
 
     private fun updateArchiveState(categoryId: Long, archive: Boolean) {
-        _uiState.update { it.copy(operationError = null) }
+        if (_uiState.value.isSaving) return
+        _uiState.update { it.copy(operationError = null, isSaving = true) }
         viewModelScope.launch {
             try {
                 val changed = if (archive) {
@@ -209,6 +227,72 @@ class CategoryManagementViewModel(
                 _uiState.update {
                     it.copy(operationError = CategoryManagementError.STORAGE)
                 }
+            } finally {
+                _uiState.update { it.copy(isSaving = false) }
+            }
+        }
+    }
+
+    /** Checks whether deletion requires recategorizing transactions first. */
+    fun requestDeletion(category: Category) {
+        if (!category.isArchived || _uiState.value.isSaving) return
+        _uiState.update { it.copy(isSaving = true, operationError = null) }
+        viewModelScope.launch {
+            try {
+                showDeletionResult(category, repository.checkDeletion(category.id), deleted = false)
+            } catch (_: SQLiteException) {
+                _uiState.update { it.copy(operationError = CategoryManagementError.STORAGE) }
+            } finally {
+                _uiState.update { it.copy(isSaving = false) }
+            }
+        }
+    }
+
+    /** Rechecks archive state and references before permanently deleting the category. */
+    fun confirmDeletion() {
+        val state = _uiState.value
+        val dialog = state.deletionDialog ?: return
+        if (state.isSaving || dialog.referencingBottles.isNotEmpty()) return
+        _uiState.update { it.copy(isSaving = true, operationError = null) }
+        viewModelScope.launch {
+            try {
+                showDeletionResult(
+                    dialog.category,
+                    repository.deleteArchivedCategory(dialog.category.id),
+                    deleted = true,
+                )
+            } catch (_: SQLiteException) {
+                _uiState.update { it.copy(operationError = CategoryManagementError.STORAGE) }
+            } finally {
+                _uiState.update { it.copy(isSaving = false) }
+            }
+        }
+    }
+
+    /** Closes the deletion dialog without changing data. */
+    fun dismissDeletion() {
+        if (!_uiState.value.isSaving) {
+            _uiState.update { it.copy(deletionDialog = null, operationError = null) }
+        }
+    }
+
+    private fun showDeletionResult(
+        category: Category,
+        result: CategoryDeletionResult,
+        deleted: Boolean,
+    ) {
+        _uiState.update {
+            when (result) {
+                CategoryDeletionResult.Allowed -> it.copy(
+                    deletionDialog = if (deleted) null else CategoryDeletionDialog(category),
+                )
+                is CategoryDeletionResult.Referenced -> it.copy(
+                    deletionDialog = CategoryDeletionDialog(category, result.bottles),
+                )
+                CategoryDeletionResult.Unavailable -> it.copy(
+                    deletionDialog = null,
+                    operationError = CategoryManagementError.CATEGORY_NOT_FOUND,
+                )
             }
         }
     }

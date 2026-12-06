@@ -182,11 +182,6 @@ private fun SetupContent(
             text = stringResource(R.string.first_launch_title),
             style = MaterialTheme.typography.headlineMedium,
         )
-        Text(
-            text = stringResource(R.string.first_launch_message),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         Card(
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -546,6 +541,7 @@ private fun OpenBottleContent(
             onDismiss = { isAddDialogOpen = false },
             onInputChanged = transactionViewModel::clearErrors,
             onSave = transactionViewModel::saveTransaction,
+            onManageCategories = onManageCategories,
         )
     }
     if (isCapacityDialogOpen) {

@@ -39,8 +39,7 @@ and sealed bottles.
 Agent status: Complete (Copilot)
 
 - [x] Implement Bottle/Shelf bottom-navigation selection state.
-- [x] Manually verify Bottle/Shelf navigation; the Shelf screen remains a
-  placeholder until feature 08 is implemented.
+- [x] Manually verify Bottle/Shelf navigation.
 - [x] Build the modal popup with collapsed and expanded category rows.
 - [x] Manually verify popup interaction and dismissal.
 - [x] Connect bottle, band, and side-label tap targets with optional category

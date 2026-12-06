@@ -162,6 +162,8 @@ class TransactionManagementViewModelTest {
         override suspend fun updateCategory(categoryId: Long, name: String, colorHex: String): Boolean = error("Unexpected update")
         override suspend fun archiveCategory(categoryId: Long): Boolean = error("Unexpected archive")
         override suspend fun restoreCategory(categoryId: Long): Boolean = error("Unexpected restore")
+        override suspend fun checkDeletion(categoryId: Long): com.ansk98.bottled.domain.repository.CategoryDeletionResult = error("Unexpected check")
+        override suspend fun deleteArchivedCategory(categoryId: Long): com.ansk98.bottled.domain.repository.CategoryDeletionResult = error("Unexpected delete")
     }
 
     private class FakeBottle(bottle: MonthlyBottle) : MonthlyBottleRepository {

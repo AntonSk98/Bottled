@@ -1,14 +1,19 @@
 package com.ansk98.bottled.data.repository
 
 import com.ansk98.bottled.data.local.dao.CategoryDao
+import com.ansk98.bottled.data.local.dao.CategoryDeletionCheck
 import com.ansk98.bottled.data.local.entity.CategoryEntity
 import com.ansk98.bottled.domain.model.Category
 import com.ansk98.bottled.domain.model.CategoryColor
 import com.ansk98.bottled.domain.model.CategoryColorAlreadyAssignedException
 import com.ansk98.bottled.domain.model.CategoryInputError
 import com.ansk98.bottled.domain.model.CategoryInputResult
+import com.ansk98.bottled.domain.model.EuroCents
+import com.ansk98.bottled.domain.model.MonthlyBottle
 import com.ansk98.bottled.domain.model.validateCategoryInput
 import com.ansk98.bottled.domain.repository.CategoryRepository
+import com.ansk98.bottled.domain.repository.CategoryDeletionResult
+import java.time.YearMonth
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -45,6 +50,22 @@ class RoomCategoryRepository(
 
     override suspend fun restoreCategory(categoryId: Long): Boolean =
         dao.restore(categoryId) > 0
+
+    override suspend fun checkDeletion(categoryId: Long): CategoryDeletionResult =
+        dao.checkArchivedDeletion(categoryId, delete = false).toDomain()
+
+    override suspend fun deleteArchivedCategory(categoryId: Long): CategoryDeletionResult =
+        dao.checkArchivedDeletion(categoryId, delete = true).toDomain()
+
+    private fun CategoryDeletionCheck.toDomain(): CategoryDeletionResult = when (this) {
+        CategoryDeletionCheck.Allowed -> CategoryDeletionResult.Allowed
+        CategoryDeletionCheck.Unavailable -> CategoryDeletionResult.Unavailable
+        is CategoryDeletionCheck.Referenced -> CategoryDeletionResult.Referenced(
+            bottles.map {
+                MonthlyBottle(it.id, YearMonth.parse(it.yearMonth), EuroCents(it.totalCapacityCents), it.isSealed)
+            },
+        )
+    }
 
     private fun CategoryEntity.toDomain(id: Long = this.id) = Category(
         id = id,

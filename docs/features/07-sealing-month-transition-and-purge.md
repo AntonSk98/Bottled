@@ -3,7 +3,7 @@
 ## Description
 
 Allow deliberate sealing, selecting or creating monthly bottles, and purging
-the selected open bottle.
+the selected bottle.
 
 ## EARS requirements
 
@@ -50,13 +50,12 @@ Agent status: Complete (Copilot)
   bottle creation.
 - [x] Keep the sealed bottle selected after confirmation, while creating a
   current-month bottle only if none exists.
-- [x] Use the month/year picker to select an existing bottle or create an
-  empty bottle without changing the selected bottle.
+- [x] Use the month/year picker to select an existing bottle or create and
+  select an empty bottle without modifying the original bottle.
 - [x] Support multiple open bottles and unsealing an existing bottle without
   losing transactions.
 - [x] Implement sealed-state write protection.
-- [x] Show the selected sealed bottle read-only with an unseal action; Shelf
-  history integration remains pending feature 08.
+- [x] Show the selected sealed bottle read-only with an unseal action.
 - [x] Implement the cork and overflow-wrap states, sealing and unsealing
   animations, hidden add action, and stable settings-menu dismissal.
 - [x] Implement guarded deletion and selection of an existing bottle or setup.

@@ -6,10 +6,12 @@ import androidx.room.RoomDatabase
 import com.ansk98.bottled.data.local.BottledDatabase
 import com.ansk98.bottled.data.local.dao.MonthlyBottleDao
 import com.ansk98.bottled.data.local.entity.MonthlyBottleEntity
+import com.ansk98.bottled.data.local.entity.TransactionEntity
 import com.ansk98.bottled.domain.model.CategoryColor
 import com.ansk98.bottled.domain.model.CategoryColorAlreadyAssignedException
 import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.model.ExpenseTransaction
+import com.ansk98.bottled.domain.repository.CategoryDeletionResult
 import java.time.Instant
 import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
@@ -107,19 +109,72 @@ class RoomCategoryRepositoryTest {
     }
 
     @Test
-    fun updateArchivedCategory_preservesArchiveStateAndHistoricalId() = runBlocking {
+    fun updateArchivedCategory_isRejectedUntilRestored() = runBlocking {
         val category = repository.createCategory("Travel", CategoryColor.BLUE.hex)
         repository.archiveCategory(category.id)
 
-        assertTrue(
+        assertFalse(
             repository.updateCategory(category.id, "Trips", CategoryColor.SAGE.hex),
         )
 
         assertEquals(
-            category.copy(name = "Trips", colorHex = CategoryColor.SAGE.hex, isArchived = true),
+            category.copy(isArchived = true),
             repository.observeCategories().first().single(),
         )
         assertFalse(repository.observeAvailableCategories().first().any { it.id == category.id })
+        assertTrue(repository.restoreCategory(category.id))
+        assertTrue(repository.updateCategory(category.id, "Trips", CategoryColor.SAGE.hex))
+    }
+
+    @Test
+    fun deleteArchivedCategory_requiresArchiveAndReleasesColor() = runBlocking {
+        val category = repository.createCategory("Travel", CategoryColor.BLUE.hex)
+        assertEquals(CategoryDeletionResult.Unavailable, repository.deleteArchivedCategory(category.id))
+        assertTrue(repository.archiveCategory(category.id))
+        assertEquals(CategoryDeletionResult.Allowed, repository.checkDeletion(category.id))
+        assertEquals(CategoryDeletionResult.Allowed, repository.deleteArchivedCategory(category.id))
+        assertEquals(CategoryDeletionResult.Unavailable, repository.deleteArchivedCategory(category.id))
+        assertTrue(repository.observeCategories().first().isEmpty())
+        assertEquals("New", repository.createCategory("New", CategoryColor.BLUE.hex).name)
+    }
+
+    @Test
+    fun deletion_listsDistinctReferencingBottlesAndRechecksAfterConfirmation() = runBlocking {
+        val category = repository.createCategory("Travel", CategoryColor.BLUE.hex)
+        val replacement = repository.createCategory("Other", CategoryColor.SAGE.hex)
+        repository.archiveCategory(category.id)
+        assertEquals(CategoryDeletionResult.Allowed, repository.checkDeletion(category.id))
+        val openId = database.monthlyBottleDao().insert(MonthlyBottleEntity(yearMonth = "2026-01", totalCapacityCents = 100))
+        val sealedId = database.monthlyBottleDao().insert(MonthlyBottleEntity(yearMonth = "2026-02", totalCapacityCents = 100, isSealed = true))
+        val transactionDao = database.transactionDao()
+        val first = TransactionEntity(bottleId = openId, categoryId = category.id, amountCents = 1, note = null, timestampEpochMillis = 1)
+        val second = first.copy(amountCents = 2, timestampEpochMillis = 2)
+        val sealedTransaction = first.copy(bottleId = sealedId, amountCents = 3, timestampEpochMillis = 3)
+        val firstId = transactionDao.insert(first)
+        val secondId = transactionDao.insert(second)
+        val sealedTransactionId = transactionDao.insert(sealedTransaction)
+
+        val result = repository.deleteArchivedCategory(category.id) as CategoryDeletionResult.Referenced
+        assertEquals(listOf(sealedId, openId), result.bottles.map { it.id })
+        assertEquals(listOf(true, false), result.bottles.map { it.isSealed })
+        assertEquals(category.copy(isArchived = true), repository.observeCategories().first().first { it.id == category.id })
+
+        assertTrue(transactionDao.updateIfAllowed(first.copy(id = firstId, categoryId = replacement.id)))
+        assertTrue(transactionDao.updateIfAllowed(second.copy(id = secondId, categoryId = replacement.id)))
+        assertEquals(listOf(sealedId), (repository.checkDeletion(category.id) as CategoryDeletionResult.Referenced).bottles.map { it.id })
+        assertEquals(1, database.monthlyBottleDao().unsealBottle(sealedId))
+        assertTrue(transactionDao.updateIfAllowed(sealedTransaction.copy(id = sealedTransactionId, categoryId = replacement.id)))
+        assertEquals(CategoryDeletionResult.Allowed, repository.deleteArchivedCategory(category.id))
+    }
+
+    @Test
+    fun deletion_rechecksRestoredCategory() = runBlocking {
+        val category = repository.createCategory("Travel", CategoryColor.BLUE.hex)
+        assertTrue(repository.archiveCategory(category.id))
+        assertEquals(CategoryDeletionResult.Allowed, repository.checkDeletion(category.id))
+        assertTrue(repository.restoreCategory(category.id))
+        assertEquals(CategoryDeletionResult.Unavailable, repository.deleteArchivedCategory(category.id))
+        assertEquals(category, repository.observeCategories().first().single())
     }
 
     @Test

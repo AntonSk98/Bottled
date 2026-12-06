@@ -9,6 +9,8 @@ open-bottle state for the current calendar month.
 
 - When the app has no bottle, including after the last bottle is broken, the
   system shall show a short setup flow requiring a capacity in euros.
+- The setup screen shall show its title and budget input without a descriptive
+  subtitle, as specified by feature 14.
 - When setup completes, the system shall create one unsealed bottle for the
   current calendar month.
 - If a bottle for the current month already exists when setup creates the

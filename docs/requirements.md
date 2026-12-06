@@ -54,6 +54,9 @@ monthly shelf, with sealed bottles remaining read-only.
   capacity adjustment; refunds and negative transactions are out of scope.
 - Categories can be archived and restored. Archived categories are hidden from
   new-transaction pickers but remain visible in historical totals.
+- Archived categories cannot be edited until restored. They can be permanently
+  deleted only when no transactions reference them; otherwise the app lists the
+  bottles containing those transactions.
 - Recoloring a category updates all bottles that use that category.
 - Language follows the device locale, supports English and German resources,
   and falls back to English.
@@ -99,12 +102,14 @@ monthly shelf, with sealed bottles remaining read-only.
     unsealed without creating a replacement bottle.
 11. The system shall determine calendar month boundaries using the device’s
     current local timezone.
+12. The first-launch setup screen shall show its title and budget input without
+    a descriptive subtitle.
 
 ### Categories
 
 1. The system shall allow a user to create a category with a trimmed,
    non-empty name and a color selected from the curated pastel palette.
-2. The system shall allow a user to rename and recolor a category.
+2. The system shall allow a user to rename and recolor an active category.
 3. The curated category palette shall contain 48 colors, and each color shall
    be assigned to no more than one category at a time.
 4. When a category is edited, its current color shall remain available to that
@@ -112,14 +117,25 @@ monthly shelf, with sealed bottles remaining read-only.
 5. Archived categories shall continue to reserve their assigned colors.
 6. If no unassigned color remains, the system shall prevent category creation
    and explain that no colors are available.
-7. The system shall archive, rather than hard-delete, a category referenced by
-   any transaction.
+7. When the user archives a category, the system shall preserve its
+   transactions. The system shall never delete a referenced category.
 8. The system shall allow an archived category to be restored.
 9. The system shall hide archived categories from new-transaction pickers while
    retaining their historical transactions and totals.
 10. When editing a transaction, the system shall allow its existing archived
     category to remain assigned, but shall not allow assigning another archived
     category.
+11. While a category is archived, the system shall prevent editing its name
+    and color until it is restored.
+12. When the user requests permanent deletion of an archived category, the
+    system shall require confirmation before deleting an unreferenced category.
+13. If transactions reference the archived category, the system shall not
+    delete it and shall list every containing bottle, including sealed bottles,
+    and explain that transactions must be recategorized first. Sealed bottles
+    must be unsealed before their transactions can be changed.
+14. The category management screen shall not display a descriptive subtitle.
+    When a color is selected, tapping its chip shall open the color picker
+    without a separate change-color action.
 
 ### Transactions
 
@@ -141,6 +157,10 @@ monthly shelf, with sealed bottles remaining read-only.
    and cancel actions accessible when the keyboard is open.
 8. The transaction form shall scroll as one surface, without a separate
    category-list scroll area.
+9. When no active categories are available in the add-transaction form, the
+   system shall provide a rounded plus action to category management and retain
+   the draft when the user returns. If no category is selected when an active
+   category becomes available, it shall select the first active category.
 
 ### Visualization and navigation
 
@@ -230,6 +250,7 @@ history grows.
 - No `INTERNET` permission or network-capable dependency.
 - Bottle drawing and animations target 60 fps on supported devices.
 - User-facing text uses Android string resources; no hardcoded UI strings.
+- Save-action labels use "Save" in English and "Speichern" in German.
 - Labels and contrast must make categories understandable without color alone.
 - Pure bottle-math functions must have unit tests covering zero, one, many,
   very small, very large, and overflowing values.

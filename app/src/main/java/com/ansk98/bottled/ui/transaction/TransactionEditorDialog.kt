@@ -3,9 +3,11 @@ package com.ansk98.bottled.ui.transaction
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
@@ -19,6 +21,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -27,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -35,9 +39,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -46,6 +53,8 @@ import com.ansk98.bottled.domain.model.Category
 import com.ansk98.bottled.domain.model.ExpenseTransaction
 import com.ansk98.bottled.domain.model.MonthlyBottle
 import com.ansk98.bottled.domain.model.TransactionInputError
+import com.ansk98.bottled.ui.BottledIcon
+import com.ansk98.bottled.ui.BottledIconType
 import com.ansk98.bottled.ui.formatting.EuroAmountInputError
 import com.ansk98.bottled.ui.formatting.EuroAmountInputErrorText
 import com.ansk98.bottled.ui.formatting.formatAsAmountInput
@@ -72,6 +81,7 @@ internal fun TransactionEditorDialog(
     onDismiss: () -> Unit,
     onInputChanged: () -> Unit,
     onSave: suspend (Long?, String, Long, LocalDate, String?, Locale) -> Boolean,
+    onManageCategories: (() -> Unit)? = null,
 ) {
     val locale = Locale.getDefault()
     val focusManager = LocalFocusManager.current
@@ -95,6 +105,15 @@ internal fun TransactionEditorDialog(
     val selectedDate = LocalDate.ofEpochDay(selectedDateEpochDay)
     var isDatePickerOpen by rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(categories, selectedCategoryId) {
+        if (selectedCategoryId == -1L) {
+            categories.firstOrNull { !it.isArchived }?.let {
+                selectedCategoryId = it.id
+                onInputChanged()
+            }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -151,38 +170,67 @@ internal fun TransactionEditorDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
-                Text(
-                    text = stringResource(R.string.transaction_category_label),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    categories.forEach { category ->
-                        FilterChip(
-                            selected = selectedCategoryId == category.id,
-                            enabled = !category.isArchived,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.transaction_category_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    if (categories.isEmpty() && onManageCategories != null) {
+                        val actionLabel = stringResource(R.string.category_create)
+                        IconButton(
                             onClick = {
-                                selectedCategoryId = category.id
-                                onInputChanged()
+                                focusManager.clearFocus()
+                                onManageCategories()
                             },
-                            label = { Text(category.name) },
-                            leadingIcon = {
-                                androidx.compose.foundation.layout.Box(
-                                    Modifier
-                                        .size(14.dp)
-                                        .background(
-                                            Color(AndroidColor.parseColor(category.colorHex)),
-                                            CircleShape,
-                                        ),
+                            enabled = !isSaving,
+                            modifier = Modifier.semantics { contentDescription = actionLabel },
+                        ) {
+                            Box(
+                                modifier = Modifier.size(32.dp).background(
+                                    if (isSaving) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                    else MaterialTheme.colorScheme.primary,
+                                    CircleShape,
+                                ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                BottledIcon(
+                                    BottledIconType.ADD,
+                                    modifier = Modifier.size(18.dp),
+                                    tint = if (isSaving) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                                    else MaterialTheme.colorScheme.onPrimary,
                                 )
-                            },
-                        )
+                            }
+                        }
                     }
                 }
-                if (categories.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.transaction_no_categories),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                if (categories.isNotEmpty()) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        categories.forEach { category ->
+                            FilterChip(
+                                selected = selectedCategoryId == category.id,
+                                enabled = !category.isArchived,
+                                onClick = {
+                                    selectedCategoryId = category.id
+                                    onInputChanged()
+                                },
+                                label = { Text(category.name) },
+                                leadingIcon = {
+                                    androidx.compose.foundation.layout.Box(
+                                        Modifier
+                                            .size(14.dp)
+                                            .background(
+                                                Color(AndroidColor.parseColor(category.colorHex)),
+                                                CircleShape,
+                                            ),
+                                    )
+                                },
+                            )
+                        }
+                    }
                 }
                 OutlinedButton(
                     onClick = {
