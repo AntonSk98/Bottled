@@ -158,6 +158,9 @@ bottles form a read-only shelf of monthly history.
     reveal an edit icon; swiping left shall reveal a delete icon. Tapping the
     edit icon shall open the editor, and tapping delete shall request
     confirmation. Tapping the transaction itself shall not open the editor.
+18. When system Back is invoked from a top-level screen other than Bottle, the
+    system shall navigate to Bottle. When system Back is invoked on Bottle,
+    the system shall close the app immediately.
 
 ### Purge and safety
 

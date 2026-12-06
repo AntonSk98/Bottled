@@ -32,6 +32,8 @@ Agent status: Unassigned
 - [ ] Detect month transition and persist the pending-seal state.
 - [ ] Build the seal confirmation window and cork animation.
 - [ ] Implement sealed-state write protection.
+- [ ] Connect sealed-bottle history to the read-only popup and manually verify
+  it; Shelf integration is pending feature 08.
 - [ ] Build purge confirmation, deletion transaction, replacement creation,
   and hammer animation.
 - [ ] Add tests for wait, confirm, purge, and one-open-bottle invariants.

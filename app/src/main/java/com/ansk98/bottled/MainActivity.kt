@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.activity.viewModels
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
@@ -80,6 +81,14 @@ class MainActivity : ComponentActivity() {
             BottledTheme {
                 var selectedScreen by rememberSaveable { mutableIntStateOf(0) }
                 var showCategoryManagement by rememberSaveable { mutableStateOf(false) }
+                BackHandler {
+                    if (showCategoryManagement || selectedScreen != 0) {
+                        showCategoryManagement = false
+                        selectedScreen = 0
+                    } else {
+                        this@MainActivity.finish()
+                    }
+                }
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     bottomBar = {

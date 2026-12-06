@@ -14,6 +14,9 @@ and sealed bottles.
   form.
 - The settings menu shall provide access to category management with a
   category icon.
+- When system Back is invoked from a top-level screen other than Bottle, the
+  system shall navigate to Bottle. When system Back is invoked on Bottle, the
+  system shall close the app immediately.
 - When the user taps the bottle, the system shall open the transactions popup.
 - When the user taps a band or side label, the system shall open the popup
   with that category pre-expanded.
@@ -32,15 +35,17 @@ and sealed bottles.
 
 ## Tasks
 
-Agent status: In progress (Copilot)
+Agent status: Complete (Copilot)
 
-- [ ] Implement and manually verify Bottle/Shelf navigation state.
-  Blocker: The Shelf History screen is pending feature 08; navigation still
-  needs manual verification.
-- [ ] Build and manually verify the modal popup with collapsed and expanded
-  category rows.
-  Blocker: Popup interaction and dismissal still need manual verification.
-- [ ] Connect and manually verify bottle tap targets and optional pre-expansion.
-  Blocker: Tap behavior still needs manual verification.
-- [ ] Add and verify read-only popup behavior for sealed bottles.
-  Blocker: Sealed-bottle history is pending features 07 and 08.
+- [x] Implement Bottle/Shelf bottom-navigation selection state.
+- [x] Manually verify Bottle/Shelf navigation; the Shelf screen remains a
+  placeholder until feature 08 is implemented.
+- [x] Build the modal popup with collapsed and expanded category rows.
+- [x] Manually verify popup interaction and dismissal.
+- [x] Connect bottle, band, and side-label tap targets with optional category
+  pre-expansion.
+- [x] Manually verify tap targets and optional pre-expansion.
+- [x] Disable transaction edit and delete actions in the popup for sealed
+  bottles.
+- [x] Implement Back navigation to Bottle and immediate app exit from Bottle.
+- [x] Manually verify return-to-Bottle navigation and immediate app exit.
