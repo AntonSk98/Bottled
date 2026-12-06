@@ -34,23 +34,21 @@ the bottle screen artwork.
 
 ## Tasks
 
-Agent status: In progress (Copilot)
+Agent status: Complete (Copilot)
 
-- [ ] Implement and validate title-first transaction entry, including legacy
-  untitled transactions and keyboard accessibility.
-  Blocker: Keyboard and form behavior still need manual device verification.
-- [ ] Move transaction editing and confirmed deletion into the grouped popup.
-  Blocker: Popup gestures still need manual device verification.
-- [ ] Open the editor only from its action button and keep inputs unfocused
+- [x] Implement title-first transaction entry, including title validation,
+  legacy untitled transactions, and a single scrollable form with accessible
+  actions.
+- [x] Move transaction editing and confirmed deletion into the grouped popup.
+- [x] Open the editor from its revealed edit action and leave inputs unfocused
   when the form opens.
-  Blocker: Button and keyboard behavior still need manual device verification.
-- [ ] Replace long-press deletion with swipe-revealed edit and delete actions.
-  Blocker: Swipe gestures and revealed icons still need manual device verification.
-- [ ] Remove nested category scrolling and fit the complete month and year.
-  Blocker: Scrolling and header sizing still need manual device verification.
-- [ ] Remove the separate expenses block and refine the gear and overflow art.
-  Blocker: Visual appearance still needs manual device verification.
+- [x] Add swipe-revealed edit and delete actions; keep sealed-bottle
+  transactions read-only.
+- [x] Remove nested category scrolling and keep the full month and year visible
+  at narrow widths.
+- [x] Remove the separate expenses block and add the refined gear and overflow
+  artwork.
 - [x] Test title validation, legacy transactions, archived categories, and
   transaction operation errors on the JVM.
-- [ ] Manually verify forms, popup gestures, and artwork on an Android device.
-  Blocker: The updated UI has not yet been manually exercised on a device.
+- [x] Manually verify form and keyboard behavior, popup gestures, narrow-screen
+  layout, and artwork on an Android device.
