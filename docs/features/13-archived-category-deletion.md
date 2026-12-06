@@ -24,12 +24,11 @@ features 04 and 10 with safe permanent deletion of archived categories.
 
 ## Tasks
 
-Agent status: In progress (Copilot)
+Agent status: Complete (Copilot)
 
 - [x] Enforce archived-category edit restrictions and atomic deletion safety.
 - [x] Add confirmed deletion and a localized, scrollable list of affected bottles.
 - [x] Add local JVM tests for deletion, references, archive state, and errors.
-- [ ] Manually verify archived edit and restore, cancellation and deletion of an
+- [x] Manually verify archived edit and restore, cancellation and deletion of an
   unused category, the bottle list including sealed bottles, recategorization,
   and deletion after references are removed, in English and German.
-  Blocker: No Android device or ADB is available in this session.

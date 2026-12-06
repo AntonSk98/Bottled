@@ -27,7 +27,7 @@ changes and their verification.
 - The transaction form shall use one scroll area for the form and categories.
 - When no active category is available, the add-transaction form shall offer a
   rounded plus action to category management and preserve the draft on return,
-  as specified by feature 16.
+  as specified by feature 15.
 - The system shall allow a date only within the open bottle’s calendar month.
 - While a bottle is unsealed, the system shall allow transaction editing and
   deletion.
