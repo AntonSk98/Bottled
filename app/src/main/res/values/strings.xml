@@ -74,9 +74,10 @@
     <string name="bottle_month_picker_previous_year">Previous year</string>
     <string name="bottle_month_picker_next_year">Next year</string>
     <string name="bottle_month_change_error">Could not open month.</string>
+    <string name="bottle_month_create_title">Create a new bottle for %1$s?</string>
     <string name="shelf_empty">No bottles yet. Your bottles will appear here.</string>
     <string name="shelf_storage_error">Could not load the shelf. Please try again.</string>
-    <string name="shelf_status_open">Open</string>
+    <string name="shelf_status_active">Active</string>
     <string name="shelf_status_sealed">Sealed</string>
     <string name="shelf_status_overflowing">Overflowing</string>
     <string name="shelf_status_within_capacity">Within capacity</string>

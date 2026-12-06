@@ -133,7 +133,7 @@ private fun ShelfBottleCard(
     val monthName = bottle.yearMonth.month.getDisplayName(TextStyle.FULL, locale)
     val monthShort = bottle.yearMonth.month.getDisplayName(TextStyle.SHORT, locale)
     val status = stringResource(
-        if (bottle.isSealed) R.string.shelf_status_sealed else R.string.shelf_status_open,
+        if (bottle.isSealed) R.string.shelf_status_sealed else R.string.shelf_status_active,
     )
     val condition = stringResource(
         if (geometry.isOverflowing) R.string.shelf_status_overflowing

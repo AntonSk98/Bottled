@@ -271,6 +271,7 @@ private fun OpenBottleContent(
     var isSealConfirmationOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
     var isMonthPickerOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
     var isMonthUpdateInProgress by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
+    var pendingBottleMonth by rememberSaveable(state.bottle.id) { mutableStateOf<String?>(null) }
     var isSettingsMenuOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
     var settingsMenuIsSealed by rememberSaveable(state.bottle.id) {
         mutableStateOf(state.bottle.isSealed)
@@ -440,19 +441,20 @@ private fun OpenBottleContent(
                                 isSealConfirmationOpen = true
                             },
                         )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.settings_break_bottle)) },
-                            leadingIcon = { BottledIcon(BottledIconType.HAMMER) },
-                            enabled = !state.isSealing &&
-                                !state.isSavingCapacity &&
-                                !transactionState.isLoading &&
-                                !transactionState.isSaving,
-                            onClick = {
-                                isSettingsMenuOpen = false
-                                isBreakConfirmationOpen = true
-                            },
-                        )
                     }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings_break_bottle)) },
+                        leadingIcon = { BottledIcon(BottledIconType.HAMMER) },
+                        enabled = !state.isSealing &&
+                            !state.isUnsealing &&
+                            !state.isSavingCapacity &&
+                            !transactionState.isLoading &&
+                            !transactionState.isSaving,
+                        onClick = {
+                            isSettingsMenuOpen = false
+                            isBreakConfirmationOpen = true
+                        },
+                    )
                 }
             }
         }
@@ -609,7 +611,7 @@ private fun OpenBottleContent(
             },
         )
     }
-    if (isBreakConfirmationOpen && !state.bottle.isSealed) {
+    if (isBreakConfirmationOpen) {
         AlertDialog(
             onDismissRequest = { isBreakConfirmationOpen = false },
             title = { Text(stringResource(R.string.break_bottle_title)) },
@@ -641,8 +643,12 @@ private fun OpenBottleContent(
                 isMonthUpdateInProgress = true
                 coroutineScope.launch {
                     try {
-                        if (!viewModel.selectBottleForMonth(selectedMonth)) {
-                            Toast.makeText(
+                        when (viewModel.selectBottleForMonth(selectedMonth)) {
+                            BottleMonthSelectionResult.EXISTING -> Unit
+                            BottleMonthSelectionResult.CONFIRMATION_REQUIRED ->
+                                pendingBottleMonth = selectedMonth.toString()
+                            BottleMonthSelectionResult.CREATED -> Unit
+                            null -> Toast.makeText(
                                 context,
                                 monthChangeErrorMessage,
                                 Toast.LENGTH_SHORT,
@@ -663,6 +669,62 @@ private fun OpenBottleContent(
                     } finally {
                         isMonthUpdateInProgress = false
                     }
+                }
+            },
+        )
+    }
+    pendingBottleMonth?.let { monthValue ->
+        val month = YearMonth.parse(monthValue)
+        val monthLabel = stringResource(
+            R.string.bottle_month_header,
+            month.month.getDisplayName(TextStyle.FULL, locale),
+            month.year,
+        )
+        AlertDialog(
+            onDismissRequest = { pendingBottleMonth = null },
+            title = { Text(stringResource(R.string.bottle_month_create_title, monthLabel)) },
+            confirmButton = {
+                TextButton(
+                    enabled = !isMonthUpdateInProgress,
+                    onClick = {
+                        pendingBottleMonth = null
+                        isMonthUpdateInProgress = true
+                        coroutineScope.launch {
+                            try {
+                                if (viewModel.createBottleForMonth(month) == null) {
+                                    Toast.makeText(
+                                        context,
+                                        monthChangeErrorMessage,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            } catch (_: SQLiteException) {
+                                Toast.makeText(
+                                    context,
+                                    monthChangeErrorMessage,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } catch (_: BottleMonthAlreadyExistsException) {
+                                Toast.makeText(
+                                    context,
+                                    monthChangeErrorMessage,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } finally {
+                                isMonthUpdateInProgress = false
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.create_bottle))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !isMonthUpdateInProgress,
+                    onClick = { pendingBottleMonth = null },
+                ) {
+                    Text(stringResource(R.string.category_cancel))
                 }
             },
         )

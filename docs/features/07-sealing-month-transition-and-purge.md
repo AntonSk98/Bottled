@@ -18,8 +18,9 @@ the selected open bottle.
   bottle's capacity without navigating to it. Shelf integration is specified
   in feature 08.
 - The month/year picker shall select an existing bottle for the chosen month.
-  If none exists, it shall create and select an empty bottle with the selected
-  bottle's capacity without changing the selected bottle or its transactions.
+  If none exists, it shall ask for confirmation before creating and selecting
+  an empty bottle with the selected bottle's capacity. Canceling shall leave
+  the selected bottle and its transactions unchanged.
 - While a bottle is sealed, the system shall prevent capacity and transaction
   edits and hide the add-expense action. If it is within capacity, it shall
   display a cork; if overflowing, it shall display a black wrap instead.
@@ -29,15 +30,16 @@ the selected open bottle.
   black wrap into or out of place without changing the selected bottle.
 - When the settings menu closes after unsealing, the system shall keep its
   contents stable until the menu is no longer visible.
-- The settings menu shall offer to break the selected unsealed bottle.
+- The settings menu shall offer to break the selected bottle whether it is
+  open or sealed; breaking a sealed bottle shall not require unsealing it first.
 - When the user invokes purge, the system shall explain permanent deletion and
   require explicit confirmation.
-- When purge is confirmed, the system shall delete only the selected unsealed
-  bottle and its transactions, play a minimalistic hammer strike with falling
-  glass fragments, and select the current month's bottle if available,
-  otherwise the newest unsealed bottle or, if none are unsealed, the newest
-  sealed bottle. If no bottles remain, it shall show setup, without creating a
-  replacement or briefly showing the broken bottle intact again.
+- When purge is confirmed, the system shall delete only the selected bottle,
+  whether open or sealed, and its transactions, play a minimalistic hammer
+  strike with falling glass fragments, and select the current month's bottle
+  if available, otherwise the newest unsealed bottle or, if none are unsealed,
+  the newest sealed bottle. If no bottles remain, it shall show setup, without
+  creating a replacement or briefly showing the broken bottle intact again.
 - The budget adjustment action shall use a recognizable budget icon.
 
 ## Tasks

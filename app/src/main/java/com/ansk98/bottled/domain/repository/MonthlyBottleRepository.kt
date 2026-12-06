@@ -43,8 +43,8 @@ interface MonthlyBottleRepository {
     /** Unseals [bottleId] without changing its transactions. */
     suspend fun unsealBottle(bottleId: Long): Boolean
 
-    /** Permanently deletes an unsealed bottle and its transactions, returning whether it existed. */
-    suspend fun deleteOpenBottle(bottleId: Long): Boolean
+    /** Permanently deletes a bottle and its transactions, returning whether it existed. */
+    suspend fun deleteBottle(bottleId: Long): Boolean
 
     /** Updates [bottleId]'s capacity, returning `false` when it is not open. */
     suspend fun updateBottleCapacity(bottleId: Long, totalCapacityCents: EuroCents): Boolean

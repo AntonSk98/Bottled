@@ -26,6 +26,12 @@ import kotlinx.coroutines.launch
 
 internal const val BOTTLE_SMASH_DURATION_MILLIS = 1050
 
+enum class BottleMonthSelectionResult {
+    EXISTING,
+    CONFIRMATION_REQUIRED,
+    CREATED,
+}
+
 /** State of the bottle screen and the currently selected bottle. */
 sealed interface OpenBottleUiState {
     data object Loading : OpenBottleUiState
@@ -166,22 +172,33 @@ class OpenBottleViewModel(
         }
     }
 
-    /** Selects an existing bottle or creates an empty one with the selected bottle's capacity. */
-    suspend fun selectBottleForMonth(yearMonth: YearMonth): Boolean {
+    /** Selects an existing bottle or reports that creating a missing month needs confirmation. */
+    suspend fun selectBottleForMonth(yearMonth: YearMonth): BottleMonthSelectionResult? {
         val existing = repository.findBottleForMonth(yearMonth)
         if (existing != null) {
             setSelectedBottle(existing)
-            return true
+            return BottleMonthSelectionResult.EXISTING
         }
+        return BottleMonthSelectionResult.CONFIRMATION_REQUIRED
+    }
 
-        val state = _uiState.value as? OpenBottleUiState.Bottle ?: return false
-        val selected = try {
-            repository.createOpenBottle(yearMonth, state.bottle.totalCapacityCents)
+    /** Creates the confirmed month, or selects it if another operation created it meanwhile. */
+    suspend fun createBottleForMonth(yearMonth: YearMonth): BottleMonthSelectionResult? {
+        val existing = repository.findBottleForMonth(yearMonth)
+        if (existing != null) {
+            setSelectedBottle(existing)
+            return BottleMonthSelectionResult.EXISTING
+        }
+        val state = _uiState.value as? OpenBottleUiState.Bottle ?: return null
+        val (selected, result) = try {
+            repository.createOpenBottle(yearMonth, state.bottle.totalCapacityCents) to
+                BottleMonthSelectionResult.CREATED
         } catch (_: BottleMonthAlreadyExistsException) {
-            repository.findBottleForMonth(yearMonth) ?: throw BottleMonthAlreadyExistsException()
+            (repository.findBottleForMonth(yearMonth) ?: throw BottleMonthAlreadyExistsException()) to
+                BottleMonthSelectionResult.EXISTING
         }
         setSelectedBottle(selected)
-        return true
+        return result
     }
 
     /** Seals the selected bottle without changing the selection. */
@@ -246,7 +263,7 @@ class OpenBottleViewModel(
     /** Starts the smash, then deletes the confirmed bottle even if the screen is left. */
     fun breakBottle(bottleId: Long): Boolean {
         val state = _uiState.value as? OpenBottleUiState.Bottle ?: return false
-        if (state.bottle.id != bottleId || state.bottle.isSealed || _breakingBottleId.value != null) {
+        if (state.bottle.id != bottleId || _breakingBottleId.value != null) {
             return false
         }
         _breakingBottleId.value = bottleId
@@ -256,7 +273,7 @@ class OpenBottleViewModel(
             var deleted = false
             try {
                 delay(BOTTLE_SMASH_DURATION_MILLIS.toLong())
-                deleted = repository.deleteOpenBottle(bottleId)
+                deleted = repository.deleteBottle(bottleId)
                 if (!deleted) _breakError.value = true
             } catch (_: SQLiteException) {
                 _breakError.value = true

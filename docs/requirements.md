@@ -30,20 +30,21 @@ monthly shelf, with sealed bottles remaining read-only.
   that month without navigating to it. Shelf integration is specified in
   feature 08.
 - The bottle header month/year picker selects an existing bottle for that
-  month. If none exists, it creates and selects an empty bottle with the
-  selected bottle's capacity, preserving the original bottle and transactions.
+  month. If none exists, it asks for confirmation before creating and selecting
+  an empty bottle with the selected bottle's capacity. Canceling leaves the
+  original bottle and transactions unchanged.
 - A sealed bottle can be manually unsealed without losing its transactions.
   Unsealed bottles are editable, and multiple bottles may be unsealed at once.
 - A selected sealed bottle hides the add-expense action. It displays a cork if
   within capacity, or a black wrap instead of a cork if overflowing.
   Successful sealing and unsealing animate the cork or wrap into or out of
   place without changing the bottle's selected month.
-- The settings menu offers to break the selected unsealed bottle. After explicit
-  confirmation and a short, minimalistic animation of a hammer striking the
-  bottle and glass fragments falling, the bottle, its transactions, and its
-  capacity are permanently deleted. The app selects the current month's
-  bottle if available, otherwise the newest unsealed bottle, or the newest
-  sealed bottle if none are unsealed. If no bottles remain, it shows setup.
+- The settings menu offers to break the selected bottle, whether open or
+  sealed. After explicit confirmation and a short, minimalistic animation of a
+  hammer striking the bottle and glass fragments falling, the bottle, its
+  transactions, and its capacity are permanently deleted. The app selects the
+  current month's bottle if available, otherwise the newest unsealed bottle,
+  or the newest sealed bottle if none are unsealed. If no bottles remain, it shows setup.
   The broken bottle must not reappear during this transition. The app does not
   create a replacement.
 - Capacity may increase or decrease during an open month. Overflow status is
@@ -56,10 +57,11 @@ monthly shelf, with sealed bottles remaining read-only.
 - Recoloring a category updates all bottles that use that category.
 - Language follows the device locale, supports English and German resources,
   and falls back to English.
-- Sealed bottles and their transactions are retained indefinitely on-device.
+- Sealed bottles and their transactions remain on-device until the user
+  explicitly breaks that bottle.
 - The shelf displays sealed and unsealed bottles, groups them by calendar year,
   and orders years and months newest first. Each bottle retains the visual state
-  shown on its bottle screen, including open/sealed and within-capacity/
+  shown on its bottle screen, including active/sealed and within-capacity/
   overflowing states. Selecting a shelf bottle navigates to its bottle screen
   without opening the transactions popup.
 - Calendar months, “today,” and transaction date validation use the device’s
@@ -166,8 +168,8 @@ monthly shelf, with sealed bottles remaining read-only.
 10. Tapping the bottle, a band, or a side label shall open that popup; tapping
    a band or label shall pre-expand its category.
 11. The shelf shall show sealed and unsealed bottles with month labels and the
-   same open/sealed and within-capacity/overflowing visual states as the bottle
-   screen.
+    same active/sealed and within-capacity/overflowing visual states as the
+    bottle screen.
 12. Tapping a shelf bottle shall navigate to the bottle screen with that bottle
    selected, without opening the transactions popup.
 13. The shelf shall group bottles by calendar year.
@@ -184,22 +186,25 @@ monthly shelf, with sealed bottles remaining read-only.
     the system shall close the app immediately.
 19. When the user taps the bottle month and year, the system shall open a
     month/year picker. It shall select an existing bottle for the chosen month;
-    if none exists, it shall create and select an empty bottle for that month
-    with the selected bottle's capacity without changing the original bottle.
+    if none exists, it shall ask for explicit confirmation before creating an
+    empty bottle for that month with the selected bottle's capacity. If the
+    user cancels, the system shall leave the selected bottle unchanged and
+    create no bottle.
+20. The shelf shall label an unsealed bottle as active rather than open.
 
 ### Purge and safety
 
-1. The system shall offer breaking the selected unsealed bottle from the
-   settings menu.
+1. The system shall offer breaking the selected bottle, whether unsealed or
+   sealed, from the settings menu.
 2. The system shall explain that purge permanently deletes the bottle and its
    transactions before confirmation.
 3. The system shall require an explicit confirmation before purge.
 4. The system shall provide no recovery mechanism for purged data in v1.
-5. When purge is confirmed, the system shall delete only the selected bottle
-   and its transactions. If a bottle exists for the current local month, the
-   system shall select it; otherwise, it shall select the newest unsealed
-   bottle, or the newest sealed bottle if none are unsealed. If none remain,
-   it shall show setup. It shall not create a replacement.
+5. When purge is confirmed, the system shall delete only the selected bottle,
+   whether sealed or unsealed, and its transactions. If a bottle exists for the
+   current local month, the system shall select it; otherwise, it shall select
+   the newest unsealed bottle, or the newest sealed bottle if none are
+   unsealed. If none remain, it shall show setup. It shall not create a replacement.
 
 ## Data model
 

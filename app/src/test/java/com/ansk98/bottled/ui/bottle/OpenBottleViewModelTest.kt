@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -68,7 +69,15 @@ class OpenBottleViewModelTest {
             assertEquals(EuroCents(0), updatedState.balance.overflowCents)
 
             val selectedMonth = YearMonth.of(2027, 2)
-            assertTrue(viewModel.selectBottleForMonth(selectedMonth))
+            assertEquals(
+                BottleMonthSelectionResult.CONFIRMATION_REQUIRED,
+                viewModel.selectBottleForMonth(selectedMonth),
+            )
+            assertEquals(1, repository.bottlesFlow.value.size)
+            assertEquals(
+                BottleMonthSelectionResult.CREATED,
+                viewModel.createBottleForMonth(selectedMonth),
+            )
             assertEquals(
                 selectedMonth,
                 (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle.yearMonth,
@@ -109,7 +118,10 @@ class OpenBottleViewModelTest {
             store.put("open-bottle", viewModel)
             runCurrent()
 
-            assertTrue(viewModel.selectBottleForMonth(YearMonth.of(2027, 2)))
+            assertEquals(
+                BottleMonthSelectionResult.EXISTING,
+                viewModel.selectBottleForMonth(YearMonth.of(2027, 2)),
+            )
             assertEquals(2L, (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle.id)
             assertTrue((viewModel.uiState.value as OpenBottleUiState.Bottle).bottle.isSealed)
 
@@ -166,7 +178,15 @@ class OpenBottleViewModelTest {
             store.put("open-bottle", viewModel)
             runCurrent()
 
-            assertTrue(viewModel.selectBottleForMonth(YearMonth.of(2027, 2)))
+            assertEquals(
+                BottleMonthSelectionResult.CONFIRMATION_REQUIRED,
+                viewModel.selectBottleForMonth(YearMonth.of(2027, 2)),
+            )
+            assertEquals(1, repository.bottlesFlow.value.size)
+            assertEquals(
+                BottleMonthSelectionResult.CREATED,
+                viewModel.createBottleForMonth(YearMonth.of(2027, 2)),
+            )
             val selected = (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle
             assertEquals(YearMonth.of(2027, 2), selected.yearMonth)
             assertEquals(bottle.totalCapacityCents, selected.totalCapacityCents)
@@ -175,7 +195,10 @@ class OpenBottleViewModelTest {
             assertTrue(bottle.id in repository.transactionBottleIds)
             assertEquals(2, repository.bottlesFlow.value.size)
 
-            assertTrue(viewModel.selectBottleForMonth(bottle.yearMonth))
+            assertEquals(
+                BottleMonthSelectionResult.EXISTING,
+                viewModel.selectBottleForMonth(bottle.yearMonth),
+            )
             assertEquals(bottle, (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle)
             assertEquals(2, repository.bottlesFlow.value.size)
         } finally {
@@ -199,7 +222,15 @@ class OpenBottleViewModelTest {
             store.put("open-bottle", viewModel)
             runCurrent()
 
-            assertTrue(viewModel.selectBottleForMonth(YearMonth.of(2026, 11)))
+            assertEquals(
+                BottleMonthSelectionResult.CONFIRMATION_REQUIRED,
+                viewModel.selectBottleForMonth(YearMonth.of(2026, 11)),
+            )
+            assertEquals(1, repository.bottlesFlow.value.size)
+            assertEquals(
+                BottleMonthSelectionResult.CREATED,
+                viewModel.createBottleForMonth(YearMonth.of(2026, 11)),
+            )
             val selected = (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle
             assertEquals(YearMonth.of(2026, 11), selected.yearMonth)
             assertEquals(bottle.totalCapacityCents, selected.totalCapacityCents)
@@ -208,7 +239,7 @@ class OpenBottleViewModelTest {
             assertTrue(bottle.id in repository.transactionBottleIds)
             assertEquals(2, repository.bottlesFlow.value.size)
 
-            assertTrue(viewModel.selectBottleForMonth(bottle.yearMonth))
+            assertNotNull(viewModel.selectBottleForMonth(bottle.yearMonth))
             assertEquals(bottle, (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle)
             assertEquals(2, repository.bottlesFlow.value.size)
         } finally {
@@ -235,7 +266,7 @@ class OpenBottleViewModelTest {
             store.put("open-bottle", viewModel)
             runCurrent()
 
-            assertTrue(viewModel.selectBottleForMonth(november.yearMonth))
+            assertNotNull(viewModel.selectBottleForMonth(november.yearMonth))
             assertTrue(viewModel.sealBottle())
             runCurrent()
 
@@ -299,7 +330,7 @@ class OpenBottleViewModelTest {
             store.put("bottle", viewModel)
             runCurrent()
 
-            assertTrue(viewModel.selectBottleForMonth(november.yearMonth))
+            assertNotNull(viewModel.selectBottleForMonth(november.yearMonth))
             assertTrue(viewModel.breakBottle(november.id))
             advanceTimeBy(BOTTLE_SMASH_DURATION_MILLIS.toLong())
             runCurrent()
@@ -323,7 +354,7 @@ class OpenBottleViewModelTest {
 
     @Test
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun deletingBottleRejectsSealedStaleAndDuplicateRequests() = runTest {
+    fun deletingBottleRejectsStaleAndDuplicateRequests() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
@@ -334,10 +365,9 @@ class OpenBottleViewModelTest {
             val viewModel = OpenBottleViewModel(repository)
             store.put("bottle", viewModel)
             runCurrent()
-            assertTrue(viewModel.selectBottleForMonth(sealed.yearMonth))
-            assertFalse(viewModel.breakBottle(sealed.id))
+            assertNotNull(viewModel.selectBottleForMonth(sealed.yearMonth))
             assertFalse(viewModel.breakBottle(open.id))
-            assertTrue(viewModel.selectBottleForMonth(open.yearMonth))
+            assertNotNull(viewModel.selectBottleForMonth(open.yearMonth))
             val gate = CompletableDeferred<Unit>()
             repository.deleteGate = gate
             assertTrue(viewModel.breakBottle(open.id))
@@ -348,6 +378,33 @@ class OpenBottleViewModelTest {
             gate.complete(Unit)
             runCurrent()
             assertEquals(sealed.id, viewModel.selectedBottleId.value)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun breakingSealedBottleDoesNotRequireUnsealing() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repository = FakeMonthlyBottleRepository()
+            val sealed = MonthlyBottle(1, YearMonth.of(2026, 12), EuroCents(20_000), true)
+            repository.seed(sealed)
+            val viewModel = OpenBottleViewModel(repository)
+            store.put("bottle", viewModel)
+            runCurrent()
+
+            assertNotNull(viewModel.selectBottleForMonth(sealed.yearMonth))
+            assertTrue(viewModel.breakBottle(sealed.id))
+            advanceTimeBy(BOTTLE_SMASH_DURATION_MILLIS.toLong())
+            runCurrent()
+
+            assertEquals(OpenBottleUiState.Setup(), viewModel.uiState.value)
+            assertTrue(repository.bottlesFlow.value.isEmpty())
         } finally {
             store.clear()
             runCurrent()
@@ -368,9 +425,9 @@ class OpenBottleViewModelTest {
             val viewModel = OpenBottleViewModel(repository)
             store.put("bottle", viewModel)
             runCurrent()
-            assertTrue(viewModel.selectBottleForMonth(first.yearMonth))
+            assertNotNull(viewModel.selectBottleForMonth(first.yearMonth))
             assertTrue(viewModel.breakBottle(first.id))
-            assertTrue(viewModel.selectBottleForMonth(second.yearMonth))
+            assertNotNull(viewModel.selectBottleForMonth(second.yearMonth))
             advanceTimeBy(BOTTLE_SMASH_DURATION_MILLIS.toLong())
             runCurrent()
             assertEquals(second.id, viewModel.selectedBottleId.value)
@@ -464,7 +521,7 @@ class OpenBottleViewModelTest {
             val viewModel = OpenBottleViewModel(repository)
             store.put("bottle", viewModel)
             runCurrent()
-            assertTrue(viewModel.selectBottleForMonth(removed.yearMonth))
+            assertNotNull(viewModel.selectBottleForMonth(removed.yearMonth))
             assertTrue(viewModel.breakBottle(removed.id))
             advanceTimeBy(BOTTLE_SMASH_DURATION_MILLIS.toLong())
             runCurrent()
@@ -557,11 +614,11 @@ class OpenBottleViewModelTest {
             return true
         }
 
-        override suspend fun deleteOpenBottle(bottleId: Long): Boolean {
+        override suspend fun deleteBottle(bottleId: Long): Boolean {
             deleteCalls++
             deleteGate?.await()
             if (rejectDelete) return false
-            if (bottlesFlow.value.none { it.id == bottleId && !it.isSealed }) return false
+            if (bottlesFlow.value.none { it.id == bottleId }) return false
             if (delayDeleteObservation) {
                 pendingDeletionId = bottleId
             } else {

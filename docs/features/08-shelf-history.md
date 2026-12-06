@@ -13,8 +13,9 @@ appearance and distinguishing sealed, open, and overspent states.
 - The shelf shall show the newest year section and newest month first.
 - The shelf shall omit months and years for which no bottle exists.
 - Each shelf bottle shall use the same visual state as on the bottle screen,
-  showing whether it is open or sealed and whether it is within capacity or
+  showing whether it is active or sealed and whether it is within capacity or
   overflowing.
+- The shelf shall label an unsealed bottle as active rather than open.
 - When the user taps a shelf bottle, the system shall navigate to the bottle
   screen with that bottle selected; it shall not open the transactions popup.
 - The selected bottle shall retain its normal editability: sealed bottles are

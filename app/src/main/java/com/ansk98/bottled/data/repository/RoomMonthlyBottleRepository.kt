@@ -51,8 +51,8 @@ class RoomMonthlyBottleRepository(
     override suspend fun unsealBottle(bottleId: Long): Boolean =
         dao.unsealBottle(bottleId) > 0
 
-    override suspend fun deleteOpenBottle(bottleId: Long): Boolean =
-        dao.deleteOpenBottle(bottleId) > 0
+    override suspend fun deleteBottle(bottleId: Long): Boolean =
+        dao.deleteBottle(bottleId) > 0
 
     override suspend fun updateBottleCapacity(
         bottleId: Long,

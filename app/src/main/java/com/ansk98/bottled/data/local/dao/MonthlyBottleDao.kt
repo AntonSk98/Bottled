@@ -98,11 +98,9 @@ interface MonthlyBottleDao {
     )
     suspend fun unsealBottleRow(bottleId: Long): Int
 
-    /** Deletes an unsealed bottle; its transactions are removed by the foreign key. */
-    @Query(
-        "DELETE FROM monthly_bottles WHERE id = :bottleId AND openSlot = 1 AND isSealed = 0",
-    )
-    suspend fun deleteOpenBottle(bottleId: Long): Int
+    /** Deletes a bottle; its transactions are removed by the foreign key. */
+    @Query("DELETE FROM monthly_bottles WHERE id = :bottleId")
+    suspend fun deleteBottle(bottleId: Long): Int
 
     /** Changes a bottle's month while it is unsealed. */
     @Query(

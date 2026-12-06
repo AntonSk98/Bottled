@@ -181,7 +181,7 @@ class TransactionManagementViewModelTest {
             error("Unexpected seal")
         override suspend fun unsealBottle(bottleId: Long): Boolean =
             error("Unexpected unseal")
-        override suspend fun deleteOpenBottle(bottleId: Long): Boolean =
+        override suspend fun deleteBottle(bottleId: Long): Boolean =
             error("Unexpected delete")
         override suspend fun updateBottleCapacity(
             bottleId: Long,

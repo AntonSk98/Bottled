@@ -209,7 +209,7 @@ class RoomMonthlyBottleRepositoryTest {
     }
 
     @Test
-    fun deleteOpenBottle_removesOnlyItsTransactionsAndKeepsCategories() = runBlocking {
+    fun deleteBottle_removesOnlyItsTransactionsAndKeepsCategories() = runBlocking {
         val deleted = repository.createOpenBottle(YearMonth.of(2026, 11), EuroCents(10_000))
         val kept = repository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(20_000))
         val categoryId = database.categoryDao().insert(CategoryEntity(name = "Food", colorHex = "#AABBCC"))
@@ -223,18 +223,18 @@ class RoomMonthlyBottleRepositoryTest {
         database.transactionDao().insert(expense)
         val keptExpenseId = database.transactionDao().insert(expense.copy(bottleId = kept.id))
 
-        assertTrue(repository.deleteOpenBottle(deleted.id))
+        assertTrue(repository.deleteBottle(deleted.id))
 
         assertNull(repository.observeBottle(deleted.id).first())
         assertTrue(database.transactionDao().observeTransactions(deleted.id).first().isEmpty())
         assertEquals(keptExpenseId, database.transactionDao().observeTransactions(kept.id).first().single().id)
         assertEquals(categoryId, database.categoryDao().observeCategories().first().single().id)
         assertEquals(listOf(kept), repository.observeBottles().first())
-        assertFalse(repository.deleteOpenBottle(deleted.id))
+        assertFalse(repository.deleteBottle(deleted.id))
     }
 
     @Test
-    fun deleteOpenBottle_rejectsSealedBottleAndRetainsExpenses() = runBlocking {
+    fun deleteBottle_removesSealedBottleAndItsTransactions() = runBlocking {
         val bottle = repository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(10_000))
         val categoryId = database.categoryDao().insert(CategoryEntity(name = "Food", colorHex = "#AABBCC"))
         database.transactionDao().insert(
@@ -248,9 +248,9 @@ class RoomMonthlyBottleRepositoryTest {
         )
         repository.sealBottleAndEnsureCurrentMonth(bottle.id, bottle.yearMonth)
 
-        assertFalse(repository.deleteOpenBottle(bottle.id))
-        assertTrue(requireNotNull(repository.observeBottle(bottle.id).first()).isSealed)
-        assertEquals(1, database.transactionDao().observeTransactions(bottle.id).first().size)
-        assertFalse(repository.deleteOpenBottle(-1))
+        assertTrue(repository.deleteBottle(bottle.id))
+        assertNull(repository.observeBottle(bottle.id).first())
+        assertTrue(database.transactionDao().observeTransactions(bottle.id).first().isEmpty())
+        assertFalse(repository.deleteBottle(-1))
     }
 }
