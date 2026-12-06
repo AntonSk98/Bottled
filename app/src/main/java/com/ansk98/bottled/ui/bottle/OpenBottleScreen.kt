@@ -331,7 +331,7 @@ private fun OpenBottleContent(
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 12.dp),
+            modifier = Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Spacer(Modifier.width(96.dp))
@@ -341,12 +341,10 @@ private fun OpenBottleContent(
             ) {
                 val header = stringResource(
                     R.string.bottle_month_header,
-                    month.uppercase(locale),
+                    month,
                     state.bottle.yearMonth.year,
                 )
-                val headerStyle = MaterialTheme.typography.titleLarge.copy(
-                    fontWeight = FontWeight.Medium,
-                )
+                val headerStyle = MaterialTheme.typography.headlineSmall
                 val textMeasurer = rememberTextMeasurer()
                 val minimumWidth = textMeasurer.measure(
                     text = header,
@@ -361,8 +359,12 @@ private fun OpenBottleContent(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(
+                            MaterialTheme.colorScheme.surfaceContainerLow,
+                            MaterialTheme.shapes.large,
+                        )
                         .semantics { contentDescription = monthPickerDescription },
-                    contentPadding = PaddingValues(0.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                     enabled = !transactionState.isLoading &&
                         transactionState.bottle?.id == state.bottle.id &&
                         !isMonthUpdateInProgress && !isBreaking,
@@ -372,13 +374,14 @@ private fun OpenBottleContent(
                         style = headerStyle,
                         textAlign = TextAlign.Center,
                         maxLines = if (minimumWidth > availableWidth) 2 else 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 22.sp),
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 24.sp),
                     )
                 }
             }
             if (state.bottle.isSealed) {
                 Spacer(Modifier.width(48.dp))
             } else {
+                Spacer(Modifier.width(8.dp))
                 IconButton(
                     onClick = {
                         transactionViewModel.clearErrors()
@@ -386,12 +389,13 @@ private fun OpenBottleContent(
                     },
                     modifier = Modifier.semantics {
                         contentDescription = addActionDescription
-                    },
+                    }.background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                     enabled = !transactionState.isLoading && !transactionState.isSaving && !isBreaking,
                 ) {
                     BottledIcon(BottledIconType.ADD, tint = MaterialTheme.colorScheme.primary)
                 }
             }
+            Spacer(Modifier.width(8.dp))
             Box {
                 IconButton(
                     onClick = {
@@ -401,6 +405,7 @@ private fun OpenBottleContent(
                     enabled = !isBreaking,
                     modifier = Modifier
                         .width(48.dp)
+                        .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
                         .semantics {
                             contentDescription = settingsDescription
                         },
@@ -477,7 +482,7 @@ private fun OpenBottleContent(
                 }
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
 
         BoxWithConstraints(
             modifier = Modifier.weight(1f).fillMaxWidth(),

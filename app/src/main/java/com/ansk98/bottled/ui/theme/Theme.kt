@@ -1,28 +1,45 @@
 package com.ansk98.bottled.ui.theme
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 private val BottledColorScheme = lightColorScheme(
-    primary = Color(0xFF865F54),
+    primary = Color(0xFF68483B),
     onPrimary = Color.White,
-    secondary = Color(0xFF806F65),
-    primaryContainer = Color(0xFFF0DDD3),
-    onPrimaryContainer = Color(0xFF38231C),
-    background = Color(0xFFF7F6F0),
-    onBackground = Color(0xFF302D2A),
-    surface = Color(0xFFF7F6F0),
-    onSurface = Color(0xFF302D2A),
-    surfaceContainerLowest = Color(0xFFFFFEFA),
-    surfaceContainerLow = Color(0xFFF9F7F1),
-    surfaceContainer = Color(0xFFF2F0E9),
-    surfaceContainerHigh = Color(0xFFECE9E1),
-    surfaceContainerHighest = Color(0xFFE6E2DA),
-    surfaceVariant = Color(0xFFECE8E0),
-    onSurfaceVariant = Color(0xFF665D57),
-    outline = Color(0xFF998B80),
+    secondary = Color(0xFF927348),
+    tertiary = Color(0xFF66715B),
+    primaryContainer = Color(0xFFECE0D5),
+    onPrimaryContainer = Color(0xFF38291F),
+    secondaryContainer = Color(0xFFF0E6D0),
+    onSecondaryContainer = Color(0xFF463820),
+    background = Color(0xFFF5F1E8),
+    onBackground = Color(0xFF29251F),
+    surface = Color(0xFFF5F1E8),
+    onSurface = Color(0xFF29251F),
+    surfaceContainerLowest = Color(0xFFFFFDF8),
+    surfaceContainerLow = Color(0xFFFAF7F0),
+    surfaceContainer = Color(0xFFF0EBE1),
+    surfaceContainerHigh = Color(0xFFE9E2D6),
+    surfaceContainerHighest = Color(0xFFE2D9CB),
+    surfaceVariant = Color(0xFFECE5D9),
+    onSurfaceVariant = Color(0xFF665D52),
+    outline = Color(0xFF9B8C7D),
+    outlineVariant = Color(0xFFD8CCBD),
+    error = Color(0xFFA13F33),
+    onError = Color.White,
+)
+
+private val BottledShapes = Shapes(
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(30.dp),
 )
 
 @Composable
@@ -32,6 +49,7 @@ fun BottledTheme(
     MaterialTheme(
         colorScheme = BottledColorScheme,
         typography = Typography,
+        shapes = BottledShapes,
         content = content
     )
 }

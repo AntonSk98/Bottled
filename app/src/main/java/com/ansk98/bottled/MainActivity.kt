@@ -7,11 +7,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import androidx.activity.viewModels
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -102,49 +104,61 @@ class MainActivity : ComponentActivity() {
                 }
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    containerColor = MaterialTheme.colorScheme.background,
                     bottomBar = {
-                        NavigationBar(
-                            containerColor = MaterialTheme.colorScheme.background,
-                            tonalElevation = 0.dp,
-                        ) {
-                            NavigationBarItem(
-                                selected = selectedScreen == 0,
-                                onClick = {
-                                    selectedScreen = 0
-                                    showCategoryManagement = false
-                                },
-                                icon = {
-                                    BottledIcon(
-                                        BottledIconType.BOTTLE,
-                                        tint = if (selectedScreen == 0) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                },
-                                label = { Text(stringResource(R.string.navigation_bottle)) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                ),
+                        Column {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
                             )
-                            NavigationBarItem(
-                                selected = selectedScreen == 1,
-                                onClick = {
-                                    selectedScreen = 1
-                                    showCategoryManagement = false
-                                },
-                                icon = {
-                                    BottledIcon(
-                                        BottledIconType.SHELF,
-                                        tint = if (selectedScreen == 1) MaterialTheme.colorScheme.primary
-                                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                },
-                                label = { Text(stringResource(R.string.navigation_shelf)) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = androidx.compose.ui.graphics.Color.Transparent,
-                                    selectedTextColor = MaterialTheme.colorScheme.primary,
-                                ),
-                            )
+                            NavigationBar(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                tonalElevation = 0.dp,
+                            ) {
+                                NavigationBarItem(
+                                    selected = selectedScreen == 0,
+                                    onClick = {
+                                        selectedScreen = 0
+                                        showCategoryManagement = false
+                                    },
+                                    icon = {
+                                        BottledIcon(
+                                            BottledIconType.BOTTLE,
+                                            tint = if (selectedScreen == 0) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                        )
+                                    },
+                                    label = { Text(stringResource(R.string.navigation_bottle)) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                )
+                                NavigationBarItem(
+                                    selected = selectedScreen == 1,
+                                    onClick = {
+                                        selectedScreen = 1
+                                        showCategoryManagement = false
+                                    },
+                                    icon = {
+                                        BottledIcon(
+                                            BottledIconType.SHELF,
+                                            tint = if (selectedScreen == 1) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                        )
+                                    },
+                                    label = { Text(stringResource(R.string.navigation_shelf)) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                )
+                            }
                         }
                     },
                 ) { innerPadding ->

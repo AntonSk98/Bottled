@@ -191,6 +191,10 @@ monthly shelf, with sealed bottles remaining read-only.
     user cancels, the system shall leave the selected bottle unchanged and
     create no bottle.
 20. The shelf shall label an unsealed bottle as active rather than open.
+21. The bottle, shelf, category-management, and transaction surfaces shall use
+    a cohesive, minimal warm-light visual style with clear hierarchy,
+    deliberate spacing, restrained accents, and polished controls while
+    preserving the hand-drawn cartoon bottle artwork.
 
 ### Purge and safety
 
