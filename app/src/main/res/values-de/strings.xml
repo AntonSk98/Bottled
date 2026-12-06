@@ -11,6 +11,13 @@
     <string name="category_spending_title">Ausgaben nach Kategorie</string>
     <string name="category_spending_empty">Füge eine Kategorie hinzu, um deine Flasche zu füllen.</string>
     <string name="remaining_label">Verbleibendes Budget</string>
+    <string name="bottle_status_active">Aktiv</string>
+    <string name="bottle_status_sealed">Versiegelt</string>
+    <string name="bottle_status_overflowing">Überfüllt</string>
+    <string name="bottle_status_within_capacity">Im Budget</string>
+    <string name="bottle_visualization_accessibility">Flasche für %1$s %2$d, %3$s, %4$s, %5$s: %6$s</string>
+    <string name="bottle_open_transactions">Ausgaben dieser Flasche öffnen</string>
+    <string name="bottle_show_category_transactions">Ausgaben für %1$s anzeigen</string>
     <string name="capacity_metric_label">Monatsbudget</string>
     <string name="overflow_label">Überschreitung</string>
     <string name="capacity_edit_title">Budget anpassen</string>
@@ -22,6 +29,8 @@
     <string name="amount_error_precision">Verwende höchstens zwei Nachkommastellen.</string>
     <string name="amount_error_large">Der Betrag ist zu groß.</string>
     <string name="transactions_title">Ausgaben</string>
+    <string name="transactions_category_expanded">Ausgeklappt</string>
+    <string name="transactions_category_collapsed">Eingeklappt</string>
     <string name="transaction_popup_row">%1$s · %2$s</string>
     <string name="close">Schließen</string>
     <string name="transactions_loading">Ausgaben werden geladen…</string>

@@ -66,6 +66,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import com.ansk98.bottled.R
 import com.ansk98.bottled.ui.BottledIcon
 import com.ansk98.bottled.ui.BottledIconType
@@ -265,6 +267,23 @@ private fun OpenBottleContent(
     val visualization = remember(categorySpending, state.bottle.totalCapacityCents) {
         calculateBottleVisualization(state.bottle.totalCapacityCents, categorySpending)
     }
+    val bottleStatus = stringResource(
+        if (state.bottle.isSealed) R.string.bottle_status_sealed else R.string.bottle_status_active,
+    )
+    val bottleCondition = stringResource(
+        if (visualization.isOverflowing) R.string.bottle_status_overflowing
+        else R.string.bottle_status_within_capacity,
+    )
+    val remainingAmount = state.balance.remainingCents.formatForUi(locale)
+    val bottleAccessibilityDescription = stringResource(
+        R.string.bottle_visualization_accessibility,
+        month,
+        state.bottle.yearMonth.year,
+        bottleStatus,
+        bottleCondition,
+        stringResource(R.string.remaining_label),
+        remainingAmount,
+    )
     var isPopupOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
     var expandedCategoryId by rememberSaveable(state.bottle.id) { mutableStateOf<Long?>(null) }
     var isAddDialogOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
@@ -484,9 +503,10 @@ private fun OpenBottleContent(
                     categories = categorySpending,
                     geometry = visualization,
                     isSealed = state.bottle.isSealed,
+                    accessibilityDescription = bottleAccessibilityDescription,
                     sealProgress = sealProgress.value,
                     remainingLabel = stringResource(R.string.remaining_label),
-                    remainingAmount = state.balance.remainingCents.formatForUi(locale),
+                    remainingAmount = remainingAmount,
                     locale = locale,
                     onBottleClick = {
                         if (!isBreaking) {
@@ -893,11 +913,19 @@ private fun TransactionPopupDialog(
                             val cents = transaction.amountCents.cents
                             if (Long.MAX_VALUE - total < cents) Long.MAX_VALUE else total + cents
                         }
+                        val categoryStateDescription = stringResource(
+                            if (expandedCategoryId == group.categoryId) {
+                                R.string.transactions_category_expanded
+                            } else {
+                                R.string.transactions_category_collapsed
+                            },
+                        )
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .clickable { onCategoryClick(group.categoryId) },
+                                .semantics { stateDescription = categoryStateDescription }
+                                .clickable(role = Role.Button) { onCategoryClick(group.categoryId) },
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {

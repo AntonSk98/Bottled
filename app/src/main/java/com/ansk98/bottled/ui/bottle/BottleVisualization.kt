@@ -33,9 +33,17 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ansk98.bottled.R
 import com.ansk98.bottled.domain.model.BottleCategorySpending
 import com.ansk98.bottled.domain.model.BottleLayer
 import com.ansk98.bottled.domain.model.BottleVisualizationGeometry
@@ -46,12 +54,14 @@ import kotlin.math.sin
 /**
  * Draws a responsive bottle and its category labels. [sealProgress] runs from open (0)
  * to sealed (1); [smashProgress] is null when idle or runs from 0 to 1 when breaking.
+ * The bottle Canvas exposes [accessibilityDescription] and category transaction actions.
  */
 @Composable
 fun BottleVisualization(
     categories: List<BottleCategorySpending>,
     geometry: BottleVisualizationGeometry,
     isSealed: Boolean,
+    accessibilityDescription: String,
     remainingLabel: String,
     remainingAmount: String,
     locale: Locale,
@@ -66,6 +76,18 @@ fun BottleVisualization(
     val breakProgress = smashProgress?.coerceIn(0f, 1f)
     val shardProgress = breakProgress?.let { ((it - IMPACT_FRACTION) / (1f - IMPACT_FRACTION)).coerceIn(0f, 1f) } ?: 0f
     val labelAlpha = (1f - shardProgress * 3f).coerceIn(0f, 1f)
+    val categoryActions = categories.map { category ->
+        CustomAccessibilityAction(
+            label = stringResource(
+                R.string.bottle_show_category_transactions,
+                category.name,
+            ),
+        ) {
+            onCategoryClick(category.categoryId)
+            true
+        }
+    }
+    val openTransactionsLabel = stringResource(R.string.bottle_open_transactions)
 
     BoxWithConstraints(modifier = modifier) {
         val chartHeight = maxHeight
@@ -117,6 +139,15 @@ fun BottleVisualization(
                             onCategoryClick(selectedLayer.category.categoryId)
                         }
                     }
+                }
+                .semantics {
+                    contentDescription = accessibilityDescription
+                    role = Role.Button
+                    onClick(label = openTransactionsLabel) {
+                        onBottleClick()
+                        true
+                    }
+                    customActions = categoryActions
                 },
         ) {
             val bottleWidthPx = bottleWidth.toPx()

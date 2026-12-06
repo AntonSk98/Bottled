@@ -11,6 +11,13 @@
     <string name="category_spending_title">Spending by category</string>
     <string name="category_spending_empty">Add a category to start filling your bottle.</string>
     <string name="remaining_label">Remaining budget</string>
+    <string name="bottle_status_active">Active</string>
+    <string name="bottle_status_sealed">Sealed</string>
+    <string name="bottle_status_overflowing">Overflowing</string>
+    <string name="bottle_status_within_capacity">Within capacity</string>
+    <string name="bottle_visualization_accessibility">Bottle for %1$s %2$d, %3$s, %4$s, %5$s: %6$s</string>
+    <string name="bottle_open_transactions">Open bottle transactions</string>
+    <string name="bottle_show_category_transactions">Show transactions for %1$s</string>
     <string name="capacity_metric_label">Monthly capacity</string>
     <string name="overflow_label">Overflow</string>
     <string name="capacity_edit_title">Adjust your capacity</string>
@@ -22,6 +29,8 @@
     <string name="amount_error_precision">Use no more than two decimal places.</string>
     <string name="amount_error_large">Amount is too large.</string>
     <string name="transactions_title">Transactions</string>
+    <string name="transactions_category_expanded">Expanded</string>
+    <string name="transactions_category_collapsed">Collapsed</string>
     <string name="transaction_popup_row">%1$s · %2$s</string>
     <string name="close">Close</string>
     <string name="transactions_loading">Loading transactions…</string>

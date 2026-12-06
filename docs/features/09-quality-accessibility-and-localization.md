@@ -21,11 +21,13 @@ without relying on color or animation alone.
 
 ## Tasks
 
-Agent status: Unassigned
+Agent status: In progress (Copilot)
 
-- [ ] Add content descriptions and semantic labels to all primary controls.
-- [ ] Complete English/German resources and locale fallback verification.
+- [x] Add content descriptions and semantic labels to all primary controls.
+- [x] Complete English/German resources and locale fallback verification.
 - [ ] Perform manual accessibility checks for contrast, labels, and
   animation-independent states.
-- [ ] Run the project build and targeted local-JVM tests for every feature
+- [x] Run the project build and targeted local-JVM tests for every feature
   slice.
+  Blocker: TalkBack and animation-independent interaction checks require an
+  Android device; no device/ADB is available in this session.
