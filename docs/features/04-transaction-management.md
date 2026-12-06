@@ -15,8 +15,9 @@ changes and their verification.
 - The form shall default the date to today in the device’s local timezone when
   it belongs to the open bottle’s month; otherwise it shall use the nearest
   valid date in that month.
-- When the user taps the bottle screen’s header plus action, the system shall
-  open the title-first add form.
+- While the selected bottle is unsealed, when the user taps the bottle
+  screen’s header plus action, the system shall open the title-first add form.
+  The plus action shall be hidden for sealed bottles.
 - The system shall store the amount as integer cents and require a non-empty,
   trimmed title on creation and editing.
 - Existing transactions without a title shall remain visible and require a

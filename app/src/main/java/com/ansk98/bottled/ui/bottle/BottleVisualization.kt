@@ -21,12 +21,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -39,20 +43,29 @@ import com.ansk98.bottled.ui.formatting.formatForUi
 import java.util.Locale
 import kotlin.math.sin
 
-/** Draws a responsive bottle and its used-category labels with category-aware tap targets. */
+/**
+ * Draws a responsive bottle and its category labels. [sealProgress] runs from open (0)
+ * to sealed (1); [smashProgress] is null when idle or runs from 0 to 1 when breaking.
+ */
 @Composable
 fun BottleVisualization(
     categories: List<BottleCategorySpending>,
     geometry: BottleVisualizationGeometry,
+    isSealed: Boolean,
     remainingLabel: String,
     remainingAmount: String,
     locale: Locale,
     onBottleClick: () -> Unit,
     onCategoryClick: (Long) -> Unit,
+    sealProgress: Float = if (isSealed) 1f else 0f,
+    smashProgress: Float? = null,
     modifier: Modifier = Modifier,
 ) {
     val labels = categories.asReversed()
     val colors = MaterialTheme.colorScheme
+    val breakProgress = smashProgress?.coerceIn(0f, 1f)
+    val shardProgress = breakProgress?.let { ((it - IMPACT_FRACTION) / (1f - IMPACT_FRACTION)).coerceIn(0f, 1f) } ?: 0f
+    val labelAlpha = (1f - shardProgress * 3f).coerceIn(0f, 1f)
 
     BoxWithConstraints(modifier = modifier) {
         val chartHeight = maxHeight
@@ -106,16 +119,26 @@ fun BottleVisualization(
                     }
                 },
         ) {
-            drawBottle(
-                geometry = geometry,
-                bottleWidth = bottleWidth.toPx(),
-                bottleHeight = bottleHeight.toPx(),
-                vesselColor = Color(0xFFE5F0EF),
-                airColor = Color(0xFFEAF3F2),
-                outlineColor = Color(0xFF403833),
-                overflowColor = colors.error,
-                foamColor = Color(0xFFFFFEFA),
-            )
+            val bottleWidthPx = bottleWidth.toPx()
+            val bottleHeightPx = bottleHeight.toPx()
+            val drawIntactBottle: DrawScope.() -> Unit = {
+                drawBottle(
+                    geometry = geometry,
+                    sealProgress = sealProgress.coerceIn(0f, 1f),
+                    bottleWidth = bottleWidthPx,
+                    bottleHeight = bottleHeightPx,
+                    vesselColor = Color(0xFFE5F0EF),
+                    airColor = Color(0xFFEAF3F2),
+                    outlineColor = Color(0xFF403833),
+                    overflowColor = colors.error,
+                    foamColor = Color(0xFFFFFEFA),
+                )
+            }
+            if (breakProgress != null && breakProgress >= IMPACT_FRACTION) {
+                drawBrokenBottle(bottleWidthPx, bottleHeightPx, shardProgress, drawIntactBottle)
+            } else {
+                drawIntactBottle()
+            }
             drawLeaderLines(
                 categories = labels,
                 layers = geometry.layers,
@@ -128,8 +151,11 @@ fun BottleVisualization(
                 categoryTop = categoryTop.toPx(),
                 rowHeight = rowHeight.toPx(),
                 labelSpacing = labelSpacing.toPx(),
-                lineColor = Color(0xFF9B8272),
+                lineColor = Color(0xFF9B8272).copy(alpha = labelAlpha),
             )
+            if (breakProgress != null) {
+                drawSmashHammer(bottleWidthPx, bottleHeightPx, breakProgress)
+            }
         }
 
         Column(
@@ -137,7 +163,8 @@ fun BottleVisualization(
                 .align(Alignment.TopEnd)
                 .offset(y = remainingTop)
                 .width(labelWidth)
-                .height(chartHeight - remainingTop),
+                .height(chartHeight - remainingTop)
+                .graphicsLayer { alpha = labelAlpha },
         ) {
             Column(
                 modifier = Modifier.height(remainingHeight),
@@ -184,6 +211,88 @@ fun BottleVisualization(
                     }
                 }
             }
+        }
+    }
+}
+
+private fun DrawScope.drawBrokenBottle(
+    bottleWidth: Float,
+    bottleHeight: Float,
+    progress: Float,
+    drawIntactBottle: DrawScope.() -> Unit,
+) {
+    val centerX = size.width * BOTTLE_CENTER_FRACTION
+    val top = (size.height - bottleHeight) / 2f
+    val hit = Offset(centerX + bottleWidth * 0.42f, top + bottleHeight * 0.46f)
+    val left = centerX - bottleWidth * 0.65f - 10.dp.toPx()
+    val right = centerX + bottleWidth * 0.65f + 10.dp.toPx()
+    val upper = top - bottleHeight * 0.12f
+    val lower = top + bottleHeight * 1.04f
+    val rim = listOf(
+        Offset(left, upper), Offset(centerX, upper), Offset(right, upper),
+        Offset(right, hit.y), Offset(right, lower), Offset(centerX, lower),
+        Offset(left, lower), Offset(left, hit.y),
+    )
+    val glassOutline = bottlePath(centerX, top, bottleWidth, bottleHeight)
+
+    // Triangles fan out from the impact, clipping the original glass and colored layers.
+    rim.forEachIndexed { index, start ->
+        val end = rim[(index + 1) % rim.size]
+        val shard = Path().apply {
+            moveTo(hit.x, hit.y)
+            lineTo(start.x, start.y)
+            lineTo(end.x, end.y)
+            close()
+        }
+        val midpoint = Offset((hit.x + start.x + end.x) / 3f, (hit.y + start.y + end.y) / 3f)
+        val sideways = ((midpoint.x - centerX) / bottleWidth).coerceIn(-1f, 1f)
+        withTransform({
+            translate(
+                left = sideways * bottleWidth * 0.38f * progress,
+                top = bottleHeight * 0.32f * progress * progress,
+            )
+            rotate(degrees = sideways * 20f * progress, pivot = midpoint)
+        }) {
+            clipPath(shard) { drawIntactBottle() }
+            clipPath(glassOutline) {
+                drawPath(
+                    shard,
+                    Color(0xFF403833).copy(alpha = 0.55f),
+                    style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round),
+                )
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawSmashHammer(bottleWidth: Float, bottleHeight: Float, progress: Float) {
+    val centerX = size.width * BOTTLE_CENTER_FRACTION
+    val top = (size.height - bottleHeight) / 2f
+    val hit = Offset(centerX + bottleWidth * 0.42f, top + bottleHeight * 0.46f)
+    val hammerSize = minOf(bottleWidth * 0.52f, 60.dp.toPx())
+    val handleEnd = hit + Offset(hammerSize * 1.35f, hammerSize * 1.05f)
+    val swing = (progress / IMPACT_FRACTION).coerceIn(0f, 1f)
+    val angle = if (progress < IMPACT_FRACTION) {
+        60f * (1f - swing * swing)
+    } else {
+        12f * ((progress - IMPACT_FRACTION) / (1f - IMPACT_FRACTION)).coerceIn(0f, 1f)
+    }
+
+    rotate(angle, pivot = handleEnd) {
+        drawLine(
+            color = Color(0xFF96765D),
+            start = handleEnd,
+            end = hit,
+            strokeWidth = hammerSize * 0.14f,
+            cap = StrokeCap.Round,
+        )
+        rotate(-52f, pivot = hit) {
+            drawRoundRect(
+                color = Color(0xFF555452),
+                topLeft = Offset(hit.x - hammerSize * 0.34f, hit.y - hammerSize * 0.14f),
+                size = Size(hammerSize * 0.68f, hammerSize * 0.28f),
+                cornerRadius = CornerRadius(hammerSize * 0.04f),
+            )
         }
     }
 }
@@ -245,6 +354,7 @@ private fun DrawScope.drawLabelLeader(start: Offset, end: Offset, color: Color) 
 
 private fun DrawScope.drawBottle(
     geometry: BottleVisualizationGeometry,
+    sealProgress: Float,
     bottleWidth: Float,
     bottleHeight: Float,
     vesselColor: Color,
@@ -401,6 +511,74 @@ private fun DrawScope.drawBottle(
         strokeWidth = 1.5.dp.toPx(),
         cap = StrokeCap.Round,
     )
+    if (sealProgress > 0f) {
+        // The closure lifts away from the mouth as the bottle opens.
+        val lift = minOf(bottleHeight * 0.16f, 48.dp.toPx()) * (1f - sealProgress)
+        withTransform({
+            translate(top = -lift)
+        }) {
+            drawBottleClosure(
+                isOverflowing = geometry.isOverflowing,
+                centerX = centerX,
+                top = top,
+                bottleWidth = bottleWidth,
+                bottleHeight = bottleHeight,
+                outlineColor = outlineColor,
+                alpha = (sealProgress * 3f).coerceIn(0f, 1f),
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawBottleClosure(
+    isOverflowing: Boolean,
+    centerX: Float,
+    top: Float,
+    bottleWidth: Float,
+    bottleHeight: Float,
+    outlineColor: Color,
+    alpha: Float,
+) {
+    if (isOverflowing) {
+        // The tied bag covers the mouth and neck without obscuring the spending bands.
+        val bag = Path().apply {
+            moveTo(centerX - bottleWidth * 0.30f, top - bottleHeight * 0.07f)
+            quadraticTo(centerX, top - bottleHeight * 0.10f, centerX + bottleWidth * 0.30f, top - bottleHeight * 0.07f)
+            lineTo(centerX + bottleWidth * 0.33f, top + bottleHeight * 0.08f)
+            lineTo(centerX + bottleWidth * 0.20f, top + bottleHeight * 0.15f)
+            lineTo(centerX + bottleWidth * 0.26f, top + bottleHeight * 0.20f)
+            quadraticTo(centerX, top + bottleHeight * 0.23f, centerX - bottleWidth * 0.26f, top + bottleHeight * 0.20f)
+            lineTo(centerX - bottleWidth * 0.20f, top + bottleHeight * 0.15f)
+            lineTo(centerX - bottleWidth * 0.33f, top + bottleHeight * 0.08f)
+            close()
+        }
+        drawPath(bag, Color(0xFF202124).copy(alpha = alpha))
+        drawLine(
+            color = Color(0xFF858585).copy(alpha = alpha),
+            start = Offset(centerX - bottleWidth * 0.21f, top + bottleHeight * 0.15f),
+            end = Offset(centerX + bottleWidth * 0.21f, top + bottleHeight * 0.15f),
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = Color(0xFF5C5C5C).copy(alpha = alpha),
+            start = Offset(centerX - bottleWidth * 0.16f, top - bottleHeight * 0.04f),
+            end = Offset(centerX - bottleWidth * 0.08f, top + bottleHeight * 0.10f),
+            strokeWidth = 1.5.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+    } else {
+        // The cork overlaps the mouth and extends above the bottle's outline.
+        val cork = Path().apply {
+            moveTo(centerX - bottleWidth * 0.20f, top - bottleHeight * 0.065f)
+            lineTo(centerX + bottleWidth * 0.20f, top - bottleHeight * 0.065f)
+            lineTo(centerX + bottleWidth * 0.16f, top + bottleHeight * 0.03f)
+            lineTo(centerX - bottleWidth * 0.16f, top + bottleHeight * 0.03f)
+            close()
+        }
+        drawPath(cork, Color(0xFFC4915D).copy(alpha = alpha))
+        drawPath(cork, outlineColor.copy(alpha = alpha), style = Stroke(width = 1.8.dp.toPx()))
+    }
 }
 
 private fun DrawScope.wavyBandPath(
@@ -487,6 +665,7 @@ private fun DrawScope.bottlePath(
 }
 
 private const val BOTTLE_CENTER_FRACTION = 0.48f
+private const val IMPACT_FRACTION = 0.43f
 private const val BODY_HALF_WIDTH = 0.48f
 private const val FILL_TOP_FRACTION = 0.30f
 private const val FILL_BOTTOM_FRACTION = 0.91f

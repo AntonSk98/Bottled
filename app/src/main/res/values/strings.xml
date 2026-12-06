@@ -1,8 +1,9 @@
 <resources>
     <string name="app_name">Bottled</string>
     <string name="foundation_placeholder">Your bottle starts here.</string>
-    <string name="first_launch_title">Set up your first bottle</string>
+    <string name="first_launch_title">Set up a bottle</string>
     <string name="first_launch_message">Choose the capacity for your monthly budget.</string>
+    <string name="first_launch_storage_error">Could not save your bottle. Please try again.</string>
     <string name="capacity_input_label">Monthly capacity</string>
     <string name="create_bottle">Create bottle</string>
     <string name="open_bottle_title">Bottle for %1$s</string>
@@ -20,7 +21,6 @@
     <string name="amount_error_negative">Amount cannot be negative.</string>
     <string name="amount_error_precision">Use no more than two decimal places.</string>
     <string name="amount_error_large">Amount is too large.</string>
-    <string name="amount_error_open_bottle_exists">An open bottle already exists.</string>
     <string name="transactions_title">Transactions</string>
     <string name="transaction_popup_row">%1$s · %2$s</string>
     <string name="close">Close</string>
@@ -58,6 +58,22 @@
     <string name="settings_menu_label">Settings</string>
     <string name="settings_manage_categories">Manage categories</string>
     <string name="settings_adjust_capacity">Adjust capacity</string>
+    <string name="settings_seal_bottle">Seal bottle</string>
+    <string name="settings_unseal_bottle">Unseal bottle</string>
+    <string name="settings_break_bottle">Break bottle</string>
+    <string name="break_bottle_title">Break this bottle?</string>
+    <string name="break_bottle_message">The bottle and its expenses will be permanently deleted.</string>
+    <string name="break_bottle_error">Could not break the bottle. Please try again.</string>
+    <string name="seal_bottle_title">Seal this bottle?</string>
+    <string name="seal_bottle_message">The bottle will become read-only.</string>
+    <string name="seal_bottle_confirm">Seal bottle</string>
+    <string name="seal_bottle_error">Could not seal the bottle. Please try again.</string>
+    <string name="unseal_bottle_error">Could not unseal the bottle. Please try again.</string>
+    <string name="bottle_month_picker_title">Choose month</string>
+    <string name="bottle_month_picker_description">Choose month</string>
+    <string name="bottle_month_picker_previous_year">Previous year</string>
+    <string name="bottle_month_picker_next_year">Next year</string>
+    <string name="bottle_month_change_error">Could not open month.</string>
     <string name="shelf_history_pending">Shelf history will be available in a later update.</string>
     <string name="category_management_title">Categories</string>
     <string name="category_management_description">Create and organize the colors used for your spending.</string>

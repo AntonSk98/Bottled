@@ -14,7 +14,6 @@ enum class EuroAmountInputError {
     NEGATIVE,
     TOO_PRECISE,
     TOO_LARGE,
-    OPEN_BOTTLE_EXISTS,
 }
 
 /** Result of parsing a locale-formatted euro amount into integer cents. */

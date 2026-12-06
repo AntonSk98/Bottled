@@ -1,9 +1,16 @@
 package com.ansk98.bottled.ui.bottle
 
+import android.database.sqlite.SQLiteException
+import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -65,6 +74,7 @@ import com.ansk98.bottled.domain.model.Category
 import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.model.ExpenseTransaction
 import com.ansk98.bottled.domain.model.calculateBottleVisualization
+import com.ansk98.bottled.domain.repository.BottleMonthAlreadyExistsException
 import com.ansk98.bottled.ui.formatting.EuroAmountInputErrorText
 import com.ansk98.bottled.ui.formatting.EuroAmountInputError
 import com.ansk98.bottled.ui.formatting.formatAsAmountInput
@@ -76,10 +86,12 @@ import com.ansk98.bottled.ui.transaction.operationErrorText
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.time.format.TextStyle
+import java.time.Month
+import java.time.YearMonth
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-/** Displays setup when no bottle exists and live capacity/balance for the open bottle. */
+/** Displays setup when no bottle exists and the currently selected bottle otherwise. */
 @Composable
 fun OpenBottleScreen(
     viewModel: OpenBottleViewModel,
@@ -89,9 +101,19 @@ fun OpenBottleScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val transactionState by transactionViewModel.uiState.collectAsState()
+    val breakError by viewModel.breakError.collectAsState()
+    val context = LocalContext.current
+    val breakErrorMessage = stringResource(R.string.break_bottle_error)
     val locale = Locale.getDefault()
 
-    val openState = state as? OpenBottleUiState.Open
+    LaunchedEffect(breakError) {
+        if (breakError) {
+            Toast.makeText(context, breakErrorMessage, Toast.LENGTH_SHORT).show()
+            viewModel.clearBreakError()
+        }
+    }
+
+    val openState = state as? OpenBottleUiState.Bottle
     LaunchedEffect(
         openState?.bottle?.id,
         transactionState.bottle?.id,
@@ -122,8 +144,10 @@ fun OpenBottleScreen(
             onCreateBottle = { amount -> viewModel.createFirstBottle(amount, locale) },
             modifier = modifier,
         )
-        is OpenBottleUiState.Open -> OpenBottleContent(
+        is OpenBottleUiState.Bottle -> OpenBottleContent(
             state = currentState,
+            isBreaking = currentState.isBreaking,
+            viewModel = viewModel,
             locale = locale,
             transactionViewModel = transactionViewModel,
             transactionState = transactionState,
@@ -184,6 +208,12 @@ private fun SetupContent(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                 )
+                if (state.storageError) {
+                    Text(
+                        text = stringResource(R.string.first_launch_storage_error),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 Button(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                     onClick = { onCreateBottle(amount) },
@@ -198,7 +228,9 @@ private fun SetupContent(
 
 @Composable
 private fun OpenBottleContent(
-    state: OpenBottleUiState.Open,
+    state: OpenBottleUiState.Bottle,
+    isBreaking: Boolean,
+    viewModel: OpenBottleViewModel,
     locale: Locale,
     transactionViewModel: TransactionManagementViewModel,
     transactionState: TransactionManagementUiState,
@@ -236,13 +268,46 @@ private fun OpenBottleContent(
     var isPopupOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
     var expandedCategoryId by rememberSaveable(state.bottle.id) { mutableStateOf<Long?>(null) }
     var isAddDialogOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
+    var isSealConfirmationOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
+    var isMonthPickerOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
+    var isMonthUpdateInProgress by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
     var isSettingsMenuOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
+    var settingsMenuIsSealed by rememberSaveable(state.bottle.id) {
+        mutableStateOf(state.bottle.isSealed)
+    }
     var isCapacityDialogOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
+    var isBreakConfirmationOpen by rememberSaveable(state.bottle.id) { mutableStateOf(false) }
+    val smashProgress = remember(state.bottle.id) { Animatable(0f) }
+    val sealProgress = remember(state.bottle.id) {
+        Animatable(if (state.bottle.isSealed) 1f else 0f)
+    }
     var capacityInput by rememberSaveable(state.bottle.id, state.bottle.totalCapacityCents, locale) {
         mutableStateOf(state.bottle.totalCapacityCents.formatAsAmountInput(locale))
     }
     val addActionDescription = stringResource(R.string.transaction_add)
     val settingsDescription = stringResource(R.string.settings_menu_label)
+    val monthPickerDescription = stringResource(R.string.bottle_month_picker_description)
+    val monthChangeErrorMessage = stringResource(R.string.bottle_month_change_error)
+    val unsealErrorMessage = stringResource(R.string.unseal_bottle_error)
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
+    BackHandler(enabled = isBreaking) {}
+    LaunchedEffect(isBreaking) {
+        smashProgress.snapTo(0f)
+        if (isBreaking) {
+            smashProgress.animateTo(1f, tween(BOTTLE_SMASH_DURATION_MILLIS, easing = LinearEasing))
+        }
+    }
+    LaunchedEffect(state.bottle.id, state.bottle.isSealed) {
+        val target = if (state.bottle.isSealed) 1f else 0f
+        if (sealProgress.value != target) sealProgress.animateTo(target, tween(500))
+    }
+    LaunchedEffect(state.bottle.isSealed) {
+        if (isSettingsMenuOpen && settingsMenuIsSealed != state.bottle.isSealed) {
+            isSettingsMenuOpen = false
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -270,29 +335,50 @@ private fun OpenBottleContent(
                     softWrap = false,
                 ).size.width
                 val availableWidth = with(LocalDensity.current) { maxWidth.toPx() }
-                Text(
-                    text = header,
-                    style = headerStyle,
-                    textAlign = TextAlign.Center,
-                    maxLines = if (minimumWidth > availableWidth) 2 else 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 22.sp),
-                )
+                TextButton(
+                    onClick = {
+                        isMonthPickerOpen = true
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = monthPickerDescription },
+                    contentPadding = PaddingValues(0.dp),
+                    enabled = !transactionState.isLoading &&
+                        transactionState.bottle?.id == state.bottle.id &&
+                        !isMonthUpdateInProgress && !isBreaking,
+                ) {
+                    Text(
+                        text = header,
+                        style = headerStyle,
+                        textAlign = TextAlign.Center,
+                        maxLines = if (minimumWidth > availableWidth) 2 else 1,
+                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 22.sp),
+                    )
+                }
             }
-            IconButton(
-                onClick = {
-                    transactionViewModel.clearErrors()
-                    isAddDialogOpen = true
-                },
-                modifier = Modifier.semantics {
-                    contentDescription = addActionDescription
-                },
-                enabled = !transactionState.isLoading && !transactionState.isSaving,
-            ) {
-                BottledIcon(BottledIconType.ADD, tint = MaterialTheme.colorScheme.primary)
+            if (state.bottle.isSealed) {
+                Spacer(Modifier.width(48.dp))
+            } else {
+                IconButton(
+                    onClick = {
+                        transactionViewModel.clearErrors()
+                        isAddDialogOpen = true
+                    },
+                    modifier = Modifier.semantics {
+                        contentDescription = addActionDescription
+                    },
+                    enabled = !transactionState.isLoading && !transactionState.isSaving && !isBreaking,
+                ) {
+                    BottledIcon(BottledIconType.ADD, tint = MaterialTheme.colorScheme.primary)
+                }
             }
             Box {
                 IconButton(
-                    onClick = { isSettingsMenuOpen = true },
+                    onClick = {
+                        settingsMenuIsSealed = state.bottle.isSealed
+                        isSettingsMenuOpen = true
+                    },
+                    enabled = !isBreaking,
                     modifier = Modifier
                         .width(48.dp)
                         .semantics {
@@ -313,16 +399,60 @@ private fun OpenBottleContent(
                             onManageCategories()
                         },
                     )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.settings_adjust_capacity)) },
-                        leadingIcon = { BottledIcon(BottledIconType.CAPACITY) },
-                        onClick = {
-                            isSettingsMenuOpen = false
-                            capacityInput = state.bottle.totalCapacityCents.formatAsAmountInput(locale)
-                            onAmountChanged()
-                            isCapacityDialogOpen = true
-                        },
-                    )
+                    if (settingsMenuIsSealed) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.settings_unseal_bottle)) },
+                            leadingIcon = { BottledIcon(BottledIconType.BOTTLE) },
+                            enabled = !state.isUnsealing || !isSettingsMenuOpen,
+                            onClick = {
+                                isSettingsMenuOpen = false
+                                coroutineScope.launch {
+                                    if (!viewModel.unsealBottle()) {
+                                        Toast.makeText(
+                                            context,
+                                            unsealErrorMessage,
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                }
+                            },
+                        )
+                    } else {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.settings_adjust_capacity)) },
+                            leadingIcon = { BottledIcon(BottledIconType.CAPACITY) },
+                            onClick = {
+                                isSettingsMenuOpen = false
+                                capacityInput = state.bottle.totalCapacityCents.formatAsAmountInput(locale)
+                                onAmountChanged()
+                                isCapacityDialogOpen = true
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.settings_seal_bottle)) },
+                            leadingIcon = { BottledIcon(BottledIconType.SEAL) },
+                            enabled = !state.isSealing &&
+                                !transactionState.isLoading &&
+                                !transactionState.isSaving,
+                            onClick = {
+                                isSettingsMenuOpen = false
+                                viewModel.clearSealError()
+                                isSealConfirmationOpen = true
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.settings_break_bottle)) },
+                            leadingIcon = { BottledIcon(BottledIconType.HAMMER) },
+                            enabled = !state.isSealing &&
+                                !state.isSavingCapacity &&
+                                !transactionState.isLoading &&
+                                !transactionState.isSaving,
+                            onClick = {
+                                isSettingsMenuOpen = false
+                                isBreakConfirmationOpen = true
+                            },
+                        )
+                    }
                 }
             }
         }
@@ -331,32 +461,51 @@ private fun OpenBottleContent(
         BoxWithConstraints(
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-            val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val density = LocalDensity.current
+            val fontScale = density.fontScale.coerceAtLeast(1f)
             val chartHeight = maxOf(maxHeight, 180.dp + 64.dp * fontScale * categorySpending.size)
+            val chartScrollState = rememberScrollState()
+            LaunchedEffect(isBreaking, sealProgress.isRunning, chartHeight, maxHeight) {
+                if (isBreaking) {
+                    chartScrollState.scrollTo(with(density) { ((chartHeight - maxHeight) / 2).roundToPx() })
+                } else if (sealProgress.isRunning) {
+                    val bottleHeight = minOf(chartHeight * 0.80f, maxWidth * 1.45f, 560.dp)
+                    val neckPosition = (chartHeight - bottleHeight) / 2
+                    val scrollTarget = (neckPosition - maxHeight * 0.25f).coerceAtLeast(0.dp)
+                    chartScrollState.scrollTo(with(density) { scrollTarget.roundToPx() })
+                }
+            }
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxSize().verticalScroll(chartScrollState),
             ) {
                 BottleVisualization(
                     categories = categorySpending,
                     geometry = visualization,
+                    isSealed = state.bottle.isSealed,
+                    sealProgress = sealProgress.value,
                     remainingLabel = stringResource(R.string.remaining_label),
                     remainingAmount = state.balance.remainingCents.formatForUi(locale),
                     locale = locale,
                     onBottleClick = {
-                        expandedCategoryId = null
-                        isPopupOpen = true
+                        if (!isBreaking) {
+                            expandedCategoryId = null
+                            isPopupOpen = true
+                        }
                     },
                     onCategoryClick = { categoryId ->
-                        expandedCategoryId = categoryId
-                        isPopupOpen = true
+                        if (!isBreaking) {
+                            expandedCategoryId = categoryId
+                            isPopupOpen = true
+                        }
                     },
+                    smashProgress = if (isBreaking) smashProgress.value else null,
                     modifier = Modifier.fillMaxWidth().height(chartHeight),
                 )
             }
         }
     }
 
-    if (isAddDialogOpen) {
+    if (isAddDialogOpen && !state.bottle.isSealed) {
         TransactionEditorDialog(
             bottle = state.bottle,
             transaction = null,
@@ -418,6 +567,106 @@ private fun OpenBottleContent(
             },
         )
     }
+    if (isSealConfirmationOpen) {
+        AlertDialog(
+            onDismissRequest = {
+                if (!state.isSealing) isSealConfirmationOpen = false
+            },
+            title = { Text(stringResource(R.string.seal_bottle_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.seal_bottle_message))
+                    if (state.sealError) {
+                        Text(
+                            text = stringResource(R.string.seal_bottle_error),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !state.isSealing,
+                    onClick = {
+                        viewModel.clearSealError()
+                        coroutineScope.launch {
+                            if (viewModel.sealBottle()) {
+                                isSealConfirmationOpen = false
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.seal_bottle_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !state.isSealing,
+                    onClick = { isSealConfirmationOpen = false },
+                ) {
+                    Text(stringResource(R.string.category_cancel))
+                }
+            },
+        )
+    }
+    if (isBreakConfirmationOpen && !state.bottle.isSealed) {
+        AlertDialog(
+            onDismissRequest = { isBreakConfirmationOpen = false },
+            title = { Text(stringResource(R.string.break_bottle_title)) },
+            text = { Text(stringResource(R.string.break_bottle_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        isBreakConfirmationOpen = false
+                        if (!viewModel.breakBottle(state.bottle.id)) {
+                            Toast.makeText(context, R.string.break_bottle_error, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                ) { Text(stringResource(R.string.settings_break_bottle)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { isBreakConfirmationOpen = false }) {
+                    Text(stringResource(R.string.category_cancel))
+                }
+            },
+        )
+    }
+    if (isMonthPickerOpen) {
+        BottleMonthPickerDialog(
+            currentMonth = state.bottle.yearMonth,
+            locale = locale,
+            onDismiss = { isMonthPickerOpen = false },
+            onMonthSelected = { selectedMonth ->
+                isMonthPickerOpen = false
+                isMonthUpdateInProgress = true
+                coroutineScope.launch {
+                    try {
+                        if (!viewModel.selectBottleForMonth(selectedMonth)) {
+                            Toast.makeText(
+                                context,
+                                monthChangeErrorMessage,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    } catch (_: SQLiteException) {
+                        Toast.makeText(
+                            context,
+                            monthChangeErrorMessage,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } catch (_: BottleMonthAlreadyExistsException) {
+                        Toast.makeText(
+                            context,
+                            monthChangeErrorMessage,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } finally {
+                        isMonthUpdateInProgress = false
+                    }
+                }
+            },
+        )
+    }
     if (isPopupOpen) {
         TransactionPopupDialog(
             state = transactionState,
@@ -430,6 +679,96 @@ private fun OpenBottleContent(
             onDismiss = { isPopupOpen = false },
         )
     }
+}
+
+@Composable
+private fun BottleMonthPickerDialog(
+    currentMonth: YearMonth,
+    locale: Locale,
+    onDismiss: () -> Unit,
+    onMonthSelected: (YearMonth) -> Unit,
+) {
+    var selectedYear by rememberSaveable(currentMonth) {
+        mutableIntStateOf(currentMonth.year)
+    }
+    val previousYearDescription = stringResource(R.string.bottle_month_picker_previous_year)
+    val nextYearDescription = stringResource(R.string.bottle_month_picker_next_year)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.bottle_month_picker_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    IconButton(
+                        onClick = { selectedYear -= 1 },
+                        enabled = selectedYear > 1,
+                        modifier = Modifier.semantics {
+                            contentDescription = previousYearDescription
+                        },
+                    ) {
+                        Text("‹")
+                    }
+                    Text(
+                        text = selectedYear.toString(),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    IconButton(
+                        onClick = { selectedYear += 1 },
+                        enabled = selectedYear < 9999,
+                        modifier = Modifier.semantics {
+                            contentDescription = nextYearDescription
+                        },
+                    ) {
+                        Text("›")
+                    }
+                }
+                Month.values().toList().chunked(3).forEach { monthRow ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        monthRow.forEach { month ->
+                            val onClick = {
+                                onMonthSelected(YearMonth.of(selectedYear, month.value))
+                            }
+                            val monthLabel = month.getDisplayName(TextStyle.SHORT, locale)
+                            if (
+                                selectedYear == currentMonth.year &&
+                                month == currentMonth.month
+                            ) {
+                                Button(
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 4.dp),
+                                    onClick = onClick,
+                                ) {
+                                    Text(monthLabel)
+                                }
+                            } else {
+                                TextButton(
+                                    modifier = Modifier.weight(1f),
+                                    contentPadding = PaddingValues(horizontal = 4.dp),
+                                    onClick = onClick,
+                                ) {
+                                    Text(monthLabel)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.category_cancel))
+            }
+        },
+    )
 }
 
 @Composable

@@ -1,40 +1,77 @@
-# 07 Sealing, Month Transition, and Purge
+# 07 Manual Sealing, Bottle Dating, and Purge
 
 ## Description
 
-Handle the boundary between calendar months, animated sealing, and destructive
-replacement of the current open bottle.
+Allow deliberate sealing, selecting or creating monthly bottles, and purging
+the selected open bottle.
 
 ## EARS requirements
 
-- When the app detects a new month with an unsealed prior bottle, the system
-  shall show a short confirmation window.
-- When the user confirms sealing, the system shall seal the prior bottle, play
-  the cork animation, and place it on the shelf.
-- When the user waits, the system shall keep the prior bottle editable and
-  block the next month’s bottle.
+- Calendar month changes shall not automatically seal a bottle, create
+  another bottle, or show a reminder.
+- The settings menu shall offer a manual seal action with a bottle-seal icon.
+- When the user chooses to seal the open bottle, the system shall ask for
+  confirmation; canceling shall leave it open and editable.
+- When the user confirms sealing, the system shall make the selected bottle
+  read-only and keep it selected. If no bottle exists for the current local
+  month, it shall create an open bottle for that month using the sealed
+  bottle's capacity without navigating to it. Shelf integration is specified
+  in feature 08.
+- The month/year picker shall select an existing bottle for the chosen month.
+  If none exists, it shall create and select an empty bottle with the selected
+  bottle's capacity without changing the selected bottle or its transactions.
 - While a bottle is sealed, the system shall prevent capacity and transaction
-  edits.
+  edits and hide the add-expense action. If it is within capacity, it shall
+  display a cork; if overflowing, it shall display a black wrap instead.
+- When the user unseals a bottle, the system shall preserve its transactions
+  and allow edits. Multiple bottles may be unsealed at once.
+- When sealing or unsealing succeeds, the system shall animate the cork or
+  black wrap into or out of place without changing the selected bottle.
+- When the settings menu closes after unsealing, the system shall keep its
+  contents stable until the menu is no longer visible.
+- The settings menu shall offer to break the selected unsealed bottle.
 - When the user invokes purge, the system shall explain permanent deletion and
   require explicit confirmation.
-- When purge is confirmed, the system shall delete only the current unsealed
-  bottle and its transactions, play the hammer-smash animation, and create a
-  replacement bottle.
-- If an older bottle is unsealed when the app starts, the system shall block
-  creation of the current month until that bottle is sealed or purged.
-- If the latest bottle is sealed and calendar months were skipped, the system
-  shall create only the current month’s bottle.
+- When purge is confirmed, the system shall delete only the selected unsealed
+  bottle and its transactions, play a minimalistic hammer strike with falling
+  glass fragments, and select the current month's bottle if available,
+  otherwise the newest unsealed bottle or, if none are unsealed, the newest
+  sealed bottle. If no bottles remain, it shall show setup, without creating a
+  replacement or briefly showing the broken bottle intact again.
+- The budget adjustment action shall use a recognizable budget icon.
 
 ## Tasks
 
-Agent status: Unassigned
+Agent status: In progress (Copilot)
 
-- [ ] Detect month transition and persist the pending-seal state.
-- [ ] Build the seal confirmation window and cork animation.
-- [ ] Implement sealed-state write protection.
-- [ ] Connect sealed-bottle history to the read-only popup and manually verify
-  it; Shelf integration is pending feature 08.
-- [ ] Build purge confirmation, deletion transaction, replacement creation,
-  and hammer animation.
-- [ ] Add tests for wait, confirm, purge, and one-open-bottle invariants.
-- [ ] Add tests for reopening after skipped months and years.
+- [x] Keep calendar-month changes free of automatic sealing, reminders, or
+  bottle creation.
+- [x] Keep the sealed bottle selected after confirmation, while creating a
+  current-month bottle only if none exists.
+- [x] Use the month/year picker to select an existing bottle or create an
+  empty bottle without changing the selected bottle.
+- [x] Support multiple open bottles and unsealing an existing bottle without
+  losing transactions.
+- [x] Implement sealed-state write protection.
+- [x] Show the selected sealed bottle read-only with an unseal action; Shelf
+  history integration remains pending feature 08.
+- [x] Implement the cork and overflow-wrap states, sealing and unsealing
+  animations, hidden add action, and stable settings-menu dismissal.
+- [x] Implement guarded deletion and selection of an existing bottle or setup.
+- [x] Keep the broken bottle from reappearing while deletion is observed.
+- [x] Test the transition when the database observation is delayed.
+- [x] Implement the break action, independent confirmation, hammer-smash
+  animation, and budget adjustment icon.
+- [x] Test deletion, sealed-bottle protection, and selection after deletion.
+- [x] Add tests for manual seal persistence, retained selection,
+  replacement creation, and multiple-open-bottle invariants.
+- [x] Add tests for month/year selection and creation from sealed bottles and
+  open bottles with and without transactions.
+- [ ] Manually verify sealing without navigation, cancellation, unsealing,
+  existing-month selection, new-month creation, cork and black-wrap animations,
+  the hidden add action, and flicker-free settings-menu dismissal.
+  - Blocked: Manual UI verification is pending.
+- [ ] Manually verify the budget icon, break confirmation, hammer animation,
+  permanent deletion, and resulting bottle or setup screen without the broken
+  bottle reappearing.
+  - Blocked: Manual UI verification is pending.

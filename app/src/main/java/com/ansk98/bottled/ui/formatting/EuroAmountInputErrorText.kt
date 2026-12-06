@@ -13,6 +13,5 @@ fun EuroAmountInputErrorText(error: EuroAmountInputError): String = stringResour
         EuroAmountInputError.NEGATIVE -> R.string.amount_error_negative
         EuroAmountInputError.TOO_PRECISE -> R.string.amount_error_precision
         EuroAmountInputError.TOO_LARGE -> R.string.amount_error_large
-        EuroAmountInputError.OPEN_BOTTLE_EXISTS -> R.string.amount_error_open_bottle_exists
     },
 )

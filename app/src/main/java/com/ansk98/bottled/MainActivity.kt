@@ -48,12 +48,16 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             BottledDatabase::class.java,
             "bottled.db",
-        ).addMigrations(BottledDatabase.MIGRATION_1_2, BottledDatabase.MIGRATION_2_3).build()
+        ).addMigrations(
+            BottledDatabase.MIGRATION_1_2,
+            BottledDatabase.MIGRATION_2_3,
+            BottledDatabase.MIGRATION_3_4,
+        ).build()
     }
 
     private val openBottleViewModel: OpenBottleViewModel by viewModels {
         OpenBottleViewModel.Factory(
-            RoomMonthlyBottleRepository(database.monthlyBottleDao()),
+            RoomMonthlyBottleRepository(database.monthlyBottleDao(), database.transactionDao()),
         )
     }
 
@@ -67,7 +71,8 @@ class MainActivity : ComponentActivity() {
         TransactionManagementViewModel.Factory(
             RoomTransactionRepository(database.transactionDao()),
             RoomCategoryRepository(database.categoryDao()),
-            RoomMonthlyBottleRepository(database.monthlyBottleDao()),
+            RoomMonthlyBottleRepository(database.monthlyBottleDao(), database.transactionDao()),
+            openBottleViewModel.selectedBottleId,
         )
     }
 

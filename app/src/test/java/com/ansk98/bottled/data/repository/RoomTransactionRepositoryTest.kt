@@ -37,7 +37,10 @@ class RoomTransactionRepositoryTest {
             RuntimeEnvironment.getApplication(),
             BottledDatabase::class.java,
         ).allowMainThreadQueries().build()
-        bottleRepository = RoomMonthlyBottleRepository(database.monthlyBottleDao())
+        bottleRepository = RoomMonthlyBottleRepository(
+            database.monthlyBottleDao(),
+            database.transactionDao(),
+        )
         categoryRepository = RoomCategoryRepository(database.categoryDao())
         repository = RoomTransactionRepository(
             database.transactionDao(),

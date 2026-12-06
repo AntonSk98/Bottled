@@ -8,8 +8,9 @@ and sealed bottles.
 ## EARS requirements
 
 - The home screen shall provide Bottle and Shelf bottom-navigation tabs.
-- The bottle header shall show the current month and year, a plus action, and a
+- The bottle header shall show the selected bottle's month and year and a
   settings menu, keeping the complete month and year visible at narrow widths.
+  The plus action shall be visible only while the selected bottle is unsealed.
 - When the user taps the plus action, the system shall open the add-transaction
   form.
 - The settings menu shall provide access to category management with a

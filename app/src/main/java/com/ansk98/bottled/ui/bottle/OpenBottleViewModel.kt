@@ -1,6 +1,6 @@
 package com.ansk98.bottled.ui.bottle
 
-import android.database.sqlite.SQLiteConstraintException
+import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -8,6 +8,7 @@ import com.ansk98.bottled.domain.model.BottleBalance
 import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.model.MonthlyBottle
 import com.ansk98.bottled.domain.model.calculateBottleBalance
+import com.ansk98.bottled.domain.repository.BottleMonthAlreadyExistsException
 import com.ansk98.bottled.domain.repository.MonthlyBottleRepository
 import com.ansk98.bottled.ui.formatting.EuroAmountInputError
 import com.ansk98.bottled.ui.formatting.EuroAmountInputResult
@@ -15,6 +16,7 @@ import com.ansk98.bottled.ui.formatting.parseEuroAmountInput
 import java.time.Clock
 import java.time.YearMonth
 import java.util.Locale
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,24 +24,31 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** State of the open-bottle screen while its bottle data is being observed. */
+internal const val BOTTLE_SMASH_DURATION_MILLIS = 1050
+
+/** State of the bottle screen and the currently selected bottle. */
 sealed interface OpenBottleUiState {
     data object Loading : OpenBottleUiState
 
     data class Setup(
         val validationError: EuroAmountInputError? = null,
+        val storageError: Boolean = false,
         val isSaving: Boolean = false,
     ) : OpenBottleUiState
 
-    data class Open(
+    data class Bottle(
         val bottle: MonthlyBottle,
         val balance: BottleBalance,
         val validationError: EuroAmountInputError? = null,
         val isSavingCapacity: Boolean = false,
+        val isSealing: Boolean = false,
+        val isUnsealing: Boolean = false,
+        val isBreaking: Boolean = false,
+        val sealError: Boolean = false,
     ) : OpenBottleUiState
 }
 
-/** Exposes bottle setup, capacity editing, and derived balance as UI state. */
+/** Exposes bottle selection, lifecycle actions, capacity editing, and derived balance. */
 class OpenBottleViewModel(
     private val repository: MonthlyBottleRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
@@ -47,26 +56,29 @@ class OpenBottleViewModel(
     private val _uiState = MutableStateFlow<OpenBottleUiState>(OpenBottleUiState.Loading)
     val uiState: StateFlow<OpenBottleUiState> = _uiState.asStateFlow()
 
-    private var currentBottleId: Long? = null
+    private val _selectedBottleId = MutableStateFlow<Long?>(null)
+    val selectedBottleId: StateFlow<Long?> = _selectedBottleId.asStateFlow()
+
+    private val _breakingBottleId = MutableStateFlow<Long?>(null)
+    val breakingBottleId: StateFlow<Long?> = _breakingBottleId.asStateFlow()
+    private val _breakError = MutableStateFlow(false)
+    val breakError: StateFlow<Boolean> = _breakError.asStateFlow()
+
     private var totalSpendingCents = EuroCents(0)
+    private var deletionCompleted = false
 
     init {
         viewModelScope.launch {
-            repository.observeOpenBottle().collect { bottle ->
-                if (bottle?.id != currentBottleId) {
-                    currentBottleId = bottle?.id
-                    totalSpendingCents = EuroCents(0)
-                }
-                _uiState.value = if (bottle == null) {
-                    OpenBottleUiState.Setup()
-                } else {
-                    OpenBottleUiState.Open(
-                        bottle = bottle,
-                        balance = calculateBottleBalance(
-                            capacityCents = bottle.totalCapacityCents,
-                            totalSpendingCents = totalSpendingCents,
-                        ),
-                    )
+            repository.observeBottles().collect { observedBottles ->
+                val selected = observedBottles.firstOrNull { it.id == _selectedBottleId.value }
+                    ?: chooseInitialBottle(observedBottles)
+                selectBottle(selected)
+                val breakingId = _breakingBottleId.value
+                if (deletionCompleted && breakingId != null &&
+                    observedBottles.none { it.id == breakingId }
+                ) {
+                    _breakingBottleId.value = null
+                    deletionCompleted = false
                 }
             }
         }
@@ -75,26 +87,35 @@ class OpenBottleViewModel(
     /** Creates the first bottle for the current local month after validating the entered euros. */
     fun createFirstBottle(input: String, locale: Locale) {
         val currentState = _uiState.value as? OpenBottleUiState.Setup ?: return
+        if (currentState.isSaving) return
         when (val result = parseEuroAmountInput(input, locale)) {
             is EuroAmountInputResult.Invalid -> {
                 _uiState.value = currentState.copy(validationError = result.error)
             }
             is EuroAmountInputResult.Valid -> {
-                _uiState.value = currentState.copy(validationError = null, isSaving = true)
+                _uiState.value = currentState.copy(
+                    validationError = null,
+                    storageError = false,
+                    isSaving = true,
+                )
                 viewModelScope.launch {
+                    val currentMonth = YearMonth.now(clock)
                     try {
-                        repository.createOpenBottle(
-                            yearMonth = YearMonth.now(clock),
-                            totalCapacityCents = result.amount,
-                        )
-                    } catch (_: SQLiteConstraintException) {
-                        _uiState.update { state ->
-                            if (state is OpenBottleUiState.Setup) {
-                                state.copy(validationError = EuroAmountInputError.OPEN_BOTTLE_EXISTS)
-                            } else {
-                                state
+                        try {
+                            repository.createOpenBottle(
+                                yearMonth = currentMonth,
+                                totalCapacityCents = result.amount,
+                            )
+                        } catch (_: BottleMonthAlreadyExistsException) {
+                            val existing = repository.findBottleForMonth(currentMonth)
+                            if (existing == null) {
+                                setSetupStorageError()
+                            } else if (_uiState.value is OpenBottleUiState.Setup) {
+                                selectBottle(existing)
                             }
                         }
+                    } catch (_: SQLiteException) {
+                        setSetupStorageError()
                     } finally {
                         _uiState.update { state ->
                             if (state is OpenBottleUiState.Setup) {
@@ -109,9 +130,10 @@ class OpenBottleViewModel(
         }
     }
 
-    /** Updates the current open bottle's capacity after validating the entered euros. */
+    /** Updates the selected bottle's capacity after validating the entered euros. */
     fun updateCapacity(input: String, locale: Locale): Boolean {
-        val currentState = _uiState.value as? OpenBottleUiState.Open ?: return false
+        val currentState = _uiState.value as? OpenBottleUiState.Bottle ?: return false
+        if (currentState.bottle.isSealed) return false
         return when (val result = parseEuroAmountInput(input, locale)) {
             is EuroAmountInputResult.Invalid -> {
                 _uiState.value = currentState.copy(validationError = result.error)
@@ -121,10 +143,12 @@ class OpenBottleViewModel(
                 _uiState.value = currentState.copy(validationError = null, isSavingCapacity = true)
                 viewModelScope.launch {
                     try {
-                        repository.updateOpenBottleCapacity(result.amount)
+                        repository.updateBottleCapacity(currentState.bottle.id, result.amount)
                     } finally {
                         _uiState.update { state ->
-                            if (state is OpenBottleUiState.Open) {
+                            if (state is OpenBottleUiState.Bottle &&
+                                state.bottle.id == currentState.bottle.id
+                            ) {
                                 state.copy(isSavingCapacity = false)
                             } else {
                                 state
@@ -137,12 +161,141 @@ class OpenBottleViewModel(
         }
     }
 
+    /** Selects an existing bottle or creates an empty one with the selected bottle's capacity. */
+    suspend fun selectBottleForMonth(yearMonth: YearMonth): Boolean {
+        val existing = repository.findBottleForMonth(yearMonth)
+        if (existing != null) {
+            selectBottle(existing)
+            return true
+        }
+
+        val state = _uiState.value as? OpenBottleUiState.Bottle ?: return false
+        val selected = try {
+            repository.createOpenBottle(yearMonth, state.bottle.totalCapacityCents)
+        } catch (_: BottleMonthAlreadyExistsException) {
+            repository.findBottleForMonth(yearMonth) ?: throw BottleMonthAlreadyExistsException()
+        }
+        selectBottle(selected)
+        return true
+    }
+
+    /** Seals the selected bottle without changing the selection. */
+    suspend fun sealBottle(): Boolean {
+        val currentState = _uiState.value as? OpenBottleUiState.Bottle ?: return false
+        if (currentState.bottle.isSealed || currentState.isSealing) return false
+        _uiState.value = currentState.copy(isSealing = true, sealError = false)
+        return try {
+            val currentMonthBottle = repository.sealBottleAndEnsureCurrentMonth(
+                bottleId = currentState.bottle.id,
+                currentMonth = YearMonth.now(clock),
+            )
+            if (currentMonthBottle == null) {
+                setSealError(currentState.bottle.id)
+                false
+            } else {
+                _uiState.update { state ->
+                    if (state is OpenBottleUiState.Bottle &&
+                        state.bottle.id == currentState.bottle.id
+                    ) {
+                        state.copy(bottle = state.bottle.copy(isSealed = true))
+                    } else {
+                        state
+                    }
+                }
+                true
+            }
+        } catch (_: SQLiteException) {
+            setSealError(currentState.bottle.id)
+            false
+        } finally {
+            _uiState.update { state ->
+                if (state is OpenBottleUiState.Bottle && state.bottle.id == currentState.bottle.id) {
+                    state.copy(isSealing = false)
+                } else {
+                    state
+                }
+            }
+        }
+    }
+
+    /** Unseals the selected sealed bottle while retaining its transaction history. */
+    suspend fun unsealBottle(): Boolean {
+        val currentState = _uiState.value as? OpenBottleUiState.Bottle ?: return false
+        if (!currentState.bottle.isSealed || currentState.isUnsealing) return false
+        _uiState.value = currentState.copy(isUnsealing = true)
+        return try {
+            repository.unsealBottle(currentState.bottle.id)
+        } catch (_: SQLiteException) {
+            false
+        } finally {
+            _uiState.update { state ->
+                if (state is OpenBottleUiState.Bottle && state.bottle.id == currentState.bottle.id) {
+                    state.copy(isUnsealing = false)
+                } else {
+                    state
+                }
+            }
+        }
+    }
+
+    /** Starts the smash, then deletes the confirmed bottle even if the screen is left. */
+    fun breakBottle(bottleId: Long): Boolean {
+        val state = _uiState.value as? OpenBottleUiState.Bottle ?: return false
+        if (state.bottle.id != bottleId || state.bottle.isSealed || _breakingBottleId.value != null) {
+            return false
+        }
+        _breakingBottleId.value = bottleId
+        _breakError.value = false
+        _uiState.value = state.copy(isBreaking = true)
+        viewModelScope.launch {
+            var deleted = false
+            try {
+                delay(BOTTLE_SMASH_DURATION_MILLIS.toLong())
+                deleted = repository.deleteOpenBottle(bottleId)
+                if (!deleted) _breakError.value = true
+            } catch (_: SQLiteException) {
+                _breakError.value = true
+            } finally {
+                if (deleted) {
+                    deletionCompleted = true
+                    if (_selectedBottleId.value != bottleId) {
+                        _breakingBottleId.value = null
+                        deletionCompleted = false
+                    }
+                } else {
+                    _breakingBottleId.value = null
+                    _uiState.update { current ->
+                        if (current is OpenBottleUiState.Bottle && current.bottle.id == bottleId) {
+                            current.copy(isBreaking = false)
+                        } else {
+                            current
+                        }
+                    }
+                }
+            }
+        }
+        return true
+    }
+
+    /** Clears a failed break notification after it is shown. */
+    fun clearBreakError() {
+        _breakError.value = false
+    }
+
+    /** Clears a failed sealing operation message before another attempt. */
+    fun clearSealError() {
+        _uiState.update { state ->
+            if (state is OpenBottleUiState.Bottle) state.copy(sealError = false) else state
+        }
+
+    }
+
     /** Recalculates the visible balance when transaction data changes. */
     fun updateTotalSpending(totalSpendingCents: EuroCents) {
         require(totalSpendingCents.cents >= 0) { "Total spending cannot be negative." }
         this.totalSpendingCents = totalSpendingCents
         _uiState.update { state ->
-            if (state is OpenBottleUiState.Open) {
+            if (state is OpenBottleUiState.Bottle) {
                 state.copy(
                     balance = calculateBottleBalance(
                         capacityCents = state.bottle.totalCapacityCents,
@@ -159,10 +312,52 @@ class OpenBottleViewModel(
     fun clearValidationError() {
         _uiState.update { state ->
             when (state) {
-                is OpenBottleUiState.Setup -> state.copy(validationError = null)
-                is OpenBottleUiState.Open -> state.copy(validationError = null)
+                is OpenBottleUiState.Setup -> state.copy(validationError = null, storageError = false)
+                is OpenBottleUiState.Bottle -> state.copy(validationError = null)
                 OpenBottleUiState.Loading -> state
             }
+        }
+    }
+
+    private fun chooseInitialBottle(observedBottles: List<MonthlyBottle>): MonthlyBottle? {
+        val currentMonth = YearMonth.now(clock)
+        return observedBottles.firstOrNull { it.yearMonth == currentMonth }
+            ?: observedBottles.firstOrNull { !it.isSealed }
+            ?: observedBottles.firstOrNull()
+    }
+
+    private fun selectBottle(bottle: MonthlyBottle?) {
+        if (bottle?.id != _selectedBottleId.value) {
+            totalSpendingCents = EuroCents(0)
+        }
+        _selectedBottleId.value = bottle?.id
+        _uiState.value = if (bottle == null) {
+            OpenBottleUiState.Setup()
+        } else {
+            OpenBottleUiState.Bottle(
+                bottle = bottle,
+                balance = calculateBottleBalance(
+                    capacityCents = bottle.totalCapacityCents,
+                    totalSpendingCents = totalSpendingCents,
+                ),
+                isBreaking = bottle.id == _breakingBottleId.value,
+            )
+        }
+    }
+
+    private fun setSealError(bottleId: Long) {
+        _uiState.update { state ->
+            if (state is OpenBottleUiState.Bottle && state.bottle.id == bottleId) {
+                state.copy(sealError = true)
+            } else {
+                state
+            }
+        }
+    }
+
+    private fun setSetupStorageError() {
+        _uiState.update { state ->
+            if (state is OpenBottleUiState.Setup) state.copy(storageError = true) else state
         }
     }
 

@@ -25,11 +25,14 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -72,10 +75,12 @@ data class TransactionManagementUiState(
 }
 
 /** Coordinates transaction validation, persistence, and observation for the open bottle. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class TransactionManagementViewModel(
     private val transactionRepository: TransactionRepository,
     private val categoryRepository: CategoryRepository,
     private val bottleRepository: MonthlyBottleRepository,
+    private val selectedBottleId: StateFlow<Long?>,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TransactionManagementUiState())
@@ -89,9 +94,18 @@ class TransactionManagementViewModel(
             }
         }
         viewModelScope.launch {
-            bottleRepository.observeOpenBottle()
-                .distinctUntilChangedBy { bottle -> bottle?.id }
+            selectedBottleId.flatMapLatest { bottleId ->
+                if (bottleId == null) flowOf(null) else bottleRepository.observeBottle(bottleId)
+            }
+                .distinctUntilChanged()
                 .collect { bottle ->
+                val previous = _uiState.value.bottle
+                if (bottle != null && previous?.id == bottle.id &&
+                    previous.yearMonth == bottle.yearMonth
+                ) {
+                    _uiState.update { it.copy(bottle = bottle) }
+                    return@collect
+                }
                 transactionCollection?.cancel()
                 _uiState.update {
                     it.copy(
@@ -257,6 +271,7 @@ class TransactionManagementViewModel(
         private val transactionRepository: TransactionRepository,
         private val categoryRepository: CategoryRepository,
         private val bottleRepository: MonthlyBottleRepository,
+        private val selectedBottleId: StateFlow<Long?>,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -265,6 +280,7 @@ class TransactionManagementViewModel(
                 transactionRepository = transactionRepository,
                 categoryRepository = categoryRepository,
                 bottleRepository = bottleRepository,
+                selectedBottleId = selectedBottleId,
             ) as T
         }
     }

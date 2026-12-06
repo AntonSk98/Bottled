@@ -7,11 +7,11 @@ import androidx.room.PrimaryKey
 /**
  * Room representation of a monthly bottle, with capacity stored as integer euro cents.
  *
- * The unique nullable [openSlot] reserves one database-wide slot for an unsealed bottle.
+ * The nullable [openSlot] distinguishes editable bottles from sealed history.
  */
 @Entity(
     tableName = "monthly_bottles",
-    indices = [Index(value = ["openSlot"], unique = true)],
+    indices = [Index(value = ["openSlot"]), Index(value = ["yearMonth"])],
 )
 data class MonthlyBottleEntity(
     @PrimaryKey(autoGenerate = true)

@@ -13,7 +13,7 @@ overspent states.
 - The shelf shall omit months and years for which no bottle exists.
 - When a sealed bottle is within capacity, the shelf shall show a cork, clear
   air gap, pastel bands, and a sparkle.
-- If a sealed bottle is overspent, the shelf shall show a popped cork, crack,
+- If a sealed bottle is overspent, the shelf shall show a black wrap, crack,
   spill, and capped puddle.
 - When the user taps a sealed bottle, the system shall open its read-only
   transactions popup.

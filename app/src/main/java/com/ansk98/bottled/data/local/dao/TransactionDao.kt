@@ -20,9 +20,21 @@ interface TransactionDao {
     )
     fun observeTransactions(bottleId: Long): Flow<List<TransactionEntity>>
 
-    /** Returns the current open bottle row, if one exists. */
-    @Query("SELECT * FROM monthly_bottles WHERE openSlot = 1 LIMIT 1")
-    suspend fun getOpenBottle(): com.ansk98.bottled.data.local.entity.MonthlyBottleEntity?
+    /** Returns the requested bottle only while it is unsealed. */
+    @Query(
+        "SELECT * FROM monthly_bottles " +
+            "WHERE id = :bottleId AND openSlot = 1 AND isSealed = 0 LIMIT 1",
+    )
+    suspend fun getOpenBottle(bottleId: Long): com.ansk98.bottled.data.local.entity.MonthlyBottleEntity?
+
+    /** Changes one empty bottle's month only when the target month is unused. */
+    @Transaction
+    suspend fun updateBottleYearMonthIfEmpty(bottleId: Long, yearMonth: String): Boolean {
+        if (!isBottleOpen(bottleId)) return false
+        if (getBottleYearMonth(bottleId) == yearMonth) return true
+        if (hasTransactionsForBottle(bottleId) || monthExists(yearMonth)) return false
+        return updateBottleYearMonth(bottleId, yearMonth) > 0
+    }
 
     /** Inserts a transaction only while its bottle and category remain writable. */
     @Transaction
@@ -115,4 +127,21 @@ interface TransactionDao {
 
     @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE id = :transactionId)")
     suspend fun transactionExists(transactionId: Long): Boolean
+
+    @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE bottleId = :bottleId)")
+    suspend fun hasTransactionsForBottle(bottleId: Long): Boolean
+
+    @Query(
+        "SELECT yearMonth FROM monthly_bottles WHERE id = :bottleId LIMIT 1",
+    )
+    suspend fun getBottleYearMonth(bottleId: Long): String?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM monthly_bottles WHERE yearMonth = :yearMonth)")
+    suspend fun monthExists(yearMonth: String): Boolean
+
+    @Query(
+        "UPDATE monthly_bottles SET yearMonth = :yearMonth " +
+            "WHERE id = :bottleId AND openSlot = 1 AND isSealed = 0",
+    )
+    suspend fun updateBottleYearMonth(bottleId: Long, yearMonth: String): Int
 }

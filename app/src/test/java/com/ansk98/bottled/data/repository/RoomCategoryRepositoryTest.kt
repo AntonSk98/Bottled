@@ -194,9 +194,11 @@ class RoomCategoryRepositoryTest {
             LegacyBottledDatabase::class.java,
             databaseName,
         ).allowMainThreadQueries().build()
-        RoomMonthlyBottleRepository(legacyDatabase.monthlyBottleDao()).createOpenBottle(
-            YearMonth.of(2026, 12),
-            EuroCents(25_000),
+        legacyDatabase.monthlyBottleDao().insert(
+            MonthlyBottleEntity(
+                yearMonth = YearMonth.of(2026, 12).toString(),
+                totalCapacityCents = 25_000,
+            ),
         )
         legacyDatabase.close()
 
@@ -207,9 +209,10 @@ class RoomCategoryRepositoryTest {
         ).addMigrations(
             BottledDatabase.MIGRATION_1_2,
             BottledDatabase.MIGRATION_2_3,
+            BottledDatabase.MIGRATION_3_4,
         ).allowMainThreadQueries().build()
         try {
-            val bottle = upgradedDatabase.monthlyBottleDao().observeOpenBottle().first()
+            val bottle = upgradedDatabase.monthlyBottleDao().observeBottles().first().singleOrNull()
             val upgradedRepository = RoomCategoryRepository(upgradedDatabase.categoryDao())
             val category = upgradedRepository.createCategory("Food", CategoryColor.SAGE.hex)
 

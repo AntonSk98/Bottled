@@ -68,8 +68,8 @@ class RoomTransactionRepository(
         dao.deleteIfAllowed(transactionId)
 
     private suspend fun timestampForOpenBottle(bottleId: Long, date: LocalDate): Long {
-        val bottle = dao.getOpenBottle()
-        if (bottle?.id != bottleId) {
+        val bottle = dao.getOpenBottle(bottleId)
+        if (bottle == null) {
             throw TransactionWriteException(TransactionWriteError.BOTTLE_NOT_OPEN)
         }
         if (YearMonth.from(date) != YearMonth.parse(bottle.yearMonth)) {

@@ -14,7 +14,7 @@ import com.ansk98.bottled.data.local.entity.TransactionEntity
 /** Local Room database for bottle persistence. */
 @Database(
     entities = [MonthlyBottleEntity::class, CategoryEntity::class, TransactionEntity::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class BottledDatabase : RoomDatabase() {
@@ -71,6 +71,21 @@ abstract class BottledDatabase : RoomDatabase() {
                 db.execSQL(
                     "CREATE INDEX IF NOT EXISTS index_transactions_categoryId " +
                         "ON transactions(categoryId)",
+                )
+            }
+        }
+
+        /** Allows multiple unsealed bottles and indexes month-based selection. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP INDEX IF EXISTS index_monthly_bottles_openSlot")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_monthly_bottles_openSlot " +
+                        "ON monthly_bottles(openSlot)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_monthly_bottles_yearMonth " +
+                        "ON monthly_bottles(yearMonth)",
                 )
             }
         }

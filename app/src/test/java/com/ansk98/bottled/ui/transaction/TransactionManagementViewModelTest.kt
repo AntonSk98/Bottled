@@ -16,7 +16,9 @@ import java.time.YearMonth
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -41,6 +43,7 @@ class TransactionManagementViewModelTest {
                 transactions,
                 FakeCategories(category),
                 FakeBottle(bottle),
+                MutableStateFlow(bottle.id),
             )
             store.put("transactions", viewModel)
             runCurrent()
@@ -72,12 +75,55 @@ class TransactionManagementViewModelTest {
             val transaction = ExpenseTransaction(3, bottle.id, category.id, EuroCents(100), null,
                 date.atStartOfDay(java.time.ZoneOffset.UTC).toInstant())
             val transactions = FakeTransactions(listOf(transaction))
-            val viewModel = TransactionManagementViewModel(transactions, FakeCategories(category), FakeBottle(bottle))
+            val viewModel = TransactionManagementViewModel(
+                transactions,
+                FakeCategories(category),
+                FakeBottle(bottle),
+                MutableStateFlow(bottle.id),
+            )
             store.put("transactions", viewModel)
             runCurrent()
 
             assertTrue(viewModel.saveTransaction(transaction.id, "2.00", category.id, date, "Meal", Locale.US))
             assertEquals(1, transactions.writes)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun selectedBottleSealStateChanges_withoutLosingTransactions() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val bottle = MonthlyBottle(1, YearMonth.of(2026, 12), EuroCents(10_000), false)
+            val category = Category(2, "Food", "#FF0000", null, false)
+            val transaction = ExpenseTransaction(
+                3, bottle.id, category.id, EuroCents(100), "Lunch",
+                bottle.yearMonth.atDay(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant(),
+            )
+            val bottleRepository = FakeBottle(bottle)
+            val viewModel = TransactionManagementViewModel(
+                FakeTransactions(listOf(transaction)),
+                FakeCategories(category),
+                bottleRepository,
+                MutableStateFlow(bottle.id),
+            )
+            store.put("transactions", viewModel)
+            runCurrent()
+
+            bottleRepository.bottleFlow.value = bottle.copy(isSealed = true)
+            runCurrent()
+            assertTrue(requireNotNull(viewModel.uiState.value.bottle).isSealed)
+            assertEquals(listOf(transaction), viewModel.uiState.value.transactions)
+            assertFalse(viewModel.uiState.value.isLoading)
+
+            bottleRepository.bottleFlow.value = bottle
+            runCurrent()
+            assertFalse(requireNotNull(viewModel.uiState.value.bottle).isSealed)
+            assertEquals(listOf(transaction), viewModel.uiState.value.transactions)
         } finally {
             store.clear()
             runCurrent()
@@ -116,11 +162,29 @@ class TransactionManagementViewModelTest {
         override suspend fun restoreCategory(categoryId: Long): Boolean = error("Unexpected restore")
     }
 
-    private class FakeBottle(private val bottle: MonthlyBottle) : MonthlyBottleRepository {
-        override fun observeOpenBottle() = flowOf(bottle)
+    private class FakeBottle(bottle: MonthlyBottle) : MonthlyBottleRepository {
+        val bottleFlow = MutableStateFlow(bottle)
+        override fun observeBottles() = bottleFlow.map { listOf(it) }
+        override fun observeBottle(bottleId: Long) = bottleFlow.map { it.takeIf { bottle -> bottle.id == bottleId } }
+        override suspend fun findBottleForMonth(yearMonth: YearMonth) =
+            bottleFlow.value.takeIf { it.yearMonth == yearMonth }
         override suspend fun createOpenBottle(yearMonth: YearMonth, totalCapacityCents: EuroCents): MonthlyBottle =
             error("Unexpected create")
-        override suspend fun updateOpenBottleCapacity(totalCapacityCents: EuroCents): Boolean =
+        override suspend fun updateBottleYearMonth(bottleId: Long, yearMonth: YearMonth): Boolean =
+            error("Unexpected month update")
+        override suspend fun sealBottleAndEnsureCurrentMonth(
+            bottleId: Long,
+            currentMonth: YearMonth,
+        ): MonthlyBottle? =
+            error("Unexpected seal")
+        override suspend fun unsealBottle(bottleId: Long): Boolean =
+            error("Unexpected unseal")
+        override suspend fun deleteOpenBottle(bottleId: Long): Boolean =
+            error("Unexpected delete")
+        override suspend fun updateBottleCapacity(
+            bottleId: Long,
+            totalCapacityCents: EuroCents,
+        ): Boolean =
             error("Unexpected update")
     }
 }

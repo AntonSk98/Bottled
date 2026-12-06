@@ -7,6 +7,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -17,8 +20,10 @@ enum class BottledIconType {
     SETTINGS,
     CATEGORY,
     BOTTLE,
+    SEAL,
     SHELF,
     CAPACITY,
+    HAMMER,
     EDIT,
     DELETE,
 }
@@ -40,7 +45,24 @@ fun BottledIcon(
             BottledIconType.SETTINGS -> drawSettingsIcon(tint, unit)
             BottledIconType.CATEGORY -> drawCategoryIcon(tint, unit)
             BottledIconType.BOTTLE -> drawBottleIcon(tint, unit)
+            BottledIconType.SEAL -> drawSealIcon(tint, unit)
             BottledIconType.SHELF -> drawShelfIcon(tint, unit)
+            BottledIconType.HAMMER -> {
+                val hammer = Path().apply {
+                    moveTo(5 * unit, 4 * unit)
+                    lineTo(9 * unit, 2 * unit)
+                    lineTo(14 * unit, 7 * unit)
+                    lineTo(11 * unit, 10 * unit)
+                    lineTo(7 * unit, 6 * unit)
+                    lineTo(5 * unit, 7 * unit)
+                    close()
+                    moveTo(10 * unit, 9 * unit)
+                    lineTo(19 * unit, 20 * unit)
+                    lineTo(21 * unit, 18 * unit)
+                    lineTo(13 * unit, 7 * unit)
+                }
+                drawPath(hammer, tint, style = Stroke(width = 1.8f * unit))
+            }
             BottledIconType.EDIT -> {
                 val pencil = Path().apply {
                     moveTo(4 * unit, 20 * unit)
@@ -74,24 +96,18 @@ fun BottledIcon(
                 drawPath(bin, tint, style = Stroke(width = 1.8f * unit))
             }
             BottledIconType.CAPACITY -> {
-                drawLine(
-                    tint,
-                    center.copy(x = center.x - 8 * unit, y = center.y + 7 * unit),
-                    center.copy(x = center.x + 8 * unit, y = center.y + 7 * unit),
-                    2 * unit,
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(3 * unit, 6 * unit),
+                    size = Size(18 * unit, 14 * unit),
+                    cornerRadius = CornerRadius(2 * unit),
+                    style = Stroke(width = 1.8f * unit),
                 )
-                drawLine(
-                    tint,
-                    center.copy(x = center.x - 6 * unit, y = center.y + 4 * unit),
-                    center.copy(x = center.x - 2 * unit, y = center.y - 6 * unit),
-                    2 * unit,
-                )
-                drawLine(
-                    tint,
-                    center.copy(x = center.x - 2 * unit, y = center.y - 6 * unit),
-                    center.copy(x = center.x + 6 * unit, y = center.y + 4 * unit),
-                    2 * unit,
-                )
+                drawLine(tint, Offset(5 * unit, 6 * unit), Offset(17 * unit, 3 * unit), 1.8f * unit)
+                drawLine(tint, Offset(14 * unit, 12 * unit), Offset(21 * unit, 12 * unit), 1.8f * unit)
+                drawLine(tint, Offset(14 * unit, 12 * unit), Offset(14 * unit, 16 * unit), 1.8f * unit)
+                drawLine(tint, Offset(14 * unit, 16 * unit), Offset(21 * unit, 16 * unit), 1.8f * unit)
+                drawCircle(tint, radius = unit, center = Offset(17 * unit, 14 * unit))
             }
         }
     }
@@ -159,6 +175,16 @@ private fun DrawScope.drawBottleIcon(color: Color, unit: Float) {
         close()
     }
     drawPath(path, color, style = Stroke(width = 1.8f * unit))
+}
+
+private fun DrawScope.drawSealIcon(color: Color, unit: Float) {
+    drawBottleIcon(color, unit)
+    val check = Path().apply {
+        moveTo(center.x - 3 * unit, center.y + 2 * unit)
+        lineTo(center.x - unit, center.y + 5 * unit)
+        lineTo(center.x + 4 * unit, center.y - unit)
+    }
+    drawPath(check, color, style = Stroke(width = 1.8f * unit))
 }
 
 private fun DrawScope.drawShelfIcon(color: Color, unit: Float) {

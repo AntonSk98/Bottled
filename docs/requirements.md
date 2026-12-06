@@ -16,16 +16,36 @@ bottles form a read-only shelf of monthly history.
 - v1 uses euros and integer cents (`Long`) for all money calculations.
 - A fresh installation starts with no categories and uses a short first-launch
   setup flow to create the first bottle and enter its capacity.
-- A new month copies the previous bottle’s capacity; the user may edit it.
-- Only one bottle may be open. A new month is blocked until the previous open
-  bottle is sealed.
-- At the first launch in a new month, show a short confirmation window.
-  Confirming seals the previous bottle with an animation and places it on the
-  shelf. Waiting leaves it editable and keeps the new month blocked.
-- Purge is available only for the current unsealed bottle. After explicit
-  confirmation and a short hammer-smash animation, the bottle, its
-  transactions, and its capacity are permanently deleted; a replacement
-  bottle is created.
+- If setup encounters an existing bottle for the current month, it selects
+  that bottle instead of creating a duplicate. Storage failures are reported.
+- A replacement bottle created after manual sealing copies the previous
+  bottle’s capacity; the user may edit it.
+- Multiple bottles may be unsealed at once, but there may be only one bottle
+  for each year-month.
+- Calendar month changes do not automatically seal a bottle, create another
+  bottle, or show a reminder.
+- The user may manually seal the selected open bottle from the settings menu
+  after confirming. Sealing makes it read-only and keeps it selected. If no
+  bottle exists for the current local month, the app creates an open bottle for
+  that month without navigating to it. Shelf integration is specified in
+  feature 08.
+- The bottle header month/year picker selects an existing bottle for that
+  month. If none exists, it creates and selects an empty bottle with the
+  selected bottle's capacity, preserving the original bottle and transactions.
+- A sealed bottle can be manually unsealed without losing its transactions.
+  Unsealed bottles are editable, and multiple bottles may be unsealed at once.
+- A selected sealed bottle hides the add-expense action. It displays a cork if
+  within capacity, or a black wrap instead of a cork if overflowing.
+  Successful sealing and unsealing animate the cork or wrap into or out of
+  place without changing the bottle's selected month.
+- The settings menu offers to break the selected unsealed bottle. After explicit
+  confirmation and a short, minimalistic animation of a hammer striking the
+  bottle and glass fragments falling, the bottle, its transactions, and its
+  capacity are permanently deleted. The app selects the current month's
+  bottle if available, otherwise the newest unsealed bottle, or the newest
+  sealed bottle if none are unsealed. If no bottles remain, it shows setup.
+  The broken bottle must not reappear during this transition. The app does not
+  create a replacement.
 - Capacity may increase or decrease during an open month. Overflow status is
   derived live from spending versus capacity, so increasing capacity can heal
   a crack.
@@ -39,11 +59,6 @@ bottles form a read-only shelf of monthly history.
 - Sealed bottles and their transactions are retained indefinitely on-device.
 - The shelf groups sealed bottles by calendar year and orders years and months
   newest first.
-- If the app is reopened after skipped months or years and the last bottle was
-  sealed, it creates only a bottle for the current year-month; skipped months
-  remain absent.
-- If an older bottle is still unsealed when the app is reopened, the user must
-  seal or purge it before the current bottle can be created.
 - Calendar months, “today,” and transaction date validation use the device’s
   current local timezone.
 
@@ -58,25 +73,25 @@ bottles form a read-only shelf of monthly history.
 
 ### Bottle lifecycle
 
-1. The system shall maintain at most one unsealed bottle.
+1. The system shall allow multiple unsealed bottles while allowing at most
+   one bottle for each year-month.
 2. The system shall identify bottles by calendar month (`yearMonth`).
-3. When a new calendar month is detected and the prior bottle is unsealed,
-   the system shall show a seal confirmation window.
-4. When the user confirms, the system shall seal the prior bottle, play the
-   sealing animation, and show it on the shelf.
-5. When the user waits, the system shall preserve edit access to the prior
-   bottle and block the new month from being created.
-6. When the user creates a replacement bottle after purge, the system shall
-   copy the prior bottle’s capacity only if the user has not supplied a new
-   capacity.
-7. The system shall allow capacity changes only while a bottle is unsealed.
-8. The system shall derive remaining and overflow values from current
-   transactions and current capacity.
-9. When a sealed bottle is the latest bottle and one or more calendar
-   year-months were skipped, the system shall create only the current
-   year-month bottle.
-10. If an older bottle is unsealed at startup, the system shall block creation
-    of the current bottle until the older bottle is sealed or purged.
+3. Calendar month changes shall not automatically seal a bottle, create a
+   bottle, or show a reminder.
+4. When the user chooses to seal a bottle from the settings menu, the system
+   shall ask for confirmation before sealing it.
+5. When the user confirms sealing, the system shall seal the selected bottle,
+   make it read-only, and keep it selected. If no bottle exists for the current
+   local month, it shall create a new open bottle for that month using the
+   sealed bottle's capacity without navigating to it.
+6. When the user selects an existing sealed bottle and chooses to unseal it,
+   the system shall preserve its transactions and allow edits.
+7. When the user breaks a bottle, the system shall not create a replacement.
+8. The system shall allow capacity changes only while a bottle is unsealed.
+9. The system shall derive remaining and overflow values from the selected
+   bottle's transactions and current capacity.
+10. When the user cancels sealing, the system shall leave the selected bottle
+    unsealed without creating a replacement bottle.
 11. The system shall determine calendar month boundaries using the device’s
     current local timezone.
 
@@ -124,9 +139,10 @@ bottles form a read-only shelf of monthly history.
 
 ### Visualization and navigation
 
-1. The bottle screen shall show the current month and year, a header add action,
-   a settings menu, the proportional bottle illustration, and Bottle/Shelf
-   bottom navigation. The month and year shall remain visible on narrow screens.
+1. The bottle screen shall show the selected bottle's month and year, a settings
+   menu, the proportional bottle illustration, and Bottle/Shelf bottom
+   navigation. It shall show the header add action only for an unsealed bottle.
+   The month and year shall remain visible on narrow screens.
 2. The bottle screen shall show only categories with transactions in the open
    bottle, with each category's name and euro total beside the bottle.
 3. The bottle screen shall show proportional colored bands and remaining money
@@ -161,21 +177,31 @@ bottles form a read-only shelf of monthly history.
 18. When system Back is invoked from a top-level screen other than Bottle, the
     system shall navigate to Bottle. When system Back is invoked on Bottle,
     the system shall close the app immediately.
+19. When the user taps the bottle month and year, the system shall open a
+    month/year picker. It shall select an existing bottle for the chosen month;
+    if none exists, it shall create and select an empty bottle for that month
+    with the selected bottle's capacity without changing the original bottle.
 
 ### Purge and safety
 
-1. The system shall make purge available only for the current unsealed bottle.
+1. The system shall offer breaking the selected unsealed bottle from the
+   settings menu.
 2. The system shall explain that purge permanently deletes the bottle and its
    transactions before confirmation.
 3. The system shall require an explicit confirmation before purge.
 4. The system shall provide no recovery mechanism for purged data in v1.
+5. When purge is confirmed, the system shall delete only the selected bottle
+   and its transactions. If a bottle exists for the current local month, the
+   system shall select it; otherwise, it shall select the newest unsealed
+   bottle, or the newest sealed bottle if none are unsealed. If none remain,
+   it shall show setup. It shall not create a replacement.
 
 ## Data model
 
-- `MonthlyBottle(id, yearMonth, totalCapacityCents, isSealed, status)`
+- `MonthlyBottle(id, yearMonth, totalCapacityCents, isSealed)`
 - `Category(id, name, colorHex, icon, isArchived)`
 - `Transaction(id, bottleId, categoryId, amountCents, title, timestamp)`; the
-  existing nullable note column retains legacy untitled transactions.
+  nullable note column stores titles and retains legacy untitled transactions.
 
 Derived values must not be persisted: category sums, remaining cents,
 overflow cents, and overspent status.
