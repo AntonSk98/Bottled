@@ -2,6 +2,7 @@ package com.ansk98.bottled.data.repository
 
 import com.ansk98.bottled.data.local.dao.TransactionDao
 import com.ansk98.bottled.data.local.entity.TransactionEntity
+import com.ansk98.bottled.domain.model.BottleCategorySpending
 import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.model.ExpenseTransaction
 import com.ansk98.bottled.domain.repository.TransactionRepository
@@ -18,6 +19,28 @@ class RoomTransactionRepository(
     private val dao: TransactionDao,
     private val zoneId: ZoneId = ZoneId.systemDefault(),
 ) : TransactionRepository {
+    override fun observeBottleCategorySpending(): Flow<Map<Long, List<BottleCategorySpending>>> =
+        dao.observeBottleCategoryTransactions().map { transactions ->
+            transactions.groupBy { it.bottleId }.mapValues { (_, bottleTransactions) ->
+                bottleTransactions.groupBy { it.categoryId }.map { (categoryId, categoryTransactions) ->
+                    val first = categoryTransactions.first()
+                    val totalCents = categoryTransactions.fold(0L) { total, transaction ->
+                        if (Long.MAX_VALUE - total < transaction.amountCents) {
+                            Long.MAX_VALUE
+                        } else {
+                            total + transaction.amountCents
+                        }
+                    }
+                    BottleCategorySpending(
+                        categoryId = categoryId,
+                        name = first.name,
+                        colorHex = first.colorHex,
+                        spendingCents = EuroCents(totalCents),
+                    )
+                }
+            }
+        }
+
     override fun observeTransactions(bottleId: Long): Flow<List<ExpenseTransaction>> =
         dao.observeTransactions(bottleId).map { transactions ->
             transactions.map { transaction -> transaction.toDomain() }

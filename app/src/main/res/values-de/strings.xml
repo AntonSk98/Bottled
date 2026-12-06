@@ -74,7 +74,14 @@
     <string name="bottle_month_picker_previous_year">Vorheriges Jahr</string>
     <string name="bottle_month_picker_next_year">Nächstes Jahr</string>
     <string name="bottle_month_change_error">Monat konnte nicht geöffnet werden.</string>
-    <string name="shelf_history_pending">Das Regal wird in einem späteren Update verfügbar sein.</string>
+    <string name="shelf_empty">Noch keine Flaschen. Deine Flaschen erscheinen hier.</string>
+    <string name="shelf_storage_error">Das Regal konnte nicht geladen werden. Bitte versuche es erneut.</string>
+    <string name="shelf_status_open">Offen</string>
+    <string name="shelf_status_sealed">Versiegelt</string>
+    <string name="shelf_status_overflowing">Überfüllt</string>
+    <string name="shelf_status_within_capacity">Im Budget</string>
+    <string name="shelf_bottle_accessibility">%1$s %2$d, %3$s, %4$s</string>
+    <string name="retry">Erneut versuchen</string>
     <string name="category_management_title">Kategorien</string>
     <string name="category_management_description">Erstelle und verwalte die Farben deiner Ausgabenkategorien.</string>
     <string name="category_name_label">Kategoriename</string>

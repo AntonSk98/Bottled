@@ -215,6 +215,35 @@ fun BottleVisualization(
     }
 }
 
+/**
+ * Draws the bottle artwork at shelf scale, sharing the bottle screen's bands,
+ * overflow, and sealed closure rendering.
+ */
+@Composable
+fun BottleThumbnail(
+    geometry: BottleVisualizationGeometry,
+    isSealed: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    Canvas(modifier = modifier) {
+        val bottleHeight = minOf(size.height * 0.74f, size.width * 1.45f)
+        val bottleWidth = minOf(size.width * 0.72f, bottleHeight * 0.34f)
+        drawBottle(
+            geometry = geometry,
+            sealProgress = if (isSealed) 1f else 0f,
+            bottleWidth = bottleWidth,
+            bottleHeight = bottleHeight,
+            vesselColor = Color(0xFFE5F0EF),
+            airColor = Color(0xFFEAF3F2),
+            outlineColor = Color(0xFF403833),
+            overflowColor = colors.error,
+            foamColor = Color(0xFFFFFEFA),
+            centerXFraction = 0.5f,
+        )
+    }
+}
+
 private fun DrawScope.drawBrokenBottle(
     bottleWidth: Float,
     bottleHeight: Float,
@@ -362,8 +391,9 @@ private fun DrawScope.drawBottle(
     outlineColor: Color,
     overflowColor: Color,
     foamColor: Color,
+    centerXFraction: Float = BOTTLE_CENTER_FRACTION,
 ) {
-    val centerX = size.width * BOTTLE_CENTER_FRACTION
+    val centerX = size.width * centerXFraction
     val top = (size.height - bottleHeight) / 2f
     val bodyLeft = centerX - bottleWidth * BODY_HALF_WIDTH
     val bodyRight = centerX + bottleWidth * BODY_HALF_WIDTH

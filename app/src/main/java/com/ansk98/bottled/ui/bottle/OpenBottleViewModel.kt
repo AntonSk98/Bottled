@@ -72,7 +72,7 @@ class OpenBottleViewModel(
             repository.observeBottles().collect { observedBottles ->
                 val selected = observedBottles.firstOrNull { it.id == _selectedBottleId.value }
                     ?: chooseInitialBottle(observedBottles)
-                selectBottle(selected)
+                setSelectedBottle(selected)
                 val breakingId = _breakingBottleId.value
                 if (deletionCompleted && breakingId != null &&
                     observedBottles.none { it.id == breakingId }
@@ -82,6 +82,11 @@ class OpenBottleViewModel(
                 }
             }
         }
+    }
+
+    /** Selects a bottle supplied by the shelf, preserving its sealed editability state. */
+    fun selectBottleFromShelf(bottle: MonthlyBottle) {
+        setSelectedBottle(bottle)
     }
 
     /** Creates the first bottle for the current local month after validating the entered euros. */
@@ -111,7 +116,7 @@ class OpenBottleViewModel(
                             if (existing == null) {
                                 setSetupStorageError()
                             } else if (_uiState.value is OpenBottleUiState.Setup) {
-                                selectBottle(existing)
+                                setSelectedBottle(existing)
                             }
                         }
                     } catch (_: SQLiteException) {
@@ -165,7 +170,7 @@ class OpenBottleViewModel(
     suspend fun selectBottleForMonth(yearMonth: YearMonth): Boolean {
         val existing = repository.findBottleForMonth(yearMonth)
         if (existing != null) {
-            selectBottle(existing)
+            setSelectedBottle(existing)
             return true
         }
 
@@ -175,7 +180,7 @@ class OpenBottleViewModel(
         } catch (_: BottleMonthAlreadyExistsException) {
             repository.findBottleForMonth(yearMonth) ?: throw BottleMonthAlreadyExistsException()
         }
-        selectBottle(selected)
+        setSelectedBottle(selected)
         return true
     }
 
@@ -326,7 +331,7 @@ class OpenBottleViewModel(
             ?: observedBottles.firstOrNull()
     }
 
-    private fun selectBottle(bottle: MonthlyBottle?) {
+    private fun setSelectedBottle(bottle: MonthlyBottle?) {
         if (bottle?.id != _selectedBottleId.value) {
             totalSpendingCents = EuroCents(0)
         }

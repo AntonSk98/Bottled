@@ -1,5 +1,6 @@
 package com.ansk98.bottled.domain.repository
 
+import com.ansk98.bottled.domain.model.BottleCategorySpending
 import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.model.ExpenseTransaction
 import java.time.LocalDate
@@ -19,6 +20,9 @@ class TransactionWriteException(val error: TransactionWriteError) :
 
 /** Provides access to transactions belonging to monthly bottles. */
 interface TransactionRepository {
+    /** Emits category totals for every bottle, including archived categories used by history. */
+    fun observeBottleCategorySpending(): Flow<Map<Long, List<BottleCategorySpending>>>
+
     /** Emits a bottle's transactions newest first. */
     fun observeTransactions(bottleId: Long): Flow<List<ExpenseTransaction>>
 

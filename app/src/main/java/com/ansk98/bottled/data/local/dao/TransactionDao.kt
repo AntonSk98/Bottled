@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import com.ansk98.bottled.data.local.entity.BottleCategoryTransactionEntity
 import com.ansk98.bottled.data.local.entity.TransactionEntity
 import com.ansk98.bottled.domain.repository.TransactionWriteError
 import com.ansk98.bottled.domain.repository.TransactionWriteException
@@ -13,6 +14,16 @@ import kotlinx.coroutines.flow.Flow
 /** Database operations for transactions, guarded by their bottle and category state. */
 @Dao
 interface TransactionDao {
+    /** Emits categorized transactions across all bottles in display order. */
+    @Query(
+        "SELECT t.bottleId, c.id AS categoryId, c.name, c.colorHex, c.isArchived, " +
+            "t.amountCents FROM transactions t " +
+            "JOIN categories c ON c.id = t.categoryId " +
+            "ORDER BY t.bottleId ASC, c.isArchived ASC, c.name COLLATE NOCASE ASC, " +
+            "c.id ASC, t.id ASC",
+    )
+    fun observeBottleCategoryTransactions(): Flow<List<BottleCategoryTransactionEntity>>
+
     /** Emits a bottle's transactions newest first. */
     @Query(
         "SELECT * FROM transactions WHERE bottleId = :bottleId " +

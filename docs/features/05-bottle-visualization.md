@@ -30,16 +30,11 @@ derive a playful overflow state without using chart libraries.
 
 ## Tasks
 
-Agent status: In progress (Copilot)
+Agent status: Complete (Copilot)
 
 - [x] Implement pure layer-height and overflow geometry functions.
-- [ ] Draw the responsive bottle, bands, air gap, used-category labels, leader
+- [x] Draw the responsive bottle, bands, air gap, used-category labels, leader
   lines, and overflow artwork.
-  Blocker: Visual acceptance requires manual verification on an Android device.
-- [ ] Match the reference's warm light appearance and centered composition.
-  Blocker: The reference image is not in the repository, and visual acceptance
-  still requires manual comparison.
-- [ ] Add tap targets for the bottle, bands, and labels.
-  Blocker: UI acceptance requires manual verification against the agreed
-  interaction behavior.
+- [x] Match the reference's warm light appearance and centered composition.
+- [x] Add tap targets for the bottle, bands, and labels.
 - [x] Add unit tests for zero, one, many, extreme, and overflowing values.

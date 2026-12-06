@@ -126,6 +126,34 @@ class OpenBottleViewModelTest {
 
     @Test
     @OptIn(ExperimentalCoroutinesApi::class)
+    fun shelfSelectionSelectsOpenOrSealedBottle() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val openBottle = MonthlyBottle(1, YearMonth.of(2026, 11), EuroCents(10_000), false)
+            val sealedBottle = MonthlyBottle(2, YearMonth.of(2026, 12), EuroCents(12_000), true)
+            val repository = FakeMonthlyBottleRepository().apply { seed(openBottle, sealedBottle) }
+            val viewModel = OpenBottleViewModel(repository)
+            store.put("open-bottle", viewModel)
+            runCurrent()
+
+            viewModel.selectBottleFromShelf(sealedBottle)
+            assertEquals(sealedBottle, (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle)
+            assertEquals(sealedBottle.id, viewModel.selectedBottleId.value)
+            assertTrue((viewModel.uiState.value as OpenBottleUiState.Bottle).bottle.isSealed)
+
+            viewModel.selectBottleFromShelf(openBottle)
+            assertEquals(openBottle, (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle)
+            assertFalse((viewModel.uiState.value as OpenBottleUiState.Bottle).bottle.isSealed)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun monthSelectionCreatesNewBottleWithoutChangingBottleWithTransactions() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val store = ViewModelStore()

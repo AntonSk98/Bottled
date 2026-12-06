@@ -15,15 +15,11 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -38,8 +34,11 @@ import com.ansk98.bottled.ui.bottle.OpenBottleScreen
 import com.ansk98.bottled.ui.bottle.OpenBottleViewModel
 import com.ansk98.bottled.ui.BottledIcon
 import com.ansk98.bottled.ui.BottledIconType
+import com.ansk98.bottled.ui.shelf.ShelfScreen
+import com.ansk98.bottled.ui.shelf.ShelfViewModel
 import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
 import com.ansk98.bottled.ui.theme.BottledTheme
+import java.util.Locale
 
 /** Hosts local persistence and the bottle/category screens. */
 class MainActivity : ComponentActivity() {
@@ -64,6 +63,13 @@ class MainActivity : ComponentActivity() {
     private val categoryManagementViewModel: CategoryManagementViewModel by viewModels {
         CategoryManagementViewModel.Factory(
             RoomCategoryRepository(database.categoryDao()),
+        )
+    }
+
+    private val shelfViewModel: ShelfViewModel by viewModels {
+        ShelfViewModel.Factory(
+            RoomMonthlyBottleRepository(database.monthlyBottleDao(), database.transactionDao()),
+            RoomTransactionRepository(database.transactionDao()),
         )
     }
 
@@ -159,27 +165,19 @@ class MainActivity : ComponentActivity() {
                             modifier = contentModifier,
                         )
                     } else {
-                        ShelfPlaceholder(
+                        ShelfScreen(
+                            viewModel = shelfViewModel,
+                            locale = Locale.getDefault(),
+                            onBottleSelected = { bottle ->
+                                openBottleViewModel.selectBottleFromShelf(bottle)
+                                selectedScreen = 0
+                                showCategoryManagement = false
+                            },
                             modifier = contentModifier,
                         )
                     }
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ShelfPlaceholder(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BottledIcon(
-            BottledIconType.SHELF,
-            modifier = Modifier.padding(bottom = 16.dp),
-        )
-        Text(stringResource(R.string.shelf_history_pending))
     }
 }

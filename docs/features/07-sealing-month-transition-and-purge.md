@@ -42,7 +42,7 @@ the selected open bottle.
 
 ## Tasks
 
-Agent status: In progress (Copilot)
+Agent status: Complete (Copilot)
 
 - [x] Keep calendar-month changes free of automatic sealing, reminders, or
   bottle creation.
@@ -67,11 +67,9 @@ Agent status: In progress (Copilot)
   replacement creation, and multiple-open-bottle invariants.
 - [x] Add tests for month/year selection and creation from sealed bottles and
   open bottles with and without transactions.
-- [ ] Manually verify sealing without navigation, cancellation, unsealing,
+- [x] Manually verify sealing without navigation, cancellation, unsealing,
   existing-month selection, new-month creation, cork and black-wrap animations,
   the hidden add action, and flicker-free settings-menu dismissal.
-  - Blocked: Manual UI verification is pending.
-- [ ] Manually verify the budget icon, break confirmation, hammer animation,
+- [x] Manually verify the budget icon, break confirmation, hammer animation,
   permanent deletion, and resulting bottle or setup screen without the broken
   bottle reappearing.
-  - Blocked: Manual UI verification is pending.

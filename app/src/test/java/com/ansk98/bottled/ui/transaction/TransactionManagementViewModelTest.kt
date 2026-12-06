@@ -2,6 +2,7 @@ package com.ansk98.bottled.ui.transaction
 
 import androidx.lifecycle.ViewModelStore
 import com.ansk98.bottled.domain.model.Category
+import com.ansk98.bottled.domain.model.BottleCategorySpending
 import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.model.ExpenseTransaction
 import com.ansk98.bottled.domain.model.MonthlyBottle
@@ -135,6 +136,7 @@ class TransactionManagementViewModelTest {
         private val initialTransactions: List<ExpenseTransaction> = emptyList(),
     ) : TransactionRepository {
         var writes = 0
+        override fun observeBottleCategorySpending() = flowOf(emptyMap<Long, List<BottleCategorySpending>>())
         override fun observeTransactions(bottleId: Long) = flowOf(initialTransactions)
         override suspend fun createTransaction(
             bottleId: Long, categoryId: Long, amountCents: EuroCents, note: String?, date: LocalDate,

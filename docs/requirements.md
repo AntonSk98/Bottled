@@ -6,8 +6,8 @@ Status: Draft baseline for implementation
 
 Bottled is a private, offline Android budgeting app that turns one calendar
 month of spending into a visual bottle. The user sees the month’s available
-capacity, colored category layers, and remaining air at a glance. Sealed
-bottles form a read-only shelf of monthly history.
+capacity, colored category layers, and remaining air at a glance. Bottles form a
+monthly shelf, with sealed bottles remaining read-only.
 
 ## Decisions
 
@@ -57,8 +57,11 @@ bottles form a read-only shelf of monthly history.
 - Language follows the device locale, supports English and German resources,
   and falls back to English.
 - Sealed bottles and their transactions are retained indefinitely on-device.
-- The shelf groups sealed bottles by calendar year and orders years and months
-  newest first.
+- The shelf displays sealed and unsealed bottles, groups them by calendar year,
+  and orders years and months newest first. Each bottle retains the visual state
+  shown on its bottle screen, including open/sealed and within-capacity/
+  overflowing states. Selecting a shelf bottle navigates to its bottle screen
+  without opening the transactions popup.
 - Calendar months, “today,” and transaction date validation use the device’s
   current local timezone.
 
@@ -162,10 +165,12 @@ bottles form a read-only shelf of monthly history.
    category.
 10. Tapping the bottle, a band, or a side label shall open that popup; tapping
    a band or label shall pre-expand its category.
-11. The shelf shall show sealed bottles with month labels and distinct
-   in-plus and overspent artwork.
-12. Tapping a sealed bottle shall open its transactions popup in read-only mode.
-13. The shelf shall group sealed bottles by calendar year.
+11. The shelf shall show sealed and unsealed bottles with month labels and the
+   same open/sealed and within-capacity/overflowing visual states as the bottle
+   screen.
+12. Tapping a shelf bottle shall navigate to the bottle screen with that bottle
+   selected, without opening the transactions popup.
+13. The shelf shall group bottles by calendar year.
 14. The shelf shall order year groups and bottles within each group newest first.
 15. The shelf shall omit months for which no bottle exists.
 16. The app shall use the reference's warm light appearance regardless of the

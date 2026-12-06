@@ -2,6 +2,7 @@ package com.ansk98.bottled.data.repository
 
 import androidx.room.Room
 import com.ansk98.bottled.data.local.BottledDatabase
+import com.ansk98.bottled.domain.model.BottleCategorySpending
 import com.ansk98.bottled.domain.model.CategoryColor
 import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.repository.TransactionWriteError
@@ -73,6 +74,35 @@ class RoomTransactionRepositoryTest {
         assertEquals("Lunch", created.note)
         assertEquals(LocalDate.of(2026, 3, 8), created.timestamp.atZone(ZoneId.of("America/Los_Angeles")).toLocalDate())
         assertEquals(created, repository.observeTransactions(bottle.id).first().single())
+    }
+
+    @Test
+    fun observeBottleCategorySpending_groupsAcrossBottlesAndKeepsArchivedCategories() = runBlocking {
+        val january = bottleRepository.createOpenBottle(YearMonth.of(2026, 1), EuroCents(1_000))
+        val february = bottleRepository.createOpenBottle(YearMonth.of(2026, 2), EuroCents(1_000))
+        val food = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
+        val travel = categoryRepository.createCategory("Travel", CategoryColor.BLUE.hex)
+        repository.createTransaction(january.id, food.id, EuroCents(300), "Lunch", LocalDate.of(2026, 1, 1))
+        repository.createTransaction(january.id, food.id, EuroCents(500), "Dinner", LocalDate.of(2026, 1, 2))
+        repository.createTransaction(january.id, travel.id, EuroCents(100), "Bus", LocalDate.of(2026, 1, 3))
+        repository.createTransaction(february.id, food.id, EuroCents(50), "Coffee", LocalDate.of(2026, 2, 1))
+        categoryRepository.archiveCategory(food.id)
+
+        val totals = repository.observeBottleCategorySpending().first()
+
+        assertEquals(
+            listOf(
+                BottleCategorySpending(travel.id, "Travel", CategoryColor.BLUE.hex, EuroCents(100)),
+                BottleCategorySpending(food.id, "Food", CategoryColor.CORAL.hex, EuroCents(800)),
+            ),
+            totals[january.id],
+        )
+        assertEquals(
+            listOf(
+                BottleCategorySpending(food.id, "Food", CategoryColor.CORAL.hex, EuroCents(50)),
+            ),
+            totals[february.id],
+        )
     }
 
     @Test

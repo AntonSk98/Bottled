@@ -1,30 +1,35 @@
-# 08 Shelf History
+# 08 Bottle Shelf
 
 ## Description
 
-Display sealed bottles as a visual monthly history with distinct healthy and
-overspent states.
+Display all bottles as a visual monthly shelf, preserving their bottle-screen
+appearance and distinguishing sealed, open, and overspent states.
 
 ## EARS requirements
 
-- The shelf shall display sealed bottles in calendar order with month labels.
+- The shelf shall display sealed and unsealed bottles in calendar order with
+  month labels.
 - The shelf shall group bottles into calendar-year sections.
 - The shelf shall show the newest year section and newest month first.
 - The shelf shall omit months and years for which no bottle exists.
-- When a sealed bottle is within capacity, the shelf shall show a cork, clear
-  air gap, pastel bands, and a sparkle.
-- If a sealed bottle is overspent, the shelf shall show a black wrap, crack,
-  spill, and capped puddle.
-- When the user taps a sealed bottle, the system shall open its read-only
-  transactions popup.
+- Each shelf bottle shall use the same visual state as on the bottle screen,
+  showing whether it is open or sealed and whether it is within capacity or
+  overflowing.
+- When the user taps a shelf bottle, the system shall navigate to the bottle
+  screen with that bottle selected; it shall not open the transactions popup.
+- The selected bottle shall retain its normal editability: sealed bottles are
+  read-only and unsealed bottles are editable.
 
 ## Tasks
 
-Agent status: Unassigned
+Agent status: Complete (Copilot)
 
-- [ ] Query and order sealed bottles for the shelf.
-- [ ] Group history by year and preserve year-aware month ordering.
-- [ ] Draw healthy and overspent bottle variants.
-- [ ] Add shelf tap targets and read-only detail state.
-- [ ] Document manual checks for empty, one-bottle, many-bottle, and
-  multi-year shelves.
+- [x] Query and order all bottles for the shelf.
+- [x] Group bottles by year and preserve year-aware month ordering.
+- [x] Render bottle states consistently with the bottle screen.
+- [x] Make shelf taps select and navigate to the bottle without opening a
+  transactions popup.
+- [x] Document manual checks for an empty shelf; one and many bottles; all
+  open/sealed and within-capacity/overflowing combinations; ordering across
+  multiple years; and tap navigation without a popup.
+- [x] Manually verify the documented shelf behavior in the running app.
