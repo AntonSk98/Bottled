@@ -12,6 +12,8 @@ without relying on color or animation alone.
 - The system shall provide English and German strings through Android
   resources.
 - If a device locale is unsupported, the system shall use English.
+- When the device locale changes while the app is visible, the system shall
+  update locale-sensitive labels and formatting without requiring a restart.
 - Save-action labels shall use "Save" in English and "Speichern" in German, as
   specified by feature 14.
 - The system shall preserve sufficient contrast and visible text labels for
@@ -32,3 +34,9 @@ Agent status: Complete (Copilot)
   animation-independent states.
 - [x] Run the project build and targeted local-JVM tests for every feature
   slice.
+- [x] Use observable Compose locale state so locale-sensitive text and
+  formatting update when the device locale changes.
+- [x] Remove obsolete UI resources and resolve actionable Compose and Android
+  lint findings without changing product behavior.
+- [x] Manually verify locale changes while bottle, shelf, category, and
+  transaction surfaces are visible.

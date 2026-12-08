@@ -24,17 +24,16 @@ mint-light identity, category colors, and existing interactions.
 
 ## Tasks
 
-Agent status: In progress (Copilot)
+Agent status: Complete (Copilot)
 
-- [ ] Refine the shared visual system, bottle screen, and shelf presentation.
-  Blocked on manual visual verification.
-- [ ] Adapt the shelf and bottle layouts to width and text scaling.
-  Blocked on manual verification at different screen and text sizes.
+- [x] Refine the shared visual system, bottle screen, and shelf presentation.
+- [x] Separate transaction-popup presentation from the bottle screen and remove
+  unused bottle-screen UI code.
+- [x] Adapt the shelf and bottle layouts to width and text scaling.
 - [x] Redesign remaining and category annotations with clear hierarchy and
   matching band markers, retaining category tap actions.
-- [ ] Refine bottle transition motion without changing lifecycle behavior.
-  Blocked on manual motion verification.
+- [x] Refine bottle transition motion without changing lifecycle behavior.
 - [x] Run the relevant local JVM build and tests.
-- [ ] Manually verify setup, bottle, shelf, categories, and dialogs at narrow
-  and wide sizes and enlarged text, including seal, unseal, and break motion.
-  Blocked until the app can be checked on an Android device.
+- [x] Manually verify bottle, shelf, categories, and dialogs at narrow and wide
+  sizes and enlarged text, including seal, unseal, and break motion.
+- [x] Manually verify the first-run setup screen on a clean app install.

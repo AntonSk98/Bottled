@@ -20,6 +20,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.AbsoluteAlignment
@@ -69,27 +71,32 @@ internal fun SwipeableTransactionRow(
     val showEditLabel = stringResource(R.string.transaction_show_edit_action)
     val showDeleteLabel = stringResource(R.string.transaction_show_delete_action)
     val coroutineScope = rememberCoroutineScope()
+    val showSwipeAction by remember(swipeState, enabled) {
+        derivedStateOf { enabled && swipeState.offset != 0f }
+    }
+    val isEditAction by remember(swipeState) {
+        derivedStateOf { swipeState.offset > 0f }
+    }
 
     Box(modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))) {
-        if (enabled && swipeState.offset != 0f) {
-            val isEdit = swipeState.offset > 0f
-            val actionLabel = if (isEdit) editLabel else deleteLabel
+        if (showSwipeAction) {
+            val actionLabel = if (isEditAction) editLabel else deleteLabel
             Box(
                 modifier = Modifier.matchParentSize().background(
-                    if (isEdit) MaterialTheme.colorScheme.primaryContainer
+                    if (isEditAction) MaterialTheme.colorScheme.primaryContainer
                     else MaterialTheme.colorScheme.errorContainer,
                 ),
             ) {
                 IconButton(
-                    onClick = if (isEdit) onEdit else onDelete,
+                    onClick = if (isEditAction) onEdit else onDelete,
                     modifier = Modifier
-                        .align(if (isEdit) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight)
+                        .align(if (isEditAction) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight)
                         .width(actionWidth)
                         .semantics { contentDescription = actionLabel },
                 ) {
                     BottledIcon(
-                        type = if (isEdit) BottledIconType.EDIT else BottledIconType.DELETE,
-                        tint = if (isEdit) MaterialTheme.colorScheme.onPrimaryContainer
+                        type = if (isEditAction) BottledIconType.EDIT else BottledIconType.DELETE,
+                        tint = if (isEditAction) MaterialTheme.colorScheme.onPrimaryContainer
                         else MaterialTheme.colorScheme.onErrorContainer,
                     )
                 }

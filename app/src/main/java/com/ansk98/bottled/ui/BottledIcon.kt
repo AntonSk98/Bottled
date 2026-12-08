@@ -33,10 +33,10 @@ enum class BottledIconType {
 @Composable
 fun BottledIcon(
     type: BottledIconType,
-    modifier: Modifier = Modifier.size(24.dp),
+    modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    Canvas(modifier = modifier) {
+    Canvas(modifier = modifier.size(24.dp)) {
         val unit = size.minDimension / 24f
         when (type) {
             BottledIconType.ADD -> {

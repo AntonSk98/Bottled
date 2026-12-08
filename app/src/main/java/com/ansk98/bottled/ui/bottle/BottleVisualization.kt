@@ -1,6 +1,6 @@
 package com.ansk98.bottled.ui.bottle
 
-import android.graphics.Color as AndroidColor
+import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
@@ -73,9 +73,9 @@ fun BottleVisualization(
     locale: Locale,
     onBottleClick: () -> Unit,
     onCategoryClick: (Long) -> Unit,
+    modifier: Modifier = Modifier,
     sealProgress: Float = if (isSealed) 1f else 0f,
     smashProgress: Float? = null,
-    modifier: Modifier = Modifier,
 ) {
     val labels = categories.asReversed()
     val colors = MaterialTheme.colorScheme
@@ -223,7 +223,7 @@ fun BottleVisualization(
                     ) {
                         Spacer(
                             Modifier.size(9.dp)
-                                .background(Color(AndroidColor.parseColor(category.colorHex)), CircleShape)
+                                .background(Color(category.colorHex.toColorInt()), CircleShape)
                                 .border(
                                     BorderStroke(0.5.dp, colors.onSurface.copy(alpha = 0.25f)),
                                     CircleShape,
@@ -391,7 +391,7 @@ private fun DrawScope.drawBandMarkers(
             cap = StrokeCap.Round,
         )
         drawLine(
-            color = Color(AndroidColor.parseColor(layer.category.colorHex)).copy(alpha = alpha),
+            color = Color(layer.category.colorHex.toColorInt()).copy(alpha = alpha),
             start = start,
             end = end,
             strokeWidth = 2.dp.toPx(),
@@ -423,7 +423,7 @@ private fun DrawScope.drawBottle(
     val path = bottlePath(centerX, top, bottleWidth, bottleHeight)
     val strokeWidth = 2.6.dp.toPx()
     val spilledColor = geometry.layers.lastOrNull { it.category.spendingCents.cents > 0 }
-        ?.let { Color(AndroidColor.parseColor(it.category.colorHex)) } ?: overflowColor
+        ?.let { Color(it.category.colorHex.toColorInt()) } ?: overflowColor
 
     drawOval(
         color = if (geometry.isOverflowing) spilledColor.copy(alpha = 0.45f)
@@ -444,7 +444,7 @@ private fun DrawScope.drawBottle(
             val bandTop = fillBottom - layer.endFraction.toFloat() * fillHeight
             val bandBottom = fillBottom - layer.startFraction.toFloat() * fillHeight
             if (bandBottom > fillTop && bandTop < fillBottom) {
-                val color = Color(AndroidColor.parseColor(layer.category.colorHex))
+                val color = Color(layer.category.colorHex.toColorInt())
                 val bandPath = wavyBandPath(
                     left = bodyLeft,
                     right = bodyRight,

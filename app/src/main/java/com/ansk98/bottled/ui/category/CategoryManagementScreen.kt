@@ -1,6 +1,5 @@
 package com.ansk98.bottled.ui.category
 
-import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -41,14 +40,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 import com.ansk98.bottled.R
 import com.ansk98.bottled.domain.model.Category
 import com.ansk98.bottled.domain.model.CategoryColor
 import com.ansk98.bottled.domain.model.CategoryInputError
 import java.time.format.TextStyle
-import java.util.Locale
 
 /** Full-screen editor for creating, editing, archiving, and restoring categories. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -58,6 +58,7 @@ fun CategoryManagementScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsState()
+    val locale = LocalConfiguration.current.locales[0]
     var isColorPickerOpen by rememberSaveable { mutableStateOf(false) }
 
     if (state.isLoading) {
@@ -227,7 +228,7 @@ fun CategoryManagementScreen(
                         Text(stringResource(R.string.category_in_use_unseal))
                     }
                     dialog.referencingBottles.forEach { bottle ->
-                        val month = bottle.yearMonth.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
+                        val month = bottle.yearMonth.month.getDisplayName(TextStyle.FULL, locale)
                         Text(
                             stringResource(
                                 R.string.category_in_use_bottle,
@@ -332,7 +333,7 @@ private fun CategoryRow(
                 Box(
                     modifier = Modifier
                         .size(20.dp)
-                        .background(Color(AndroidColor.parseColor(category.colorHex)), CircleShape),
+                        .background(Color(category.colorHex.toColorInt()), CircleShape),
                 )
                 Text(
                     text = category.name,
@@ -373,7 +374,7 @@ private fun ColorSwatch(color: CategoryColor) {
     Box(
         modifier = Modifier
             .size(16.dp)
-            .background(Color(AndroidColor.parseColor(color.hex)), CircleShape),
+            .background(Color(color.hex.toColorInt()), CircleShape),
     )
 }
 

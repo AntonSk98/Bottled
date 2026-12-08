@@ -6,7 +6,7 @@ import com.ansk98.bottled.R
 
 /** Returns the localized message for a parsed euro-amount input error. */
 @Composable
-fun EuroAmountInputErrorText(error: EuroAmountInputError): String = stringResource(
+fun euroAmountInputErrorText(error: EuroAmountInputError): String = stringResource(
     when (error) {
         EuroAmountInputError.EMPTY -> R.string.amount_error_empty
         EuroAmountInputError.INVALID_FORMAT -> R.string.amount_error_format

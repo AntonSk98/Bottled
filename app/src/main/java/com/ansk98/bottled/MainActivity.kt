@@ -29,6 +29,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
@@ -46,7 +47,6 @@ import com.ansk98.bottled.ui.shelf.ShelfScreen
 import com.ansk98.bottled.ui.shelf.ShelfViewModel
 import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
 import com.ansk98.bottled.ui.theme.BottledTheme
-import java.util.Locale
 
 /** Hosts local persistence and the bottle/category screens. */
 class MainActivity : ComponentActivity() {
@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             BottledTheme {
+                val locale = LocalConfiguration.current.locales[0]
                 var selectedScreen by rememberSaveable { mutableIntStateOf(0) }
                 var showCategoryManagement by rememberSaveable { mutableStateOf(false) }
                 val screenStateHolder = rememberSaveableStateHolder()
@@ -194,7 +195,7 @@ class MainActivity : ComponentActivity() {
                     } else {
                         ShelfScreen(
                             viewModel = shelfViewModel,
-                            locale = Locale.getDefault(),
+                            locale = locale,
                             onBottleSelected = { bottle ->
                                 openBottleViewModel.selectBottleFromShelf(bottle)
                                 selectedScreen = 0

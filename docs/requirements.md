@@ -59,7 +59,8 @@ monthly shelf, with sealed bottles remaining read-only.
   bottles containing those transactions.
 - Recoloring a category updates all bottles that use that category.
 - Language follows the device locale, supports English and German resources,
-  and falls back to English.
+  falls back to English, and updates locale-sensitive text and formatting when
+  the device locale changes while the app is open.
 - The app uses a light mint-green interface palette while preserving
   user-selected category colors and the bottle's hand-drawn artwork.
 - The interface uses restrained, sophisticated styling and motion around the

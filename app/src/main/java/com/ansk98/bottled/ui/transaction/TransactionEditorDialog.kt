@@ -1,6 +1,5 @@
 package com.ansk98.bottled.ui.transaction
 
-import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,11 +41,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
 import androidx.compose.ui.window.DialogProperties
 import com.ansk98.bottled.R
 import com.ansk98.bottled.domain.model.Category
@@ -56,7 +57,7 @@ import com.ansk98.bottled.domain.model.TransactionInputError
 import com.ansk98.bottled.ui.BottledIcon
 import com.ansk98.bottled.ui.BottledIconType
 import com.ansk98.bottled.ui.formatting.EuroAmountInputError
-import com.ansk98.bottled.ui.formatting.EuroAmountInputErrorText
+import com.ansk98.bottled.ui.formatting.euroAmountInputErrorText
 import com.ansk98.bottled.ui.formatting.formatAsAmountInput
 import java.time.Instant
 import java.time.LocalDate
@@ -83,7 +84,7 @@ internal fun TransactionEditorDialog(
     onSave: suspend (Long?, String, Long, LocalDate, String?, Locale) -> Boolean,
     onManageCategories: (() -> Unit)? = null,
 ) {
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val focusManager = LocalFocusManager.current
     var amount by rememberSaveable(transaction?.id, bottle.id) {
         mutableStateOf(transaction?.amountCents?.formatAsAmountInput(locale) ?: "")
@@ -160,7 +161,7 @@ internal fun TransactionEditorDialog(
                         inputError == TransactionInputError.NON_POSITIVE_AMOUNT,
                     supportingText = when {
                         amountError != null -> {
-                            { Text(EuroAmountInputErrorText(amountError)) }
+                            { Text(euroAmountInputErrorText(amountError)) }
                         }
                         inputError == TransactionInputError.NON_POSITIVE_AMOUNT -> {
                             { Text(stringResource(R.string.transaction_error_positive_amount)) }
@@ -223,7 +224,7 @@ internal fun TransactionEditorDialog(
                                         Modifier
                                             .size(14.dp)
                                             .background(
-                                                Color(AndroidColor.parseColor(category.colorHex)),
+                                                Color(category.colorHex.toColorInt()),
                                                 CircleShape,
                                             ),
                                     )
