@@ -20,6 +20,9 @@ changes and their verification.
   The plus action shall be hidden for sealed bottles.
 - The system shall store the amount as integer cents and require a non-empty,
   trimmed title on creation and editing.
+- When an expense input uses `.` or `,`, the system shall treat it as the
+  decimal separator in every locale. The system shall also accept the locale's
+  decimal separator and shall not accept thousands grouping.
 - Existing transactions without a title shall remain visible and require a
   title when edited.
 - The transaction form shall keep save and cancel accessible with the keyboard

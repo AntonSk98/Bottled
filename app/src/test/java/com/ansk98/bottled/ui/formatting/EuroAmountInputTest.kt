@@ -7,14 +7,49 @@ import org.junit.Test
 
 class EuroAmountInputTest {
     @Test
-    fun parseEuroAmountInput_usesLocaleDecimalAndGroupingSeparators() {
+    fun parseEuroAmountInput_acceptsEitherDecimalSeparatorInEveryLocale() {
+        listOf(Locale.US, Locale.GERMANY, Locale.forLanguageTag("de-CH")).forEach { locale ->
+            listOf("250.96", "250,96").forEach { input ->
+                assertEquals(
+                    "$locale: $input",
+                    EuroAmountInputResult.Valid(EuroCents(25_096)),
+                    parseEuroAmountInput(input, locale),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun parseEuroAmountInput_rejectsGroupingInEveryLocale() {
+        listOf(Locale.US, Locale.GERMANY).forEach { locale ->
+            listOf("1,234.56", "1.234,56", "1..234", "1,23.456").forEach { input ->
+                assertEquals(
+                    "$locale: $input",
+                    EuroAmountInputResult.Invalid(EuroAmountInputError.INVALID_FORMAT),
+                    parseEuroAmountInput(input, locale),
+                )
+            }
+            listOf("1.234", "1,234").forEach { input ->
+                assertEquals(
+                    "$locale: $input",
+                    EuroAmountInputResult.Invalid(EuroAmountInputError.TOO_PRECISE),
+                    parseEuroAmountInput(input, locale),
+                )
+            }
+        }
         assertEquals(
-            EuroAmountInputResult.Valid(EuroCents(123_456)),
-            parseEuroAmountInput("1,234.56", Locale.US),
+            EuroAmountInputResult.Invalid(EuroAmountInputError.NEGATIVE),
+            parseEuroAmountInput("-1234,56", Locale.GERMANY),
         )
+    }
+
+    @Test
+    fun parseEuroAmountInput_acceptsFormattedAmountsForOtherLocales() {
+        val locale = Locale.forLanguageTag("ar-EG")
+        val amount = EuroCents(123_456)
         assertEquals(
-            EuroAmountInputResult.Valid(EuroCents(123_456)),
-            parseEuroAmountInput("1.234,56", Locale.GERMANY),
+            EuroAmountInputResult.Valid(amount),
+            parseEuroAmountInput(amount.formatAsAmountInput(locale), locale),
         )
     }
 

@@ -21,6 +21,9 @@ open-bottle state for the current calendar month.
   device’s local timezone.
 - While a bottle is unsealed, the system shall show its month and allow its
   capacity to be increased or decreased.
+- When a budget input uses `.` or `,`, the system shall treat it as the decimal
+  separator in every locale. The system shall also accept the locale's decimal
+  separator and shall not accept thousands grouping.
 - If capacity or spending changes, the system shall derive remaining and
   overflow values from the latest data.
 - The system shall allow multiple unsealed bottles for different months and at
@@ -29,6 +32,12 @@ open-bottle state for the current calendar month.
 ## Tasks
 
 Agent status: Complete (Copilot)
+
+- [x] Accept both decimal separators and reject thousands grouping in
+  shared budget and expense amount parsing.
+- [x] Add local JVM coverage for valid and malformed localized amounts.
+- [x] Manually verify German and English budget and expense inputs, including
+  `250.96` and `250,96` acceptance and thousands grouping rejection.
 
 - [x] Implement first-launch setup state and validation.
 - [x] Select an existing current-month bottle during setup and report storage

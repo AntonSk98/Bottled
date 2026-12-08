@@ -14,6 +14,9 @@ monthly shelf, with sealed bottles remaining read-only.
 - v1 is 100% offline. It has no accounts, backend, cloud sync, analytics,
   ads, bank connections, or in-app purchases.
 - v1 uses euros and integer cents (`Long`) for all money calculations.
+- Budget and expense inputs accept `.` or `,` as the decimal separator in every
+  locale, and also accept the locale's decimal separator. Inputs do not accept
+  thousands grouping; a single `.` or `,` always indicates decimals.
 - A fresh installation starts with no categories and uses a short first-launch
   setup flow to create the first bottle and enter its capacity.
 - If setup encounters an existing bottle for the current month, it selects

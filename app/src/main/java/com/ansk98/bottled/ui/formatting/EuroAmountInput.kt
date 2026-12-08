@@ -25,8 +25,8 @@ sealed interface EuroAmountInputResult {
 /**
  * Parses a locale-formatted euro amount without rounding or using floating point.
  *
- * Amounts with more than two fractional digits or values outside the `Long` cents range are
- * rejected.
+ * The locale's decimal separator, `.` and `,` are accepted without grouping. Amounts with more
+ * than two fractional digits or values outside the `Long` cents range are rejected.
  */
 fun parseEuroAmountInput(input: String, locale: Locale): EuroAmountInputResult {
     val trimmed = input.trim()
@@ -34,10 +34,15 @@ fun parseEuroAmountInput(input: String, locale: Locale): EuroAmountInputResult {
 
     val format = NumberFormat.getNumberInstance(locale) as? DecimalFormat
         ?: return EuroAmountInputResult.Invalid(EuroAmountInputError.INVALID_FORMAT)
+    val decimalSeparator = format.decimalFormatSymbols.decimalSeparator
+    val normalized = trimmed.map { char ->
+        if (char == '.' || char == ',') decimalSeparator else char
+    }.joinToString("")
+    format.isGroupingUsed = false
     format.isParseBigDecimal = true
     val position = ParsePosition(0)
-    val parsed = format.parse(trimmed, position) as? BigDecimal
-    if (parsed == null || position.index != trimmed.length) {
+    val parsed = format.parse(normalized, position) as? BigDecimal
+    if (parsed == null || position.index != normalized.length) {
         return EuroAmountInputResult.Invalid(EuroAmountInputError.INVALID_FORMAT)
     }
     if (parsed.signum() < 0) {
