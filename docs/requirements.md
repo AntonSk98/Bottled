@@ -68,6 +68,8 @@ monthly shelf, with sealed bottles remaining read-only.
   user-selected category colors and the bottle's hand-drawn artwork.
 - The interface uses restrained, sophisticated styling and motion around the
   illustrated bottle, adapting its layout to screen size and text scaling.
+- The app launcher shall use a distinct Bottled icon based on its illustrated
+  bottle and mint-light visual identity.
 - Sealed bottles and their transactions remain on-device until the user
   explicitly breaks that bottle.
 - The shelf displays sealed and unsealed bottles, groups them by calendar year,
