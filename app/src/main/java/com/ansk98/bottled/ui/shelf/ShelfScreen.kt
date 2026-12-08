@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -26,12 +28,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ansk98.bottled.R
 import com.ansk98.bottled.domain.model.MonthlyBottle
@@ -85,44 +87,53 @@ fun ShelfScreen(
 
         else -> {
             val yearSections = state.bottles.groupBy { it.bottle.yearMonth.year }.toList()
-            LazyColumn(
+            BoxWithConstraints(
                 modifier = modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                item {
-                    Text(
-                        text = stringResource(R.string.navigation_shelf),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
-                items(yearSections, key = { (year, _) -> year }) { (year, bottles) ->
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val contentWidth = minOf(maxWidth, 900.dp)
+                val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val columnCount = (((contentWidth - 32.dp).value + 12f) /
+                    (140f * fontScale + 12f)).toInt().coerceIn(1, 4)
+                LazyColumn(
+                    modifier = Modifier.widthIn(max = 900.dp).fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) {
+                    item {
                         Text(
-                            text = year.toString(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.secondary,
+                            text = stringResource(R.string.navigation_shelf),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
                         )
-                        bottles.chunked(3).forEach { rowBottles ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                rowBottles.forEach { shelfBottle ->
-                                    ShelfBottleCard(
-                                        shelfBottle = shelfBottle,
-                                        locale = locale,
-                                        modifier = Modifier.weight(1f),
-                                        onClick = { onBottleSelected(shelfBottle.bottle) },
-                                    )
-                                }
-                                repeat(3 - rowBottles.size) {
-                                    Spacer(Modifier.weight(1f))
+                    }
+                    items(yearSections, key = { (year, _) -> year }) { (year, bottles) ->
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(
+                                text = year.toString(),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.secondary,
+                            )
+                            bottles.chunked(columnCount).forEach { rowBottles ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    rowBottles.forEach { shelfBottle ->
+                                        ShelfBottleCard(
+                                            shelfBottle = shelfBottle,
+                                            locale = locale,
+                                            modifier = Modifier.weight(1f),
+                                            onClick = { onBottleSelected(shelfBottle.bottle) },
+                                        )
+                                    }
+                                    repeat(columnCount - rowBottles.size) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
                     }
                 }
             }
@@ -160,36 +171,34 @@ private fun ShelfBottleCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
             .semantics { contentDescription = accessibilityDescription }
             .clickable(role = Role.Button, onClick = onClick),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             BottleThumbnail(
                 geometry = geometry,
                 isSealed = bottle.isSealed,
-                modifier = Modifier.size(width = 64.dp, height = 82.dp),
+                modifier = Modifier.size(width = 70.dp, height = 96.dp),
             )
             Text(
                 text = monthShort,
                 style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
             )
             Text(
                 text = status,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
             )
             Text(
                 text = condition,
@@ -197,8 +206,7 @@ private fun ShelfBottleCard(
                 color = if (geometry.isOverflowing) MaterialTheme.colorScheme.error
                 else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
             )
         }
     }

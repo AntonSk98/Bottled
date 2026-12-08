@@ -10,7 +10,9 @@ derive a playful overflow state without using chart libraries.
 - The bottle screen shall show only categories that have transactions in the
   open bottle.
 - The bottle screen shall center the bottle, with used-category labels to its
-  right showing each category’s name, euro total, and leader line.
+  right showing each category’s name and euro total.
+- The bottle screen shall match category-color markers beside expense labels
+  to short marks at visible bands instead of drawing crossing connector lines.
 - The bottle screen shall use the app's mint-green light appearance regardless
   of the device's dark-mode or dynamic-color settings.
 - The bottle screen shall not show a separate expenses block below the bottle.

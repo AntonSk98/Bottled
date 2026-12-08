@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,8 +23,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
@@ -57,13 +59,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
@@ -170,7 +170,9 @@ private fun SetupContent(
 ) {
     var amount by rememberSaveable { mutableStateOf("") }
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        modifier = modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 640.dp).fillMaxWidth()
+            .verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
@@ -316,7 +318,9 @@ private fun OpenBottleContent(
     }
     LaunchedEffect(state.bottle.id, state.bottle.isSealed) {
         val target = if (state.bottle.isSealed) 1f else 0f
-        if (sealProgress.value != target) sealProgress.animateTo(target, tween(500))
+        if (sealProgress.value != target) {
+            sealProgress.animateTo(target, tween(300, easing = FastOutSlowInEasing))
+        }
     }
     LaunchedEffect(state.bottle.isSealed) {
         if (isSettingsMenuOpen && settingsMenuIsSealed != state.bottle.isSealed) {
@@ -326,28 +330,18 @@ private fun OpenBottleContent(
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.fillMaxWidth().height(72.dp).padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Spacer(Modifier.width(96.dp))
-            BoxWithConstraints(
+            Box(
                 modifier = Modifier.weight(1f),
-                contentAlignment = Alignment.Center,
+                contentAlignment = Alignment.CenterStart,
             ) {
                 val header = stringResource(
                     R.string.bottle_month_header,
                     month,
                     state.bottle.yearMonth.year,
                 )
-                val headerStyle = MaterialTheme.typography.headlineSmall
-                val textMeasurer = rememberTextMeasurer()
-                val minimumWidth = textMeasurer.measure(
-                    text = header,
-                    style = headerStyle.copy(fontSize = 10.sp),
-                    maxLines = 1,
-                    softWrap = false,
-                ).size.width
-                val availableWidth = with(LocalDensity.current) { maxWidth.toPx() }
                 TextButton(
                     onClick = {
                         isMonthPickerOpen = true
@@ -355,7 +349,7 @@ private fun OpenBottleContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            MaterialTheme.colorScheme.surfaceContainerLow,
+                            MaterialTheme.colorScheme.surfaceContainerLowest,
                             MaterialTheme.shapes.large,
                         )
                         .semantics { contentDescription = monthPickerDescription },
@@ -366,10 +360,8 @@ private fun OpenBottleContent(
                 ) {
                     Text(
                         text = header,
-                        style = headerStyle,
+                        style = MaterialTheme.typography.titleLarge,
                         textAlign = TextAlign.Center,
-                        maxLines = if (minimumWidth > availableWidth) 2 else 1,
-                        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = 24.sp),
                     )
                 }
             }
@@ -480,11 +472,15 @@ private fun OpenBottleContent(
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
 
         BoxWithConstraints(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).widthIn(max = 800.dp).fillMaxWidth()
+                .align(Alignment.CenterHorizontally),
         ) {
             val density = LocalDensity.current
             val fontScale = density.fontScale.coerceAtLeast(1f)
-            val chartHeight = maxOf(maxHeight, 180.dp + 64.dp * fontScale * categorySpending.size)
+            val chartHeight = maxOf(
+                maxHeight,
+                140.dp + 104.dp * fontScale + (112.dp * fontScale + 8.dp) * categorySpending.size,
+            )
             val chartScrollState = rememberScrollState()
             LaunchedEffect(isBreaking, sealProgress.isRunning, chartHeight, maxHeight) {
                 if (isBreaking) {

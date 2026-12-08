@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal const val BOTTLE_SMASH_DURATION_MILLIS = 1050
+internal const val BOTTLE_SMASH_DURATION_MILLIS = 800
 
 enum class BottleMonthSelectionResult {
     EXISTING,

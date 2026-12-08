@@ -62,6 +62,8 @@ monthly shelf, with sealed bottles remaining read-only.
   and falls back to English.
 - The app uses a light mint-green interface palette while preserving
   user-selected category colors and the bottle's hand-drawn artwork.
+- The interface uses restrained, sophisticated styling and motion around the
+  illustrated bottle, adapting its layout to screen size and text scaling.
 - Sealed bottles and their transactions remain on-device until the user
   explicitly breaks that bottle.
 - The shelf displays sealed and unsealed bottles, groups them by calendar year,
@@ -214,9 +216,14 @@ monthly shelf, with sealed bottles remaining read-only.
     create no bottle.
 20. The shelf shall label an unsealed bottle as active rather than open.
 21. The bottle, shelf, category-management, and transaction surfaces shall use
-    a cohesive, minimal mint-light visual style with clear hierarchy,
-    deliberate spacing, restrained accents, and polished controls while
+    a cohesive, sophisticated mint-light visual style with clear hierarchy,
+    deliberate spacing, restrained motion, and polished controls while
     preserving the hand-drawn cartoon bottle artwork.
+22. The shelf shall adapt its number of columns to the available width and
+    text size, keeping bottle labels readable without horizontal scrolling.
+23. The bottle's remaining amount shall be visually prominent. Expense labels
+    shall use category-color markers matched to short marks at visible bands,
+    avoiding overlapping connector lines while retaining names and amounts.
 
 ### Purge and safety
 

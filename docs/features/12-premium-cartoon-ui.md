@@ -17,6 +17,8 @@ preserving its minimal light appearance and hand-drawn cartoon bottle artwork.
   that fit the mint-green light appearance.
 - The app shall remain legible and usable at narrow widths and with enlarged
   text.
+- Feature 17 refines the shared presentation and motion while retaining the
+  illustrated bottle and mint-light identity.
 
 ## Tasks
 

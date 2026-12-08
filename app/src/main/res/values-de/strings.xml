@@ -7,7 +7,7 @@
     <string name="open_bottle_title">Flasche für %1$s</string>
     <string name="bottle_month_header">%1$s %2$d</string>
     <string name="category_spending_title">Ausgaben nach Kategorie</string>
-    <string name="remaining_label">Dein Restbudget</string>
+    <string name="remaining_label">Restbudget</string>
     <string name="bottle_status_active">Aktiv</string>
     <string name="bottle_status_sealed">Versiegelt</string>
     <string name="bottle_status_overflowing">Überfüllt</string>

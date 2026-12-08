@@ -9,7 +9,11 @@ import androidx.activity.viewModels
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.background
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -24,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.room.Room
@@ -113,6 +118,10 @@ class MainActivity : ComponentActivity() {
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
                             )
                             NavigationBar(
+                                modifier = Modifier.fillMaxWidth()
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                                    .wrapContentWidth(Alignment.CenterHorizontally)
+                                    .widthIn(max = 640.dp).fillMaxWidth(),
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                                 tonalElevation = 0.dp,
                             ) {

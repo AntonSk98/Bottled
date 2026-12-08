@@ -2,6 +2,9 @@ package com.ansk98.bottled.ui.bottle
 
 import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -10,10 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +47,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ansk98.bottled.R
 import com.ansk98.bottled.domain.model.BottleCategorySpending
@@ -93,22 +99,16 @@ fun BottleVisualization(
         val chartHeight = maxHeight
         val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
         val bottleHeight = minOf(chartHeight * 0.80f, maxWidth * 1.45f, 560.dp)
-        val bottleWidth = minOf(maxWidth * 0.42f, bottleHeight * 0.34f)
+        val bottleWidth = minOf(maxWidth * 0.34f, bottleHeight * 0.34f)
         val bottleTop = (chartHeight - bottleHeight) / 2
-        val fillTop = bottleHeight * FILL_TOP_FRACTION
-        val fillBottom = bottleHeight * FILL_BOTTOM_FRACTION
-        val surfaceY = fillBottom - (fillBottom - fillTop) * geometry.fillFraction.toFloat()
-        val remainingCenterY = bottleTop + (fillTop + surfaceY) / 2
-        val remainingHeight = 48.dp * fontScale
-        val rowHeight = 60.dp * fontScale
-        val labelSpacing = 4.dp
+        val remainingHeight = 104.dp * fontScale
+        val rowHeight = 112.dp * fontScale
+        val labelSpacing = 8.dp
         val maxRemainingTop = (
             chartHeight - (rowHeight * labels.size + labelSpacing * labels.size + remainingHeight + 12.dp)
             ).coerceAtLeast(0.dp)
-        val remainingTop = (remainingCenterY - remainingHeight / 2).coerceIn(0.dp, maxRemainingTop)
-        val categoryTop = remainingTop + remainingHeight + 12.dp
-        val labelWidth = maxWidth * 0.26f
-        val labelStart = maxWidth - labelWidth
+        val remainingTop = (bottleTop + bottleHeight * 0.22f).coerceIn(0.dp, maxRemainingTop)
+        val labelWidth = maxWidth * 0.34f
 
         Canvas(
             modifier = Modifier
@@ -171,19 +171,11 @@ fun BottleVisualization(
             } else {
                 drawIntactBottle()
             }
-            drawLeaderLines(
-                categories = labels,
+            drawBandMarkers(
                 layers = geometry.layers,
-                fillFraction = geometry.fillFraction,
                 bottleWidth = bottleWidth.toPx(),
                 bottleHeight = bottleHeight.toPx(),
-                labelStart = labelStart.toPx(),
-                remainingTop = remainingTop.toPx(),
-                remainingHeight = remainingHeight.toPx(),
-                categoryTop = categoryTop.toPx(),
-                rowHeight = rowHeight.toPx(),
-                labelSpacing = labelSpacing.toPx(),
-                lineColor = colors.outline.copy(alpha = labelAlpha),
+                alpha = labelAlpha,
             )
             if (breakProgress != null) {
                 drawSmashHammer(bottleWidthPx, bottleHeightPx, breakProgress)
@@ -204,42 +196,56 @@ fun BottleVisualization(
             ) {
                 Text(
                     text = remainingLabel,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = remainingAmount,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(labelSpacing)) {
                 labels.forEach { category ->
-                    Column(
+                    Row(
                         modifier = Modifier
                             .width(labelWidth)
                             .height(rowHeight)
                             .clickable(role = Role.Button) { onCategoryClick(category.categoryId) }
-                            .padding(vertical = 2.dp),
-                        verticalArrangement = Arrangement.Center,
+                            .padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = category.name,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                        Spacer(
+                            Modifier.size(9.dp)
+                                .background(Color(AndroidColor.parseColor(category.colorHex)), CircleShape)
+                                .border(
+                                    BorderStroke(0.5.dp, colors.onSurface.copy(alpha = 0.25f)),
+                                    CircleShape,
+                                ),
                         )
-                        Text(
-                            text = category.spendingCents.formatForUi(locale),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = category.name,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = category.spendingCents.formatForUi(locale),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.onSurface,
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
             }
@@ -311,10 +317,10 @@ private fun DrawScope.drawBrokenBottle(
         val sideways = ((midpoint.x - centerX) / bottleWidth).coerceIn(-1f, 1f)
         withTransform({
             translate(
-                left = sideways * bottleWidth * 0.38f * progress,
-                top = bottleHeight * 0.32f * progress * progress,
+                left = sideways * bottleWidth * 0.22f * progress,
+                top = bottleHeight * 0.24f * progress * progress,
             )
-            rotate(degrees = sideways * 20f * progress, pivot = midpoint)
+            rotate(degrees = sideways * 10f * progress, pivot = midpoint)
         }) {
             clipPath(shard) { drawIntactBottle() }
             clipPath(glassOutline) {
@@ -332,13 +338,13 @@ private fun DrawScope.drawSmashHammer(bottleWidth: Float, bottleHeight: Float, p
     val centerX = size.width * BOTTLE_CENTER_FRACTION
     val top = (size.height - bottleHeight) / 2f
     val hit = Offset(centerX + bottleWidth * 0.42f, top + bottleHeight * 0.46f)
-    val hammerSize = minOf(bottleWidth * 0.52f, 60.dp.toPx())
+    val hammerSize = minOf(bottleWidth * 0.40f, 48.dp.toPx())
     val handleEnd = hit + Offset(hammerSize * 1.35f, hammerSize * 1.05f)
     val swing = (progress / IMPACT_FRACTION).coerceIn(0f, 1f)
     val angle = if (progress < IMPACT_FRACTION) {
-        60f * (1f - swing * swing)
+        36f * (1f - swing * swing)
     } else {
-        12f * ((progress - IMPACT_FRACTION) / (1f - IMPACT_FRACTION)).coerceIn(0f, 1f)
+        6f * ((progress - IMPACT_FRACTION) / (1f - IMPACT_FRACTION)).coerceIn(0f, 1f)
     }
 
     rotate(angle, pivot = handleEnd) {
@@ -360,59 +366,38 @@ private fun DrawScope.drawSmashHammer(bottleWidth: Float, bottleHeight: Float, p
     }
 }
 
-private fun DrawScope.drawLeaderLines(
-    categories: List<BottleCategorySpending>,
+private fun DrawScope.drawBandMarkers(
     layers: List<BottleLayer>,
-    fillFraction: Double,
     bottleWidth: Float,
     bottleHeight: Float,
-    labelStart: Float,
-    remainingTop: Float,
-    remainingHeight: Float,
-    categoryTop: Float,
-    rowHeight: Float,
-    labelSpacing: Float,
-    lineColor: Color,
+    alpha: Float,
 ) {
     val centerX = size.width * BOTTLE_CENTER_FRACTION
     val top = (size.height - bottleHeight) / 2f
     val bodyRight = centerX + bottleWidth * BODY_HALF_WIDTH
     val fillTop = top + bottleHeight * FILL_TOP_FRACTION
     val fillBottom = top + bottleHeight * FILL_BOTTOM_FRACTION
-    val layerById = layers.associateBy { it.category.categoryId }
-    categories.forEachIndexed { index, category ->
-        val rowCenter = categoryTop + index * (rowHeight + labelSpacing) + rowHeight / 2f
-        val layer = layerById[category.categoryId]
-        val layerCenter = layer?.let {
-            ((it.startFraction + it.endFraction) / 2.0).coerceIn(0.0, 1.0).toFloat()
-        } ?: 0f
-        drawLabelLeader(
-            start = Offset(bodyRight - bottleWidth * 0.12f, fillBottom - layerCenter * (fillBottom - fillTop)),
-            end = Offset(labelStart - 6.dp.toPx(), rowCenter),
-            color = lineColor,
+    layers.filter { it.startFraction < 1.0 && it.endFraction > it.startFraction }.forEach { layer ->
+        // Only the visible portion of an overflowing layer lies inside the glass.
+        val layerCenter = ((layer.startFraction + minOf(layer.endFraction, 1.0)) / 2.0).toFloat()
+        val y = fillBottom - layerCenter * (fillBottom - fillTop)
+        val start = Offset(bodyRight + 2.dp.toPx(), y)
+        val end = Offset(bodyRight + 5.dp.toPx(), y)
+        drawLine(
+            color = Color(0xFF43564D).copy(alpha = alpha * 0.6f),
+            start = start,
+            end = end,
+            strokeWidth = 3.dp.toPx(),
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = Color(AndroidColor.parseColor(layer.category.colorHex)).copy(alpha = alpha),
+            start = start,
+            end = end,
+            strokeWidth = 2.dp.toPx(),
+            cap = StrokeCap.Round,
         )
     }
-
-    val surfaceY = fillBottom - fillFraction.toFloat() * (fillBottom - fillTop)
-    val remainingY = top + (fillTop + surfaceY) / 2f
-    val remainingRowCenter = remainingTop + remainingHeight / 2f
-    drawLabelLeader(
-        start = Offset(centerX + bottleWidth * 0.14f, remainingY),
-        end = Offset(labelStart - 6.dp.toPx(), remainingRowCenter),
-        color = lineColor,
-    )
-}
-
-private fun DrawScope.drawLabelLeader(start: Offset, end: Offset, color: Color) {
-    val elbowX = end.x - 8.dp.toPx()
-    val path = Path().apply {
-        moveTo(start.x, start.y)
-        lineTo(elbowX, start.y)
-        lineTo(elbowX, end.y)
-        lineTo(end.x, end.y)
-    }
-    drawPath(path, color, style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round))
-    drawCircle(color, radius = 2.dp.toPx(), center = start)
 }
 
 private fun DrawScope.drawBottle(

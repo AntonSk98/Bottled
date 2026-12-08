@@ -16,6 +16,8 @@ appearance and distinguishing sealed, open, and overspent states.
   showing whether it is active or sealed and whether it is within capacity or
   overflowing.
 - The shelf shall label an unsealed bottle as active rather than open.
+- The shelf shall adapt its column count to the available width and text size,
+  keeping bottle labels readable without horizontal scrolling.
 - When the user taps a shelf bottle, the system shall navigate to the bottle
   screen with that bottle selected; it shall not open the transactions popup.
 - The selected bottle shall retain its normal editability: sealed bottles are

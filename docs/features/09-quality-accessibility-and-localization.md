@@ -19,7 +19,8 @@ without relying on color or animation alone.
 - The system shall retain the mint-green light appearance when the device uses dark
   mode or dynamic colors.
 - The system shall provide a unit test for every pure bottle-math function.
-- The system shall keep animations short and non-essential to task completion.
+- The system shall keep animations short, restrained, and non-essential to
+  understanding the resulting state.
 
 ## Tasks
 
