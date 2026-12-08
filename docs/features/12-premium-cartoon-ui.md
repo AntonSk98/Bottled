@@ -3,7 +3,7 @@
 ## Description
 
 Refine the app's visual presentation into a cohesive, polished product while
-preserving its minimal warm appearance and hand-drawn cartoon bottle artwork.
+preserving its minimal light appearance and hand-drawn cartoon bottle artwork.
 
 ## EARS requirements
 
@@ -14,7 +14,7 @@ preserving its minimal warm appearance and hand-drawn cartoon bottle artwork.
 - Primary information and actions shall have clear visual hierarchy without
   adding decorative clutter or changing existing behavior.
 - Controls, cards, and dialogs shall use refined, consistent visual treatments
-  that fit the warm light appearance.
+  that fit the mint-green light appearance.
 - The app shall remain legible and usable at narrow widths and with enlarged
   text.
 

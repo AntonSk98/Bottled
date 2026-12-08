@@ -1,6 +1,7 @@
 package com.ansk98.bottled.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,7 +34,7 @@ enum class BottledIconType {
 fun BottledIcon(
     type: BottledIconType,
     modifier: Modifier = Modifier.size(24.dp),
-    tint: Color = Color(0xFF403833),
+    tint: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Canvas(modifier = modifier) {
         val unit = size.minDimension / 24f

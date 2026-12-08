@@ -160,13 +160,14 @@ fun BottleVisualization(
                     bottleHeight = bottleHeightPx,
                     vesselColor = Color(0xFFE5F0EF),
                     airColor = Color(0xFFEAF3F2),
-                    outlineColor = Color(0xFF403833),
+                    outlineColor = colors.onSurface,
                     overflowColor = colors.error,
                     foamColor = Color(0xFFFFFEFA),
+                    shadowColor = colors.outline,
                 )
             }
             if (breakProgress != null && breakProgress >= IMPACT_FRACTION) {
-                drawBrokenBottle(bottleWidthPx, bottleHeightPx, shardProgress, drawIntactBottle)
+                drawBrokenBottle(bottleWidthPx, bottleHeightPx, shardProgress, colors.onSurface, drawIntactBottle)
             } else {
                 drawIntactBottle()
             }
@@ -182,7 +183,7 @@ fun BottleVisualization(
                 categoryTop = categoryTop.toPx(),
                 rowHeight = rowHeight.toPx(),
                 labelSpacing = labelSpacing.toPx(),
-                lineColor = Color(0xFF9B8272).copy(alpha = labelAlpha),
+                lineColor = colors.outline.copy(alpha = labelAlpha),
             )
             if (breakProgress != null) {
                 drawSmashHammer(bottleWidthPx, bottleHeightPx, breakProgress)
@@ -267,9 +268,10 @@ fun BottleThumbnail(
             bottleHeight = bottleHeight,
             vesselColor = Color(0xFFE5F0EF),
             airColor = Color(0xFFEAF3F2),
-            outlineColor = Color(0xFF403833),
+            outlineColor = colors.onSurface,
             overflowColor = colors.error,
             foamColor = Color(0xFFFFFEFA),
+            shadowColor = colors.outline,
             centerXFraction = 0.5f,
         )
     }
@@ -279,6 +281,7 @@ private fun DrawScope.drawBrokenBottle(
     bottleWidth: Float,
     bottleHeight: Float,
     progress: Float,
+    outlineColor: Color,
     drawIntactBottle: DrawScope.() -> Unit,
 ) {
     val centerX = size.width * BOTTLE_CENTER_FRACTION
@@ -317,7 +320,7 @@ private fun DrawScope.drawBrokenBottle(
             clipPath(glassOutline) {
                 drawPath(
                     shard,
-                    Color(0xFF403833).copy(alpha = 0.55f),
+                    outlineColor.copy(alpha = 0.55f),
                     style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round),
                 )
             }
@@ -422,6 +425,7 @@ private fun DrawScope.drawBottle(
     outlineColor: Color,
     overflowColor: Color,
     foamColor: Color,
+    shadowColor: Color,
     centerXFraction: Float = BOTTLE_CENTER_FRACTION,
 ) {
     val centerX = size.width * centerXFraction
@@ -438,7 +442,7 @@ private fun DrawScope.drawBottle(
 
     drawOval(
         color = if (geometry.isOverflowing) spilledColor.copy(alpha = 0.45f)
-        else Color(0xFFB7A89D).copy(alpha = 0.48f),
+        else shadowColor.copy(alpha = 0.48f),
         topLeft = Offset(bodyLeft - 12.dp.toPx(), top + bottleHeight * 0.95f),
         size = Size(bottleWidth + 24.dp.toPx(), 16.dp.toPx()),
     )

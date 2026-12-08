@@ -60,6 +60,8 @@ monthly shelf, with sealed bottles remaining read-only.
 - Recoloring a category updates all bottles that use that category.
 - Language follows the device locale, supports English and German resources,
   and falls back to English.
+- The app uses a light mint-green interface palette while preserving
+  user-selected category colors and the bottle's hand-drawn artwork.
 - Sealed bottles and their transactions remain on-device until the user
   explicitly breaks that bottle.
 - The shelf displays sealed and unsealed bottles, groups them by calendar year,
@@ -195,7 +197,7 @@ monthly shelf, with sealed bottles remaining read-only.
 13. The shelf shall group bottles by calendar year.
 14. The shelf shall order year groups and bottles within each group newest first.
 15. The shelf shall omit months for which no bottle exists.
-16. The app shall use the reference's warm light appearance regardless of the
+16. The app shall use its mint-green light appearance regardless of the
     device's dark-mode or dynamic-color settings.
 17. When the user swipes an open bottle's transaction right, the popup shall
     reveal an edit icon; swiping left shall reveal a delete icon. Tapping the
@@ -212,7 +214,7 @@ monthly shelf, with sealed bottles remaining read-only.
     create no bottle.
 20. The shelf shall label an unsealed bottle as active rather than open.
 21. The bottle, shelf, category-management, and transaction surfaces shall use
-    a cohesive, minimal warm-light visual style with clear hierarchy,
+    a cohesive, minimal mint-light visual style with clear hierarchy,
     deliberate spacing, restrained accents, and polished controls while
     preserving the hand-drawn cartoon bottle artwork.
 

@@ -11,7 +11,7 @@ derive a playful overflow state without using chart libraries.
   open bottle.
 - The bottle screen shall center the bottle, with used-category labels to its
   right showing each category’s name, euro total, and leader line.
-- The bottle screen shall use the reference's warm light appearance regardless
+- The bottle screen shall use the app's mint-green light appearance regardless
   of the device's dark-mode or dynamic-color settings.
 - The bottle screen shall not show a separate expenses block below the bottle.
 - The bottle screen shall show colored bands proportional to each category’s

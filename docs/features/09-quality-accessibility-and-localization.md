@@ -16,7 +16,7 @@ without relying on color or animation alone.
   specified by feature 14.
 - The system shall preserve sufficient contrast and visible text labels for
   category meaning.
-- The system shall retain the warm light appearance when the device uses dark
+- The system shall retain the mint-green light appearance when the device uses dark
   mode or dynamic colors.
 - The system shall provide a unit test for every pure bottle-math function.
 - The system shall keep animations short and non-essential to task completion.
