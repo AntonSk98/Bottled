@@ -11,11 +11,58 @@ your spending in view.
 
 ## See Bottled in action
 
+Screenshots use illustrative data entered on a fresh installation.
+
+### Meet your monthly bottle
+
+A short introduction explains how budgets, spending, and the shelf fit together.
+
+![First-launch introduction to Bottled](docs/screenshots/introduction.png)
+
+### Start with your budget
+
+Choose how much you want to spend this month to set your bottle's capacity.
+
+![First bottle budget setup](docs/screenshots/budget-setup.png)
+
+### Choose your categories
+
+Give each category a distinct color, and edit or archive categories as your
+needs change.
+
+![Category management with contrasting colors](docs/screenshots/categories.png)
+
+### Record an expense
+
+Enter a title and amount, choose a category, and select the spending date.
+
+![Adding a categorized expense](docs/screenshots/add-expense.png)
+
+### See what remains
+
+Colored layers show category spending, while the empty space represents your
+remaining budget.
+
 ![Monthly bottle showing spending and remaining budget](docs/screenshots/monthly-bottle.png)
+
+### Explore your spending
+
+Open the expense breakdown to see totals grouped by category.
+
 ![Expenses grouped by category](docs/screenshots/expense-breakdown.png)
+
+### Browse your shelf
+
+Find your monthly bottles by year and return to the month you want to review.
+
 ![Monthly bottles on the shelf](docs/screenshots/bottle-shelf.png)
 
-Screenshots show example budgets and expenses.
+### Put a cork in it
+
+Seal a bottle to make it read-only. You can unseal it later if something
+needs changing.
+
+![Sealed monthly bottle with a cork](docs/screenshots/sealed-bottle.png)
 
 ## Make your budget visible
 
