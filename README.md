@@ -81,7 +81,7 @@ needs changing.
 **Android 8.0 or newer** is required.
 
 1. Open the [GitHub Releases](https://github.com/AntonSk98/Bottled/releases)
-   page and download `Bottled.apk` from the latest release.
+   page and download an apk from the latest release.
 2. Open the downloaded file on your Android device. Android may ask you to
    allow installations from your browser or file manager.
 3. Open Bottled, set your budget, and add your first expense.

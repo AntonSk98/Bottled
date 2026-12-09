@@ -98,10 +98,20 @@ jobs:
         env:
           BUILD_TOOLS_VERSION: '36.0.0'
 
+      - name: Name release APK
+        id: release_apk
+        env:
+          SIGNED_APK: ${{ steps.sign_app.outputs.signedReleaseFile }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          release_apk="app/build/outputs/apk/release/Bottled_${RELEASE_TAG#v}.apk"
+          mv "$SIGNED_APK" "$release_apk"
+          echo "path=$release_apk" >> "$GITHUB_OUTPUT"
+
       - name: Attest signed APK
         uses: actions/attest@v4.2.2
         with:
-          subject-path: ${{ steps.sign_app.outputs.signedReleaseFile }}
+          subject-path: ${{ steps.release_apk.outputs.path }}
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3.0.5
@@ -109,4 +119,4 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           generate_release_notes: true
-          files: ${{ steps.sign_app.outputs.signedReleaseFile }}
+          files: ${{ steps.release_apk.outputs.path }}

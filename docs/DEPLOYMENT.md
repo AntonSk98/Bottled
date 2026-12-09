@@ -93,7 +93,8 @@ is saved.
    `v1.0.1`. Keep the tag and `versionName` aligned by manual review.
 5. Open **Actions** on GitHub and inspect the **Release APK** run for the tag.
    When it succeeds, open **Releases** and confirm the release includes
-   `Bottled.apk`. If the repository is private, downloads require access to it.
+   `Bottled_<version>.apk`, for example `Bottled_1.0.1.apk` for tag `v1.0.1`.
+   If the repository is private, downloads require access to it.
 6. Download the APK onto an Android 8.0 or newer device, allow installation
    from the downloading app if prompted, and manually check the app.
 
