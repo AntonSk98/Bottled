@@ -22,6 +22,8 @@ and sealed bottles.
 - When the user taps a band, the system shall open the collapsed popup.
   Side labels shall not open the popup.
 - The popup shall be collapsed by default and group rows by category.
+- Categories without transactions shall not appear after transactions are
+  reassigned or deleted.
 - Each category row shall show an expansion indicator that changes with its
   state and provide an accessible expand or collapse action.
 - When the user taps a category row, the system shall toggle its expansion.
@@ -55,3 +57,5 @@ Agent status: Complete (Copilot)
   bottles.
 - [x] Implement Back navigation to Bottle and immediate app exit from Bottle.
 - [x] Manually verify return-to-Bottle navigation and immediate app exit.
+- [x] Remove categories from the popup when their last transaction is deleted or
+  reassigned.

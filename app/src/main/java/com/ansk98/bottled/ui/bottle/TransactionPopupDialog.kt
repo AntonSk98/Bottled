@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -65,33 +66,19 @@ internal fun TransactionPopupDialog(
     var deleteCandidate by remember { mutableStateOf<ExpenseTransaction?>(null) }
     val coroutineScope = rememberCoroutineScope()
     val canEdit = state.bottle?.isSealed == false && !state.isLoading && !state.isSaving
-    val categoriesById = state.categories.associateBy(Category::id)
     val transactionsByCategory = state.transactions.groupBy(ExpenseTransaction::categoryId)
-    val groups = state.categories
-        .filter { category ->
-            transactionsByCategory.containsKey(category.id) || category.id == expandedCategoryId
+    val groups = buildTransactionPopupGroups(
+        categories = state.categories,
+        transactions = state.transactions,
+        unknownCategoryName = stringResource(R.string.transaction_unknown_category),
+    )
+    LaunchedEffect(expandedCategoryId, transactionsByCategory) {
+        if (expandedCategoryId != null &&
+            !transactionsByCategory.containsKey(expandedCategoryId)
+        ) {
+            onCategoryClick(expandedCategoryId)
         }
-        .map { category ->
-            TransactionPopupGroup(
-                categoryId = category.id,
-                name = category.name,
-                colorHex = category.colorHex,
-                transactions = transactionsByCategory[category.id].orEmpty(),
-            )
-        }
-        .plus(
-            transactionsByCategory
-                .filterKeys { categoryId -> categoriesById[categoryId] == null }
-                .map { (categoryId, transactions) ->
-                    TransactionPopupGroup(
-                        categoryId = categoryId,
-                        name = stringResource(R.string.transaction_unknown_category),
-                        colorHex = null,
-                        transactions = transactions,
-                    )
-                },
-        )
-        .sortedBy(TransactionPopupGroup::name)
+    }
     val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
 
     if (editorTransaction == null && deleteCandidate == null) AlertDialog(
@@ -178,35 +165,27 @@ internal fun TransactionPopupDialog(
                             }
                         }
                         if (isExpanded) {
-                            if (group.transactions.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.transactions_empty),
-                                    modifier = Modifier.padding(start = 20.dp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            } else {
-                                group.transactions.forEach { transaction ->
-                                    key(transaction.id) {
-                                        SwipeableTransactionRow(
-                                            title = transaction.note?.takeIf(String::isNotBlank)
-                                                ?: stringResource(R.string.transaction_untitled),
-                                            details = stringResource(
-                                                R.string.transaction_popup_row,
-                                                dateFormatter.format(viewModel.localDate(transaction.timestamp)),
-                                                transaction.amountCents.formatForUi(locale),
-                                            ),
-                                            enabled = canEdit,
-                                            onEdit = {
-                                                viewModel.clearErrors()
-                                                editorTransaction = transaction
-                                            },
-                                            onDelete = {
-                                                viewModel.clearErrors()
-                                                deleteCandidate = transaction
-                                            },
-                                            modifier = Modifier.padding(start = 20.dp),
-                                        )
-                                    }
+                            group.transactions.forEach { transaction ->
+                                key(transaction.id) {
+                                    SwipeableTransactionRow(
+                                        title = transaction.note?.takeIf(String::isNotBlank)
+                                            ?: stringResource(R.string.transaction_untitled),
+                                        details = stringResource(
+                                            R.string.transaction_popup_row,
+                                            dateFormatter.format(viewModel.localDate(transaction.timestamp)),
+                                            transaction.amountCents.formatForUi(locale),
+                                        ),
+                                        enabled = canEdit,
+                                        onEdit = {
+                                            viewModel.clearErrors()
+                                            editorTransaction = transaction
+                                        },
+                                        onDelete = {
+                                            viewModel.clearErrors()
+                                            deleteCandidate = transaction
+                                        },
+                                        modifier = Modifier.padding(start = 20.dp),
+                                    )
                                 }
                             }
                         }
@@ -276,9 +255,41 @@ internal fun TransactionPopupDialog(
     }
 }
 
-private data class TransactionPopupGroup(
+internal data class TransactionPopupGroup(
     val categoryId: Long,
     val name: String,
     val colorHex: String?,
     val transactions: List<ExpenseTransaction>,
 )
+
+internal fun buildTransactionPopupGroups(
+    categories: List<Category>,
+    transactions: List<ExpenseTransaction>,
+    unknownCategoryName: String,
+): List<TransactionPopupGroup> {
+    val transactionsByCategory = transactions.groupBy(ExpenseTransaction::categoryId)
+    val categoriesById = categories.associateBy(Category::id)
+    return categories
+        .filter { category -> transactionsByCategory.containsKey(category.id) }
+        .map { category ->
+            TransactionPopupGroup(
+                categoryId = category.id,
+                name = category.name,
+                colorHex = category.colorHex,
+                transactions = transactionsByCategory.getValue(category.id),
+            )
+        }
+        .plus(
+            transactionsByCategory
+                .filterKeys { categoryId -> categoriesById[categoryId] == null }
+                .map { (categoryId, groupedTransactions) ->
+                    TransactionPopupGroup(
+                        categoryId = categoryId,
+                        name = unknownCategoryName,
+                        colorHex = null,
+                        transactions = groupedTransactions,
+                    )
+                },
+        )
+        .sortedBy(TransactionPopupGroup::name)
+}
