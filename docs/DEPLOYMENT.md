@@ -5,7 +5,8 @@ Store. A version tag starts the GitHub Actions workflow in
 `.github/workflows/release.yml`. The workflow builds and tests the release,
 uploads the unsigned APK, then signs and publishes the APK in a separate job.
 It also creates a GitHub build attestation and publishes generated release
-notes. A failed step prevents publication.
+notes. The workflow uses Android CLI to install its SDK packages. A failed step
+prevents publication.
 
 The application stays offline and does not check for updates. Users download
 and install new releases themselves.

@@ -34,10 +34,18 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6.4.1
 
-      - name: Set up Android SDK
+      - name: Set up Android command-line tools
         uses: android-actions/setup-android@v4.0.4
         with:
-          packages: 'platforms;android-37 build-tools;36.0.0'
+          accept-android-sdk-licenses: false
+          packages: ''
+
+      - name: Install Android SDK packages
+        run: |
+          android --no-metrics --sdk="$ANDROID_HOME" sdk install 'platforms;android-37.0' 'build-tools;36.0.0'
+          test -f "$ANDROID_HOME/platforms/android-37.0/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
 
       - name: Test, lint, and build
         run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintRelease :app:assembleRelease
@@ -65,10 +73,17 @@ jobs:
           name: unsigned-apk
           path: app/build/outputs/apk/release
 
-      - name: Set up Android signing tools
+      - name: Set up Android command-line tools
         uses: android-actions/setup-android@v4.0.4
         with:
-          packages: 'build-tools;36.0.0'
+          accept-android-sdk-licenses: false
+          packages: ''
+
+      - name: Install Android signing tools
+        run: |
+          android --no-metrics --sdk="$ANDROID_HOME" sdk install 'build-tools;36.0.0'
+          test -x "$ANDROID_HOME/build-tools/36.0.0/zipalign"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
 
       - name: Sign and verify APK
         id: sign_app
