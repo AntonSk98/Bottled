@@ -1,87 +1,103 @@
 # Bottled Requirements
 
-Status: Draft baseline for implementation
-
 ## Product goal
 
-Bottled is a private, offline Android budgeting app that turns one calendar
-month of spending into a visual bottle. The user sees the month’s available
-capacity, colored category layers, and remaining air at a glance. Bottles form a
-monthly shelf, with sealed bottles remaining read-only.
+Bottled is an offline Android budgeting app that makes monthly spending easy to
+understand at a glance. It turns a calendar month’s budget and expenses into a
+single visual bottle, with color-coded categories and remaining capacity.
+
+It solves the problem of traditional budget trackers being hard to scan and
+disconnecting users from how much spending room remains. Bottles are saved on a
+monthly shelf, and sealed months stay read-only.
 
 ## Decisions
 
-- v1 is 100% offline. It has no accounts, backend, cloud sync, analytics,
-  ads, bank connections, or in-app purchases.
-- v1 uses euros and integer cents (`Long`) for all money calculations.
-- Budget and expense inputs accept `.` or `,` as the decimal separator in every
-  locale, and also accept the locale's decimal separator. Inputs do not accept
-  thousands grouping; a single `.` or `,` always indicates decimals.
-- A fresh installation starts with no categories and uses a short first-launch
-  setup flow to create the first bottle and enter its capacity.
-- Before setup, a fresh installation shows an animated, offline introduction
-  to the app. Existing installations do not see it. Completing it is remembered
-  independently of bottle data.
-- If setup encounters an existing bottle for the current month, it selects
-  that bottle instead of creating a duplicate. Storage failures are reported.
-- A replacement bottle created after manual sealing copies the previous
-  bottle’s capacity; the user may edit it.
-- Multiple bottles may be unsealed at once, but there may be only one bottle
-  for each year-month.
-- Calendar month changes do not automatically seal a bottle, create another
-  bottle, or show a reminder.
-- The user may manually seal the selected open bottle from the settings menu
-  after confirming. Sealing makes it read-only and keeps it selected. If no
-  bottle exists for the current local month, the app creates an open bottle for
-  that month without navigating to it. Shelf integration is specified in
-  feature 08.
-- The bottle header month/year picker selects an existing bottle for that
-  month. If none exists, it asks for confirmation before creating and selecting
-  an empty bottle with the selected bottle's capacity. Canceling leaves the
-  original bottle and transactions unchanged.
-- A sealed bottle can be manually unsealed without losing its transactions.
-  Unsealed bottles are editable, and multiple bottles may be unsealed at once.
-- A selected sealed bottle hides the add-expense action. It displays a cork if
-  within capacity, or a black wrap instead of a cork if overflowing.
-  Successful sealing and unsealing animate the cork or wrap into or out of
-  place without changing the bottle's selected month.
-- The settings menu offers to break the selected bottle, whether open or
-  sealed. After explicit confirmation and a short, minimalistic animation of a
-  hammer striking the bottle and glass fragments falling, the bottle, its
-  transactions, and its capacity are permanently deleted. The app selects the
-  current month's bottle if available, otherwise the newest unsealed bottle,
-  or the newest sealed bottle if none are unsealed. If no bottles remain, it shows setup.
-  The broken bottle must not reappear during this transition. The app does not
-  create a replacement.
-- Capacity may increase or decrease during an open month. Overflow status is
-  derived live from spending versus capacity, so increasing capacity can heal
-  a crack.
-- Transactions are positive expenses only. Extra money is represented by a
-  capacity adjustment; refunds and negative transactions are out of scope.
-- Categories can be archived and restored. Archived categories are hidden from
-  new-transaction pickers but remain visible in historical totals.
-- Archived categories cannot be edited until restored. They can be permanently
-  deleted only when no transactions reference them; otherwise the app lists the
-  bottles containing those transactions.
-- Recoloring a category updates all bottles that use that category.
-- Language follows the device locale, supports English and German resources,
-  falls back to English, and updates locale-sensitive text and formatting when
-  the device locale changes while the app is open.
-- The app uses a light mint-green interface palette while preserving
-  user-selected category colors and the bottle's hand-drawn artwork.
-- The interface uses restrained, sophisticated styling and motion around the
-  illustrated bottle, adapting its layout to screen size and text scaling.
-- The app launcher shall use a distinct Bottled icon based on its illustrated
-  bottle and mint-light visual identity.
-- Sealed bottles and their transactions remain on-device until the user
-  explicitly breaks that bottle.
-- The shelf displays sealed and unsealed bottles, groups them by calendar year,
-  and orders years and months newest first. Each bottle retains the visual state
-  shown on its bottle screen, including active/sealed and within-capacity/
-  overflowing states. Selecting a shelf bottle navigates to its bottle screen
-  without opening the transactions popup.
-- Calendar months, “today,” and transaction date validation use the device’s
-  current local timezone.
+1. **Platform and privacy:** The app is fully offline and stores data only on
+   the device. It does not use accounts, a backend, cloud sync, analytics, ads,
+   bank connections, or in-app purchases.
+
+2. **Money handling:** The app uses euros and stores every monetary value as
+   integer cents (`Long`). `.` and `,` are always accepted decimal separators,
+   even in locales that use the other one. Locale decimal separators are also
+   accepted. A single `.` or `,` indicates decimals, and thousands grouping is
+   not accepted.
+
+3. **Bottle identity and uniqueness:** One bottle represents one calendar
+   month. The app permits multiple unsealed bottles but allows at most one
+   bottle for each year-month.
+
+4. **Bottle lifecycle:** Calendar month changes do not automatically seal,
+   create, or remind about bottles. The user controls sealing, unsealing,
+   switching months, and permanently breaking bottles.
+
+5. **First launch:** A fresh installation starts with no categories and shows
+   a short animated introduction. It then starts setup to create the first
+   bottle and enter its capacity. Existing installations do not repeat the
+   introduction, and introduction completion is remembered independently from
+   bottle data.
+
+6. **Setup recovery:** If setup finds an existing bottle for the current month,
+   it selects that bottle instead of creating a duplicate. Storage failures
+   must be reported.
+
+7. **Month navigation:** The bottle header month/year picker selects an existing
+   bottle or asks for confirmation before creating an empty bottle for a month.
+   A new bottle uses the previously selected bottle's capacity. Canceling leaves
+   the original bottle and transactions unchanged.
+
+8. **Capacity changes:** The user may increase or decrease capacity during an
+   open month. Overflow status is calculated live from spending versus capacity,
+   so increasing capacity can remove an overflow state.
+
+9. **Transactions:** Transactions are positive expenses only. Extra money is
+   handled as a capacity adjustment. Refunds and negative transactions are not
+   supported.
+
+10. **Categories:** Categories may be archived and restored. Archived categories
+    disappear from new-expense pickers but remain included in historical totals.
+    They can be permanently deleted only when no transactions reference them.
+    Otherwise, the app lists the bottles containing those transactions.
+
+11. **Category updates:** Recoloring a category updates every bottle that uses
+    that category. Archived categories cannot be edited until restored.
+
+12. **Sealing:** The user confirms before sealing the selected open bottle.
+    Sealing makes the bottle read-only and keeps it selected. A sealed bottle
+    hides the add-expense action and shows a cork when within capacity or a
+    black wrap when overflowing. Sealing and unsealing animate the cork or wrap
+    without changing the selected month. If no bottle exists for the current
+    local month, sealing also creates a new open bottle for that month using
+    the sealed bottle's capacity without navigating to it.
+
+13. **Unsealing:** A sealed bottle may be unsealed without losing its
+    transactions. Unsealed bottles remain editable, and the app may have
+    multiple unsealed bottles at once.
+
+14. **Breaking a bottle:** The user must explicitly confirm before breaking the
+    selected bottle, whether open or sealed. The app permanently deletes the
+    bottle, all its transactions, and its capacity after a short minimalistic
+    breaking animation. It does not create a replacement.
+
+15. **Selection after breaking:** After a bottle is broken, the app selects the
+    current month's bottle if it exists, otherwise the newest unsealed bottle,
+    or the newest sealed bottle if no unsealed bottle exists. If no bottles
+    remain, it returns to setup. The broken bottle must not reappear during the
+    transition.
+
+16. **Shelf:** The shelf groups sealed and unsealed bottles by calendar year,
+    with years and months ordered newest first. Each bottle keeps the visual
+    state shown on its bottle screen. Selecting a shelf bottle opens its bottle
+    screen without opening the transactions popup.
+
+17. **Date and locale behavior:** Calendar months, “today,” and transaction date
+    validation use the device's current local timezone. Language follows the
+    device locale, supports English and German, and falls back to English.
+    Locale-sensitive text and formatting update while the app is open.
+
+18. **Visual presentation:** The app uses a restrained, sophisticated light
+    mint-green interface with layouts that adapt to screen size and text scaling.
+    Category colors and hand-drawn bottle artwork remain distinct. The launcher
+    icon is a distinct Bottled bottle with the mint-light visual identity.
 
 ## Actors
 
@@ -145,8 +161,10 @@ monthly shelf, with sealed bottles remaining read-only.
     system shall require confirmation before deleting an unreferenced category.
 13. If transactions reference the archived category, the system shall not
     delete it and shall list every containing bottle, including sealed bottles,
-    and explain that transactions must be recategorized first. Sealed bottles
-    must be unsealed before their transactions can be changed.
+    and explain that transactions must be removed or recategorized before the
+    category can be deleted. The bottle list shall show month and year only,
+    without active or sealed status. Sealed bottles must be unsealed before
+    their transactions can be changed.
 14. The category management screen shall not display a descriptive subtitle.
     When a color is selected, tapping its chip shall open the color picker
     without a separate change-color action.
@@ -200,6 +218,7 @@ monthly shelf, with sealed bottles remaining read-only.
 9. The transactions popup shall be collapsed by default and grouped by
    category. Each category row shall show an expansion indicator that changes
    with its state and provide an accessible expand or collapse action.
+   Categories without transactions shall not appear in the popup.
 10. Tapping the bottle, including any band, shall open that popup with all
     categories collapsed. Side labels shall not open the popup.
 11. The shelf shall show sealed and unsealed bottles with month labels and the
