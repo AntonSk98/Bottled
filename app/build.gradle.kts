@@ -14,7 +14,7 @@ android {
         applicationId = "com.ansk98.bottled"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
+        versionCode = 1
         versionName = "1.0.0"
     }
 
@@ -53,6 +53,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
     ksp(libs.androidx.room.compiler)
+    kspTest(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.room.testing)
