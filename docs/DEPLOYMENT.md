@@ -2,9 +2,10 @@
 
 Bottled is distributed as a signed APK through GitHub Releases, not the Play
 Store. A version tag starts the GitHub Actions workflow in
-`.github/workflows/release.yml`. The workflow runs JVM tests and Android lint,
-builds the release APK, signs and verifies it, and publishes `Bottled.apk` to
-the release for that tag. A failed step prevents publication.
+`.github/workflows/release.yml`. The workflow builds and tests the release,
+uploads the unsigned APK, then signs and publishes the APK in a separate job.
+It also creates a GitHub build attestation and publishes generated release
+notes. A failed step prevents publication.
 
 The application stays offline and does not check for updates. Users download
 and install new releases themselves.
@@ -67,7 +68,7 @@ is saved.
 1. In `app/build.gradle.kts`, set `versionName` to the desired version and
    increase `versionCode` above **every version already distributed**. For
    example, after `1.0` with code `1`, use `1.0.1` with code `2`.
-   `versionCode` must be a positive integer; the workflow does not check it
+   `versionCode` must be a positive integer. The workflow does not check it
    against previous releases.
 2. Review and test the changes. If you have the Android SDK and a compatible
    JDK installed locally, run the same build gates as the workflow:
@@ -88,7 +89,7 @@ is saved.
    ```
 
    Tags must contain numeric components separated by dots, such as `v1.0` or
-   `v1.0.1`. The workflow rejects a tag that does not match `versionName`.
+   `v1.0.1`. Keep the tag and `versionName` aligned by manual review.
 5. Open **Actions** on GitHub and inspect the **Release APK** run for the tag.
    When it succeeds, open **Releases** and confirm the release includes
    `Bottled.apk`. If the repository is private, downloads require access to it.
