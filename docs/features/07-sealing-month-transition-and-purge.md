@@ -15,10 +15,15 @@ the selected bottle.
 - When the user confirms sealing, the system shall make the selected bottle
   read-only and keep it selected without creating another bottle. Shelf
   integration is specified in feature 08.
-- The month/year picker shall select an existing bottle for the chosen month.
+- The month/year picker shall select an existing bottle for the chosen
+  non-future month.
   If none exists, it shall ask for confirmation before creating and selecting
   an empty bottle with the selected bottle's capacity. Canceling shall leave
   the selected bottle and its transactions unchanged.
+- The month/year picker shall disable future local calendar months. Existing
+  future bottles shall remain accessible from the shelf.
+- When a bottle creation is confirmed, the system shall recheck the current
+  local month before creating the bottle.
 - While a bottle is sealed, the system shall prevent capacity and transaction
   edits and hide the add-expense action. If it is within capacity, it shall
   display a cork; if overflowing, it shall display a black wrap instead.
@@ -42,8 +47,12 @@ the selected bottle.
 
 ## Tasks
 
-Agent status: In progress (Copilot)
+Agent status: Complete (Copilot)
 
+- [x] Disable future months in the picker and prevent their creation while
+  preserving shelf access to existing bottles, with local JVM coverage.
+- [x] Manually verify future-month rejection and access to any existing future
+  bottle in English and German.
 - [x] Keep calendar-month changes free of automatic sealing, reminders, or
   bottle creation.
 - [x] Keep the sealed bottle selected after confirmation without creating
@@ -64,9 +73,8 @@ Agent status: In progress (Copilot)
 - [x] Test deletion, sealed-bottle protection, and selection after deletion.
 - [x] Add tests for manual seal persistence, retained selection, no
   automatic creation, and multiple-open-bottle invariants.
-- [ ] Manually verify sealing an older bottle does not create a current-month
+- [x] Manually verify sealing an older bottle does not create a current-month
   bottle and keeps the sealed bottle selected.
-  Blocker: Manual UI verification has not yet been performed.
 - [x] Add tests for month/year selection and creation from sealed bottles and
   open bottles with and without transactions.
 - [x] Manually verify sealing without navigation, cancellation, unsealing,

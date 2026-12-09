@@ -43,7 +43,8 @@ monthly shelf, and sealed months stay read-only.
 7. **Month navigation:** The bottle header month/year picker selects an existing
    bottle or asks for confirmation before creating an empty bottle for a month.
    A new bottle uses the previously selected bottle's capacity. Canceling leaves
-   the original bottle and transactions unchanged.
+   the original bottle and transactions unchanged. New bottles cannot be
+   created for future calendar months; existing future bottles remain accessible.
 
 8. **Capacity changes:** The user may increase or decrease capacity during an
    open month. Overflow status is calculated live from spending versus capacity,
@@ -248,7 +249,8 @@ monthly shelf, and sealed months stay read-only.
     if none exists, it shall ask for explicit confirmation before creating an
     empty bottle for that month with the selected bottle's capacity. If the
     user cancels, the system shall leave the selected bottle unchanged and
-    create no bottle.
+    create no bottle. The picker shall disable months after the current local
+    month. Existing future bottles shall remain accessible from the shelf.
 20. The shelf shall label an unsealed bottle as active rather than open.
 21. The bottle, shelf, category-management, and transaction surfaces shall use
     a cohesive, sophisticated mint-light visual style with clear hierarchy,

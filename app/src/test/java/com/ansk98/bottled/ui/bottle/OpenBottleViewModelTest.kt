@@ -68,7 +68,7 @@ class OpenBottleViewModelTest {
             assertEquals(EuroCents(1_000), updatedState.balance.remainingCents)
             assertEquals(EuroCents(0), updatedState.balance.overflowCents)
 
-            val selectedMonth = YearMonth.of(2027, 2)
+            val selectedMonth = YearMonth.of(2026, 11)
             assertEquals(
                 BottleMonthSelectionResult.CONFIRMATION_REQUIRED,
                 viewModel.selectBottleForMonth(selectedMonth),
@@ -174,7 +174,10 @@ class OpenBottleViewModelTest {
             val bottle = MonthlyBottle(1, YearMonth.of(2026, 12), EuroCents(10_000), false)
             repository.seed(bottle)
             repository.transactionBottleIds += bottle.id
-            val viewModel = OpenBottleViewModel(repository)
+            val viewModel = OpenBottleViewModel(
+                repository,
+                Clock.fixed(Instant.parse("2027-03-01T12:00:00Z"), ZoneId.of("UTC")),
+            )
             store.put("open-bottle", viewModel)
             runCurrent()
 
@@ -242,6 +245,73 @@ class OpenBottleViewModelTest {
             assertNotNull(viewModel.selectBottleForMonth(bottle.yearMonth))
             assertEquals(bottle, (viewModel.uiState.value as OpenBottleUiState.Bottle).bottle)
             assertEquals(2, repository.bottlesFlow.value.size)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun futureMonthsCannotBeCreatedButExistingFutureBottlesRemainSelectable() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repository = FakeMonthlyBottleRepository()
+            val past = MonthlyBottle(1, YearMonth.of(2026, 11), EuroCents(10_000), false)
+            val existingFuture = MonthlyBottle(2, YearMonth.of(2027, 2), EuroCents(12_000), true)
+            repository.seed(past, existingFuture)
+            val viewModel = OpenBottleViewModel(
+                repository,
+                Clock.fixed(Instant.parse("2027-01-01T00:30:00Z"), ZoneId.of("America/Los_Angeles")),
+            )
+            store.put("bottle", viewModel)
+            runCurrent()
+
+            val future = YearMonth.of(2027, 1)
+            assertEquals(BottleMonthSelectionResult.FUTURE_MONTH, viewModel.selectBottleForMonth(future))
+            assertEquals(BottleMonthSelectionResult.FUTURE_MONTH, viewModel.createBottleForMonth(future))
+            assertEquals(listOf(past, existingFuture), repository.bottlesFlow.value)
+            assertEquals(past.id, viewModel.selectedBottleId.value)
+
+            val current = YearMonth.of(2026, 12)
+            assertEquals(BottleMonthSelectionResult.CONFIRMATION_REQUIRED, viewModel.selectBottleForMonth(current))
+            assertEquals(BottleMonthSelectionResult.CREATED, viewModel.createBottleForMonth(current))
+            assertEquals(BottleMonthSelectionResult.EXISTING, viewModel.selectBottleForMonth(existingFuture.yearMonth))
+            assertEquals(existingFuture.id, viewModel.selectedBottleId.value)
+            assertEquals(3, repository.bottlesFlow.value.size)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun confirmedCreationRechecksCurrentLocalMonth() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val store = ViewModelStore()
+        try {
+            val repository = FakeMonthlyBottleRepository()
+            val original = MonthlyBottle(1, YearMonth.of(2026, 11), EuroCents(10_000), false)
+            repository.seed(original)
+            val clock = object : Clock() {
+                var now: Instant = Instant.parse("2027-01-01T00:30:00Z")
+                override fun getZone(): ZoneId = ZoneId.of("UTC")
+                override fun withZone(zone: ZoneId): Clock = Clock.fixed(now, zone)
+                override fun instant(): Instant = now
+            }
+            val viewModel = OpenBottleViewModel(repository, clock)
+            store.put("bottle", viewModel)
+            runCurrent()
+
+            val january = YearMonth.of(2027, 1)
+            assertEquals(BottleMonthSelectionResult.CONFIRMATION_REQUIRED, viewModel.selectBottleForMonth(january))
+            clock.now = Instant.parse("2026-12-31T23:30:00Z")
+            assertEquals(BottleMonthSelectionResult.FUTURE_MONTH, viewModel.createBottleForMonth(january))
+            assertEquals(listOf(original), repository.bottlesFlow.value)
         } finally {
             store.clear()
             runCurrent()

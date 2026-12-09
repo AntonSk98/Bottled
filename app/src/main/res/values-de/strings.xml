@@ -89,6 +89,7 @@
     <string name="bottle_month_picker_previous_year">Vorheriges Jahr</string>
     <string name="bottle_month_picker_next_year">Nächstes Jahr</string>
     <string name="bottle_month_change_error">Monat konnte nicht geöffnet werden.</string>
+    <string name="bottle_future_month_error">Zukünftige Flaschen können noch nicht erstellt werden.</string>
     <string name="bottle_month_create_title">Neue Flasche für %1$s erstellen?</string>
     <string name="shelf_empty">Noch keine Flaschen. Deine Flaschen erscheinen hier.</string>
     <string name="shelf_storage_error">Das Regal konnte nicht geladen werden. Bitte versuche es erneut.</string>

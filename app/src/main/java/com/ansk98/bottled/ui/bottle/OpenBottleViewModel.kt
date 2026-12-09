@@ -30,6 +30,7 @@ enum class BottleMonthSelectionResult {
     EXISTING,
     CONFIRMATION_REQUIRED,
     CREATED,
+    FUTURE_MONTH,
 }
 
 /** State of the bottle screen and the currently selected bottle. */
@@ -172,14 +173,18 @@ class OpenBottleViewModel(
         }
     }
 
-    /** Selects an existing bottle or reports that creating a missing month needs confirmation. */
+    /** Selects an existing bottle or reports whether a missing month can be created. */
     suspend fun selectBottleForMonth(yearMonth: YearMonth): BottleMonthSelectionResult? {
         val existing = repository.findBottleForMonth(yearMonth)
         if (existing != null) {
             setSelectedBottle(existing)
             return BottleMonthSelectionResult.EXISTING
         }
-        return BottleMonthSelectionResult.CONFIRMATION_REQUIRED
+        return if (yearMonth > YearMonth.now(clock)) {
+            BottleMonthSelectionResult.FUTURE_MONTH
+        } else {
+            BottleMonthSelectionResult.CONFIRMATION_REQUIRED
+        }
     }
 
     /** Creates the confirmed month, or selects it if another operation created it meanwhile. */
@@ -189,6 +194,7 @@ class OpenBottleViewModel(
             setSelectedBottle(existing)
             return BottleMonthSelectionResult.EXISTING
         }
+        if (yearMonth > YearMonth.now(clock)) return BottleMonthSelectionResult.FUTURE_MONTH
         val state = _uiState.value as? OpenBottleUiState.Bottle ?: return null
         val (selected, result) = try {
             repository.createOpenBottle(yearMonth, state.bottle.totalCapacityCents) to

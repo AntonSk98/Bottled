@@ -293,6 +293,7 @@ private fun OpenBottleContent(
     val settingsDescription = stringResource(R.string.settings_menu_label)
     val monthPickerDescription = stringResource(R.string.bottle_month_picker_description)
     val monthChangeErrorMessage = stringResource(R.string.bottle_month_change_error)
+    val futureMonthErrorMessage = stringResource(R.string.bottle_future_month_error)
     val unsealErrorMessage = stringResource(R.string.unseal_bottle_error)
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -612,6 +613,7 @@ private fun OpenBottleContent(
     if (isMonthPickerOpen) {
         BottleMonthPickerDialog(
             currentMonth = state.bottle.yearMonth,
+            latestMonth = YearMonth.now(),
             locale = locale,
             onDismiss = { isMonthPickerOpen = false },
             onMonthSelected = { selectedMonth ->
@@ -624,6 +626,11 @@ private fun OpenBottleContent(
                             BottleMonthSelectionResult.CONFIRMATION_REQUIRED ->
                                 pendingBottleMonth = selectedMonth.toString()
                             BottleMonthSelectionResult.CREATED -> Unit
+                            BottleMonthSelectionResult.FUTURE_MONTH -> Toast.makeText(
+                                context,
+                                futureMonthErrorMessage,
+                                Toast.LENGTH_SHORT,
+                            ).show()
                             null -> Toast.makeText(
                                 context,
                                 monthChangeErrorMessage,
@@ -667,12 +674,18 @@ private fun OpenBottleContent(
                         isMonthUpdateInProgress = true
                         coroutineScope.launch {
                             try {
-                                if (viewModel.createBottleForMonth(month) == null) {
-                                    Toast.makeText(
+                                when (viewModel.createBottleForMonth(month)) {
+                                    BottleMonthSelectionResult.FUTURE_MONTH -> Toast.makeText(
+                                        context,
+                                        futureMonthErrorMessage,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    null -> Toast.makeText(
                                         context,
                                         monthChangeErrorMessage,
                                         Toast.LENGTH_SHORT,
                                     ).show()
+                                    else -> Unit
                                 }
                             } catch (_: SQLiteException) {
                                 Toast.makeText(
@@ -722,6 +735,7 @@ private fun OpenBottleContent(
 @Composable
 private fun BottleMonthPickerDialog(
     currentMonth: YearMonth,
+    latestMonth: YearMonth,
     locale: Locale,
     onDismiss: () -> Unit,
     onMonthSelected: (YearMonth) -> Unit,
@@ -757,7 +771,7 @@ private fun BottleMonthPickerDialog(
                     )
                     IconButton(
                         onClick = { selectedYear += 1 },
-                        enabled = selectedYear < 9999,
+                        enabled = selectedYear < latestMonth.year,
                         modifier = Modifier.semantics {
                             contentDescription = nextYearDescription
                         },
@@ -771,6 +785,7 @@ private fun BottleMonthPickerDialog(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         monthRow.forEach { month ->
+                            val enabled = YearMonth.of(selectedYear, month.value) <= latestMonth
                             val onClick = {
                                 onMonthSelected(YearMonth.of(selectedYear, month.value))
                             }
@@ -783,6 +798,7 @@ private fun BottleMonthPickerDialog(
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 4.dp),
                                     onClick = onClick,
+                                    enabled = enabled,
                                 ) {
                                     Text(monthLabel)
                                 }
@@ -791,6 +807,7 @@ private fun BottleMonthPickerDialog(
                                     modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(horizontal = 4.dp),
                                     onClick = onClick,
+                                    enabled = enabled,
                                 ) {
                                     Text(monthLabel)
                                 }
