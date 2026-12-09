@@ -44,30 +44,7 @@ interface MonthlyBottleDao {
     )
     suspend fun updateBottleCapacity(bottleId: Long, capacityCents: Long): Int
 
-    /** Atomically seals a bottle and ensures a current-month bottle exists. */
-    @Transaction
-    suspend fun sealBottleAndEnsureCurrentMonth(
-        bottleId: Long,
-        currentYearMonth: String,
-    ): MonthlyBottleEntity? {
-        val bottle = getOpenBottleForSealing(bottleId) ?: return null
-        if (sealBottle(bottleId) == 0) return null
-
-        getBottleForYearMonth(currentYearMonth)?.let { return it }
-
-        val replacement = MonthlyBottleEntity(
-            yearMonth = currentYearMonth,
-            totalCapacityCents = bottle.totalCapacityCents,
-        )
-        return replacement.copy(id = insert(replacement))
-    }
-
-    @Query(
-        "SELECT * FROM monthly_bottles WHERE id = :bottleId " +
-            "AND openSlot = 1 AND isSealed = 0 LIMIT 1",
-    )
-    suspend fun getOpenBottleForSealing(bottleId: Long): MonthlyBottleEntity?
-
+    /** Seals only the requested open bottle. */
     @Query(
         "UPDATE monthly_bottles SET isSealed = 1, openSlot = NULL " +
             "WHERE id = :bottleId AND openSlot = 1 AND isSealed = 0",

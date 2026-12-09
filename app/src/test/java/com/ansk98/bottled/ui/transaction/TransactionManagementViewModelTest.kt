@@ -176,10 +176,7 @@ class TransactionManagementViewModelTest {
             error("Unexpected create")
         override suspend fun updateBottleYearMonth(bottleId: Long, yearMonth: YearMonth): Boolean =
             error("Unexpected month update")
-        override suspend fun sealBottleAndEnsureCurrentMonth(
-            bottleId: Long,
-            currentMonth: YearMonth,
-        ): MonthlyBottle? =
+        override suspend fun sealBottle(bottleId: Long): Boolean =
             error("Unexpected seal")
         override suspend fun unsealBottle(bottleId: Long): Boolean =
             error("Unexpected unseal")

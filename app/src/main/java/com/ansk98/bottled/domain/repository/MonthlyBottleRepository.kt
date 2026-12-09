@@ -30,15 +30,8 @@ interface MonthlyBottleRepository {
     /** Reassigns [bottleId] only when it is open, empty, and the month is unused. */
     suspend fun updateBottleYearMonth(bottleId: Long, yearMonth: YearMonth): Boolean
 
-    /**
-     * Seals [bottleId] and ensures a current-month bottle exists.
-     *
-     * @return the current-month bottle, or `null` when the requested bottle could not be sealed.
-     */
-    suspend fun sealBottleAndEnsureCurrentMonth(
-        bottleId: Long,
-        currentMonth: YearMonth,
-    ): MonthlyBottle?
+    /** Seals [bottleId], returning false if it is not open. */
+    suspend fun sealBottle(bottleId: Long): Boolean
 
     /** Unseals [bottleId] without changing its transactions. */
     suspend fun unsealBottle(bottleId: Long): Boolean

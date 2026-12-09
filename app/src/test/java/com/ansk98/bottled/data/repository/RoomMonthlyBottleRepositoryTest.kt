@@ -13,7 +13,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -117,29 +116,24 @@ class RoomMonthlyBottleRepositoryTest {
     }
 
     @Test
-    fun sealBottle_selectsExistingCurrentMonthInsteadOfCreatingDuplicate() = runBlocking {
+    fun sealBottle_leavesOtherBottlesUnchanged() = runBlocking {
         val original = repository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(25_000))
         val current = repository.createOpenBottle(YearMonth.of(2027, 1), EuroCents(18_000))
 
-        val selected = repository.sealBottleAndEnsureCurrentMonth(original.id, current.yearMonth)
-
-        assertEquals(current, selected)
+        assertTrue(repository.sealBottle(original.id))
+        assertEquals(current, repository.observeBottle(current.id).first())
         assertEquals(2, repository.observeBottles().first().size)
         assertEquals(true, repository.observeBottle(original.id).first()?.isSealed)
     }
 
     @Test
-    fun sealBottle_createsCurrentMonthBottleOnlyWhenAbsent() = runBlocking {
+    fun sealBottle_doesNotCreateAnotherBottle() = runBlocking {
         val original = repository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(25_000))
         val currentMonth = YearMonth.of(2027, 1)
 
-        val selected = repository.sealBottleAndEnsureCurrentMonth(original.id, currentMonth)
-
-        assertEquals(currentMonth, selected?.yearMonth)
-        assertEquals(EuroCents(25_000), selected?.totalCapacityCents)
-        assertNotEquals(original.id, selected?.id)
-        assertEquals(2, repository.observeBottles().first().size)
-        assertEquals(true, repository.observeBottle(original.id).first()?.isSealed)
+        assertTrue(repository.sealBottle(original.id))
+        assertNull(repository.findBottleForMonth(currentMonth))
+        assertEquals(listOf(original.copy(isSealed = true)), repository.observeBottles().first())
     }
 
     @Test
@@ -157,9 +151,8 @@ class RoomMonthlyBottleRepositoryTest {
                 timestampEpochMillis = 1_798_761_600_000,
             ),
         )
-        val currentMonth = YearMonth.of(2027, 1)
-        val replacement = repository.sealBottleAndEnsureCurrentMonth(original.id, currentMonth)
-        assertNotNull(replacement)
+        assertTrue(repository.sealBottle(original.id))
+        repository.createOpenBottle(YearMonth.of(2027, 1), EuroCents(25_000))
 
         val unsealed = repository.findBottleForMonth(original.yearMonth)
         assertTrue(repository.unsealBottle(requireNotNull(unsealed).id))
@@ -187,7 +180,7 @@ class RoomMonthlyBottleRepositoryTest {
                 timestampEpochMillis = 1_798_761_600_000,
             ),
         )
-        repository.sealBottleAndEnsureCurrentMonth(december.id, december.yearMonth)
+        assertTrue(repository.sealBottle(december.id))
 
         val november = repository.createOpenBottle(YearMonth.of(2026, 11), december.totalCapacityCents)
 
@@ -199,13 +192,12 @@ class RoomMonthlyBottleRepositoryTest {
     }
 
     @Test
-    fun sealBottle_returnsNullWhenRequestedBottleIsNotOpen() = runBlocking {
-        assertNull(
-            repository.sealBottleAndEnsureCurrentMonth(
-                bottleId = -1,
-                currentMonth = YearMonth.of(2027, 1),
-            ),
-        )
+    fun sealBottle_returnsFalseWhenRequestedBottleIsNotOpen() = runBlocking {
+        assertFalse(repository.sealBottle(-1))
+        val bottle = repository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(10_000))
+        assertTrue(repository.sealBottle(bottle.id))
+        assertFalse(repository.sealBottle(bottle.id))
+        assertEquals(listOf(bottle.copy(isSealed = true)), repository.observeBottles().first())
     }
 
     @Test
@@ -246,7 +238,7 @@ class RoomMonthlyBottleRepositoryTest {
                 timestampEpochMillis = 1_800_000_000_000,
             ),
         )
-        repository.sealBottleAndEnsureCurrentMonth(bottle.id, bottle.yearMonth)
+        assertTrue(repository.sealBottle(bottle.id))
 
         assertTrue(repository.deleteBottle(bottle.id))
         assertNull(repository.observeBottle(bottle.id).first())

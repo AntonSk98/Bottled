@@ -207,11 +207,7 @@ class OpenBottleViewModel(
         if (currentState.bottle.isSealed || currentState.isSealing) return false
         _uiState.value = currentState.copy(isSealing = true, sealError = false)
         return try {
-            val currentMonthBottle = repository.sealBottleAndEnsureCurrentMonth(
-                bottleId = currentState.bottle.id,
-                currentMonth = YearMonth.now(clock),
-            )
-            if (currentMonthBottle == null) {
+            if (!repository.sealBottle(currentState.bottle.id)) {
                 setSealError(currentState.bottle.id)
                 false
             } else {

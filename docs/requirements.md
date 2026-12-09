@@ -62,12 +62,10 @@ monthly shelf, and sealed months stay read-only.
     that category. Archived categories cannot be edited until restored.
 
 12. **Sealing:** The user confirms before sealing the selected open bottle.
-    Sealing makes the bottle read-only and keeps it selected. A sealed bottle
-    hides the add-expense action and shows a cork when within capacity or a
-    black wrap when overflowing. Sealing and unsealing animate the cork or wrap
-    without changing the selected month. If no bottle exists for the current
-    local month, sealing also creates a new open bottle for that month using
-    the sealed bottle's capacity without navigating to it.
+    Sealing makes the bottle read-only and keeps it selected without creating
+    another bottle. A sealed bottle hides the add-expense action and shows a
+    cork when within capacity or a black wrap when overflowing. Sealing and
+    unsealing animate the cork or wrap without changing the selected month.
 
 13. **Unsealing:** A sealed bottle may be unsealed without losing its
     transactions. Unsealed bottles remain editable, and the app may have
@@ -118,9 +116,7 @@ monthly shelf, and sealed months stay read-only.
 4. When the user chooses to seal a bottle from the settings menu, the system
    shall ask for confirmation before sealing it.
 5. When the user confirms sealing, the system shall seal the selected bottle,
-   make it read-only, and keep it selected. If no bottle exists for the current
-   local month, it shall create a new open bottle for that month using the
-   sealed bottle's capacity without navigating to it.
+   make it read-only, and keep it selected without creating another bottle.
 6. When the user selects an existing sealed bottle and chooses to unseal it,
    the system shall preserve its transactions and allow edits.
 7. When the user breaks a bottle, the system shall not create a replacement.

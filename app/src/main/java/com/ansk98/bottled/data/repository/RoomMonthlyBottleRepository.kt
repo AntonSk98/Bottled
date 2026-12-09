@@ -42,11 +42,7 @@ class RoomMonthlyBottleRepository(
     override suspend fun updateBottleYearMonth(bottleId: Long, yearMonth: YearMonth): Boolean =
         transactionDao.updateBottleYearMonthIfEmpty(bottleId, yearMonth.toString())
 
-    override suspend fun sealBottleAndEnsureCurrentMonth(
-        bottleId: Long,
-        currentMonth: YearMonth,
-    ): MonthlyBottle? =
-        dao.sealBottleAndEnsureCurrentMonth(bottleId, currentMonth.toString())?.toDomain()
+    override suspend fun sealBottle(bottleId: Long): Boolean = dao.sealBottle(bottleId) > 0
 
     override suspend fun unsealBottle(bottleId: Long): Boolean =
         dao.unsealBottle(bottleId) > 0

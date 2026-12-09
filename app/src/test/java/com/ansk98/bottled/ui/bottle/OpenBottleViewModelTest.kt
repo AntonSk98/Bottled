@@ -283,7 +283,7 @@ class OpenBottleViewModelTest {
 
     @Test
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun sealKeepsPastBottleSelectedWhenCurrentMonthIsMissing() = runTest {
+    fun sealKeepsPastBottleSelectedWithoutCreatingCurrentMonth() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
@@ -303,8 +303,8 @@ class OpenBottleViewModelTest {
             assertEquals(november.id, selected.id)
             assertTrue(selected.isSealed)
             assertEquals(november.id, viewModel.selectedBottleId.value)
-            assertEquals(2, repository.bottlesFlow.value.size)
-            assertEquals(EuroCents(12_345), repository.findBottleForMonth(YearMonth.of(2026, 12))?.totalCapacityCents)
+            assertEquals(listOf(november.copy(isSealed = true)), repository.bottlesFlow.value)
+            assertEquals(null, repository.findBottleForMonth(YearMonth.of(2026, 12)))
         } finally {
             store.clear()
             runCurrent()
@@ -590,20 +590,12 @@ class OpenBottleViewModelTest {
             return true
         }
 
-        override suspend fun sealBottleAndEnsureCurrentMonth(
-            bottleId: Long,
-            currentMonth: YearMonth,
-        ): MonthlyBottle? {
-            val bottle = bottlesFlow.value.firstOrNull { it.id == bottleId && !it.isSealed } ?: return null
+        override suspend fun sealBottle(bottleId: Long): Boolean {
+            if (bottlesFlow.value.none { it.id == bottleId && !it.isSealed }) return false
             bottlesFlow.value = bottlesFlow.value.map {
                 if (it.id == bottleId) it.copy(isSealed = true) else it
             }
-            return findBottleForMonth(currentMonth) ?: MonthlyBottle(
-                nextId++,
-                currentMonth,
-                bottle.totalCapacityCents,
-                false,
-            ).also { bottlesFlow.value = bottlesFlow.value + it }
+            return true
         }
 
         override suspend fun unsealBottle(bottleId: Long): Boolean {
