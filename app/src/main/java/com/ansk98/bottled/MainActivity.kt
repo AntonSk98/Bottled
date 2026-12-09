@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -47,6 +48,9 @@ import com.ansk98.bottled.ui.shelf.ShelfScreen
 import com.ansk98.bottled.ui.shelf.ShelfViewModel
 import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
 import com.ansk98.bottled.ui.theme.BottledTheme
+import com.ansk98.bottled.ui.introduction.BOTTLED_DATABASE_NAME
+import com.ansk98.bottled.ui.introduction.IntroductionCompletion
+import com.ansk98.bottled.ui.introduction.IntroductionScreen
 
 /** Hosts local persistence and the bottle/category screens. */
 class MainActivity : ComponentActivity() {
@@ -54,7 +58,7 @@ class MainActivity : ComponentActivity() {
         Room.databaseBuilder(
             applicationContext,
             BottledDatabase::class.java,
-            "bottled.db",
+            BOTTLED_DATABASE_NAME,
         ).addMigrations(
             BottledDatabase.MIGRATION_1_2,
             BottledDatabase.MIGRATION_2_3,
@@ -98,111 +102,124 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             BottledTheme {
-                val locale = LocalConfiguration.current.locales[0]
-                var selectedScreen by rememberSaveable { mutableIntStateOf(0) }
-                var showCategoryManagement by rememberSaveable { mutableStateOf(false) }
-                val screenStateHolder = rememberSaveableStateHolder()
-                BackHandler {
-                    if (showCategoryManagement || selectedScreen != 0) {
-                        showCategoryManagement = false
-                        selectedScreen = 0
-                    } else {
-                        this@MainActivity.finish()
+                val introductionCompletion = remember { IntroductionCompletion(applicationContext) }
+                var showIntroduction by remember { mutableStateOf(introductionCompletion.isRequired()) }
+                if (showIntroduction) {
+                    IntroductionScreen(
+                        onComplete = {
+                            introductionCompletion.complete().also { saved ->
+                                if (saved) showIntroduction = false
+                            }
+                        },
+                        onExit = { finish() },
+                    )
+                } else {
+                    val locale = LocalConfiguration.current.locales[0]
+                    var selectedScreen by rememberSaveable { mutableIntStateOf(0) }
+                    var showCategoryManagement by rememberSaveable { mutableStateOf(false) }
+                    val screenStateHolder = rememberSaveableStateHolder()
+                    BackHandler {
+                        if (showCategoryManagement || selectedScreen != 0) {
+                            showCategoryManagement = false
+                            selectedScreen = 0
+                        } else {
+                            this@MainActivity.finish()
+                        }
                     }
-                }
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = MaterialTheme.colorScheme.background,
-                    bottomBar = {
-                        Column {
-                            HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
-                            )
-                            NavigationBar(
-                                modifier = Modifier.fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
-                                    .wrapContentWidth(Alignment.CenterHorizontally)
-                                    .widthIn(max = 640.dp).fillMaxWidth(),
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                tonalElevation = 0.dp,
-                            ) {
-                                NavigationBarItem(
-                                    selected = selectedScreen == 0,
-                                    onClick = {
-                                        selectedScreen = 0
-                                        showCategoryManagement = false
-                                    },
-                                    icon = {
-                                        BottledIcon(
-                                            BottledIconType.BOTTLE,
-                                            tint = if (selectedScreen == 0) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                        )
-                                    },
-                                    label = { Text(stringResource(R.string.navigation_bottle)) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    ),
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = MaterialTheme.colorScheme.background,
+                        bottomBar = {
+                            Column {
+                                HorizontalDivider(
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
                                 )
-                                NavigationBarItem(
-                                    selected = selectedScreen == 1,
-                                    onClick = {
-                                        selectedScreen = 1
-                                        showCategoryManagement = false
+                                NavigationBar(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                                        .wrapContentWidth(Alignment.CenterHorizontally)
+                                        .widthIn(max = 640.dp).fillMaxWidth(),
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    tonalElevation = 0.dp,
+                                ) {
+                                    NavigationBarItem(
+                                        selected = selectedScreen == 0,
+                                        onClick = {
+                                            selectedScreen = 0
+                                            showCategoryManagement = false
+                                        },
+                                        icon = {
+                                            BottledIcon(
+                                                BottledIconType.BOTTLE,
+                                                tint = if (selectedScreen == 0) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                            )
+                                        },
+                                        label = { Text(stringResource(R.string.navigation_bottle)) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        ),
+                                    )
+                                    NavigationBarItem(
+                                        selected = selectedScreen == 1,
+                                        onClick = {
+                                            selectedScreen = 1
+                                            showCategoryManagement = false
+                                        },
+                                        icon = {
+                                            BottledIcon(
+                                                BottledIconType.SHELF,
+                                                tint = if (selectedScreen == 1) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                            )
+                                        },
+                                        label = { Text(stringResource(R.string.navigation_shelf)) },
+                                        colors = NavigationBarItemDefaults.colors(
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                        ),
+                                    )
+                                }
+                            }
+                        },
+                    ) { innerPadding ->
+                        val contentModifier = Modifier.padding(innerPadding)
+                        if (showCategoryManagement) {
+                            CategoryManagementScreen(
+                                viewModel = categoryManagementViewModel,
+                                modifier = contentModifier,
+                            )
+                        } else if (selectedScreen == 0) {
+                            screenStateHolder.SaveableStateProvider("bottle") {
+                                OpenBottleScreen(
+                                    viewModel = openBottleViewModel,
+                                    transactionViewModel = transactionManagementViewModel,
+                                    onManageCategories = {
+                                        selectedScreen = 0
+                                        showCategoryManagement = true
                                     },
-                                    icon = {
-                                        BottledIcon(
-                                            BottledIconType.SHELF,
-                                            tint = if (selectedScreen == 1) {
-                                                MaterialTheme.colorScheme.primary
-                                            } else {
-                                                MaterialTheme.colorScheme.onSurfaceVariant
-                                            },
-                                        )
-                                    },
-                                    label = { Text(stringResource(R.string.navigation_shelf)) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    ),
+                                    modifier = contentModifier,
                                 )
                             }
-                        }
-                    },
-                ) { innerPadding ->
-                    val contentModifier = Modifier.padding(innerPadding)
-                    if (showCategoryManagement) {
-                        CategoryManagementScreen(
-                            viewModel = categoryManagementViewModel,
-                            modifier = contentModifier,
-                        )
-                    } else if (selectedScreen == 0) {
-                        screenStateHolder.SaveableStateProvider("bottle") {
-                            OpenBottleScreen(
-                                viewModel = openBottleViewModel,
-                                transactionViewModel = transactionManagementViewModel,
-                                onManageCategories = {
+                        } else {
+                            ShelfScreen(
+                                viewModel = shelfViewModel,
+                                locale = locale,
+                                onBottleSelected = { bottle ->
+                                    openBottleViewModel.selectBottleFromShelf(bottle)
                                     selectedScreen = 0
-                                    showCategoryManagement = true
+                                    showCategoryManagement = false
                                 },
                                 modifier = contentModifier,
                             )
                         }
-                    } else {
-                        ShelfScreen(
-                            viewModel = shelfViewModel,
-                            locale = locale,
-                            onBottleSelected = { bottle ->
-                                openBottleViewModel.selectBottleFromShelf(bottle)
-                                selectedScreen = 0
-                                showCategoryManagement = false
-                            },
-                            modifier = contentModifier,
-                        )
                     }
                 }
             }

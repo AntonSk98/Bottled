@@ -1,6 +1,19 @@
 <resources>
     <string name="app_name">Bottled</string>
-    <string name="first_launch_title">Dein Monatsbudget im Blick</string>
+    <string name="introduction_budget_title">Eine Flasche für deinen Monat</string>
+    <string name="introduction_budget_description">Lege ein Monatsbudget fest. Deine Flasche steht für das Geld, das dir zur Verfügung steht.</string>
+    <string name="introduction_expenses_title">Sieh, wohin dein Geld fließt</string>
+    <string name="introduction_expenses_description">Füge Ausgaben hinzu und ordne sie Kategorien zu. Jede Kategorie bildet eine farbige Schicht in deiner Flasche.</string>
+    <string name="introduction_remaining_title">Behalte den Überblick</string>
+    <string name="introduction_remaining_description">Die Luft über den Schichten ist dein Restbudget. Gibst du mehr als dein Budget aus, läuft die Flasche über.</string>
+    <string name="introduction_shelf_title">Deine Monate im Regal</string>
+    <string name="introduction_shelf_description">Sieh dir deine Flaschen im Regal an. Versiegle eine Flasche, um sie schreibzuschützen; du kannst sie später wieder entsiegeln.</string>
+    <string name="introduction_progress">Seite %1$d von %2$d</string>
+    <string name="introduction_next">Weiter</string>
+    <string name="introduction_back">Zurück</string>
+    <string name="introduction_finish">Los geht’s</string>
+    <string name="introduction_save_error">Dein Fortschritt konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="first_launch_title">Dein Monatsbudget</string>
     <string name="first_launch_storage_error">Deine Flasche konnte nicht gespeichert werden. Bitte versuche es erneut.</string>
     <string name="capacity_input_label">Monatliches Budget</string>
     <string name="create_bottle">Flasche erstellen</string>

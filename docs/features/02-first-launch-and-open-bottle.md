@@ -3,7 +3,8 @@
 ## Description
 
 Guide a new user through creating the first bottle and provide the editable
-open-bottle state for the current calendar month.
+open-bottle state for the current calendar month. Feature 20 introduces the
+app before this setup on a fresh installation.
 
 ## EARS requirements
 

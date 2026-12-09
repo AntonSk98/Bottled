@@ -19,6 +19,9 @@ monthly shelf, with sealed bottles remaining read-only.
   thousands grouping; a single `.` or `,` always indicates decimals.
 - A fresh installation starts with no categories and uses a short first-launch
   setup flow to create the first bottle and enter its capacity.
+- Before setup, a fresh installation shows an animated, offline introduction
+  to the app. Existing installations do not see it. Completing it is remembered
+  independently of bottle data.
 - If setup encounters an existing bottle for the current month, it selects
   that bottle instead of creating a duplicate. Storage failures are reported.
 - A replacement bottle created after manual sealing copies the previous

@@ -1,6 +1,19 @@
 <resources>
     <string name="app_name">Bottled</string>
-    <string name="first_launch_title">Your monthly budget at a glance</string>
+    <string name="introduction_budget_title">A bottle for your month</string>
+    <string name="introduction_budget_description">Set a monthly budget. Your bottle represents the money you have available.</string>
+    <string name="introduction_expenses_title">See where your money goes</string>
+    <string name="introduction_expenses_description">Add expenses and organize them into categories. Each category adds a colored layer to your bottle.</string>
+    <string name="introduction_remaining_title">Know what is left</string>
+    <string name="introduction_remaining_description">The air above the layers is your remaining budget. If you spend more than your budget, the bottle overflows.</string>
+    <string name="introduction_shelf_title">Keep your months on a shelf</string>
+    <string name="introduction_shelf_description">Browse your bottles on the shelf. Seal a bottle to make it read-only; you can unseal it later.</string>
+    <string name="introduction_progress">Page %1$d of %2$d</string>
+    <string name="introduction_next">Next</string>
+    <string name="introduction_back">Back</string>
+    <string name="introduction_finish">Get started</string>
+    <string name="introduction_save_error">Could not save your progress. Try again.</string>
+    <string name="first_launch_title">Your monthly budget</string>
     <string name="first_launch_storage_error">Could not save your bottle. Please try again.</string>
     <string name="capacity_input_label">Monthly budget</string>
     <string name="create_bottle">Create bottle</string>
