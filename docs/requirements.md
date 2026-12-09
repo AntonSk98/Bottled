@@ -168,6 +168,8 @@ monthly shelf, and sealed months stay read-only.
 14. The category management screen shall not display a descriptive subtitle.
     When a color is selected, tapping its chip shall open the color picker
     without a separate change-color action.
+15. When the user chooses to edit a category, the category management screen
+    shall scroll to the editing form at the top.
 
 ### Transactions
 
@@ -191,8 +193,11 @@ monthly shelf, and sealed months stay read-only.
    category-list scroll area.
 9. When no active categories are available in the add-transaction form, the
    system shall provide a rounded plus action to category management and retain
-   the draft when the user returns. If no category is selected when an active
-   category becomes available, it shall select the first active category.
+   the draft when the user returns.
+10. The add-transaction form shall not select a category automatically, even
+    when categories become available while preserving a draft. The user must
+    select an active category before saving. Editing retains the existing
+    category.
 
 ### Visualization and navigation
 
@@ -200,13 +205,14 @@ monthly shelf, and sealed months stay read-only.
    menu, the proportional bottle illustration, and Bottle/Shelf bottom
    navigation. It shall show the header add action only for an unsealed bottle.
    The month and year shall remain visible on narrow screens.
-2. The bottle screen shall show only categories with transactions in the open
-   bottle, with each category's name and euro total beside the bottle.
+2. The bottle screen shall not show category names, totals, or a category
+   summary beside the bottle. The transactions popup shall show all categories
+   with transactions and their euro totals.
 3. The bottle screen shall show proportional colored bands and remaining money
    as labeled air above the liquid.
-4. The bottle illustration and category labels shall adapt to available screen
-   width while keeping labels legible, with the bottle centered and labels to
-   its right as in the visual reference.
+4. The bottle illustration and remaining amount shall adapt to available screen
+   space and text scaling, with the bottle centered and the remaining amount
+   legible.
 5. The bottle screen shall not show total budget text, a separate expenses
    block beneath the bottle, or a bottom add button.
 6. When the user taps the header add action, the system shall open the
@@ -218,9 +224,12 @@ monthly shelf, and sealed months stay read-only.
 9. The transactions popup shall be collapsed by default and grouped by
    category. Each category row shall show an expansion indicator that changes
    with its state and provide an accessible expand or collapse action.
-   Categories without transactions shall not appear in the popup.
+   Categories without transactions shall not appear in the popup. When the
+   bottle has transactions, the popup shall show the latest transaction date
+   beneath its title; it shall omit the date for an empty bottle.
 10. Tapping the bottle, including any band, shall open that popup with all
-    categories collapsed. Side labels shall not open the popup.
+    categories collapsed. The bottle screen shall not add a separate action
+    for opening expenses.
 11. The shelf shall show sealed and unsealed bottles with month labels and the
     same active/sealed and within-capacity/overflowing visual states as the
     bottle screen.
@@ -251,9 +260,9 @@ monthly shelf, and sealed months stay read-only.
     preserving the hand-drawn cartoon bottle artwork.
 22. The shelf shall adapt its number of columns to the available width and
     text size, keeping bottle labels readable without horizontal scrolling.
-23. The bottle's remaining amount shall be visually prominent. Expense labels
-    shall show a category-color circle, name, and amount without marks or
-    connector lines extending from the bottle.
+23. The bottle's remaining amount shall be visually prominent. The transactions
+    popup shall identify categories by name and amount, without relying on color
+    alone.
 
 ### Purge and safety
 

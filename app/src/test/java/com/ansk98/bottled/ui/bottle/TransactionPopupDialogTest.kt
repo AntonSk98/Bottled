@@ -5,10 +5,21 @@ import com.ansk98.bottled.domain.model.EuroCents
 import com.ansk98.bottled.domain.model.ExpenseTransaction
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TransactionPopupDialogTest {
+    @Test
+    fun latestDateUsesRemainingExpensesRegardlessOfOrder() {
+        val older = ExpenseTransaction(1, 1, 1, EuroCents(100), "Older", Instant.parse("2026-11-02T12:00:00Z"))
+        val newer = older.copy(id = 2, timestamp = Instant.parse("2026-11-15T12:00:00Z"))
+
+        assertEquals(newer.timestamp, latestTransactionTimestamp(listOf(newer, older)))
+        assertEquals(older.timestamp, latestTransactionTimestamp(listOf(older)))
+        assertNull(latestTransactionTimestamp(emptyList()))
+    }
+
     @Test
     fun reassigningLastTransactionRemovesSourceCategory() {
         val source = Category(1, "Food", "#FF0000", null, false)

@@ -11,7 +11,7 @@ your spending in view.
 
 ## See Bottled in action
 
-Screenshots use illustrative data entered on a fresh installation.
+Screenshots use illustrative data.
 
 ### Meet your monthly bottle
 
@@ -47,7 +47,7 @@ remaining budget.
 
 ### Explore your spending
 
-Open the expense breakdown to see totals grouped by category.
+Tap the bottle to see expenses and totals grouped by category.
 
 ![Expenses grouped by category](docs/screenshots/expense-breakdown.png)
 

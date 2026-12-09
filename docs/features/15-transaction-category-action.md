@@ -16,8 +16,8 @@ management when no active category is available.
 - When the user selects that action, the system shall open category management.
 - When the user returns to the bottle screen, the system shall restore the
   add-transaction form and its entered values.
-- When an active category becomes available and no category is selected, the
-  system shall select the first active category.
+- When an active category becomes available, the form shall retain its draft
+  without automatically selecting a category.
 
 ## Tasks
 

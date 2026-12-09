@@ -20,8 +20,10 @@ and sealed bottles.
   system shall close the app immediately.
 - When the user taps the bottle, the system shall open the transactions popup.
 - When the user taps a band, the system shall open the collapsed popup.
-  Side labels shall not open the popup.
+- The popup shall show each used category's name and euro total.
 - The popup shall be collapsed by default and group rows by category.
+- When the bottle contains expenses, the popup shall show the latest expense
+  date below its title; an empty bottle shall show no date.
 - Categories without transactions shall not appear after transactions are
   reassigned or deleted.
 - Each category row shall show an expansion indicator that changes with its

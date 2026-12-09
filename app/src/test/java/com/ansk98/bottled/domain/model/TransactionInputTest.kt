@@ -80,6 +80,16 @@ class TransactionInputTest {
                 availableCategoryIds = setOf(7),
             ),
         )
+        assertEquals(
+            TransactionInputResult.Invalid(TransactionInputError.CATEGORY_UNAVAILABLE),
+            validateTransactionInput(
+                EuroCents(100),
+                month.atDay(1),
+                month,
+                categoryId = -1,
+                availableCategoryIds = setOf(7),
+            ),
+        )
     }
 
     @Test

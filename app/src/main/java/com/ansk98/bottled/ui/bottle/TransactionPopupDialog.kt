@@ -47,6 +47,7 @@ import com.ansk98.bottled.ui.transaction.TransactionEditorDialog
 import com.ansk98.bottled.ui.transaction.TransactionManagementUiState
 import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
 import com.ansk98.bottled.ui.transaction.operationErrorText
+import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -83,7 +84,21 @@ internal fun TransactionPopupDialog(
 
     if (editorTransaction == null && deleteCandidate == null) AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.transactions_title)) },
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.transactions_title))
+                latestTransactionTimestamp(state.transactions)?.let { timestamp ->
+                    Text(
+                        text = stringResource(
+                            R.string.transactions_latest_date,
+                            dateFormatter.format(viewModel.localDate(timestamp)),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
@@ -261,6 +276,9 @@ internal data class TransactionPopupGroup(
     val colorHex: String?,
     val transactions: List<ExpenseTransaction>,
 )
+
+internal fun latestTransactionTimestamp(transactions: List<ExpenseTransaction>): Instant? =
+    transactions.maxOfOrNull(ExpenseTransaction::timestamp)
 
 internal fun buildTransactionPopupGroups(
     categories: List<Category>,

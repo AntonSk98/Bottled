@@ -10,10 +10,10 @@ mint-light identity, category colors, and existing interactions.
 
 - The app shall use a cohesive visual hierarchy, restrained accents, and
   consistent typography and controls across its screens and dialogs.
-- The bottle screen shall retain its hand-drawn bottle and readable category
-  labels alongside it, including on narrow screens and with enlarged text.
-- The remaining amount shall be visually prominent; category labels shall use
-  color circles without marks or connector lines extending from the bottle.
+- The bottle screen shall retain its hand-drawn bottle and a readable remaining
+  amount, including on narrow screens and with enlarged text. Category details
+  shall appear in the transactions popup.
+- The remaining amount shall be visually prominent.
 - The shelf shall adjust its column count to available width and text size
   without horizontal scrolling or obscuring its labels.
 - Sealing, unsealing, and breaking shall retain their existing visual feedback

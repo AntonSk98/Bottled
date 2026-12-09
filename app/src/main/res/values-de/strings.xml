@@ -34,6 +34,7 @@
     <string name="amount_error_precision">Verwende höchstens zwei Nachkommastellen.</string>
     <string name="amount_error_large">Der Betrag ist zu groß.</string>
     <string name="transactions_title">Ausgaben</string>
+    <string name="transactions_latest_date">Letzte Ausgabe: %1$s</string>
     <string name="transactions_category_expanded">Ausgeklappt</string>
     <string name="transactions_category_collapsed">Eingeklappt</string>
     <string name="transactions_category_expand">Kategorie ausklappen</string>
@@ -122,7 +123,7 @@
     <string name="category_error_empty_name">Gib einen Kategorienamen ein.</string>
     <string name="category_error_color">Wähle eine Farbe aus der Palette.</string>
     <string name="category_error_color_assigned">Diese Farbe wird bereits von einer anderen Kategorie verwendet.</string>
-    <string name="category_error_no_colors">Alle 48 Palettenfarben sind vergeben. Die Palette unterstützt bis zu 48 Kategorien.</string>
+    <string name="category_error_no_colors">Alle 30 Palettenfarben sind vergeben. Die Palette unterstützt bis zu 30 Kategorien.</string>
     <string name="category_error_storage">Die Kategorie konnte nicht aktualisiert werden. Versuche es erneut.</string>
     <string name="category_error_not_found">Diese Kategorie ist nicht mehr verfügbar. Aktualisiere und versuche es erneut.</string>
     <string name="category_color_coral">Koralle</string>

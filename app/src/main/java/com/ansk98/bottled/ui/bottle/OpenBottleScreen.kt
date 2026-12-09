@@ -9,14 +9,12 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,7 +57,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -462,49 +459,26 @@ private fun OpenBottleContent(
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
 
-        BoxWithConstraints(
+        Box(
             modifier = Modifier.weight(1f).widthIn(max = 800.dp).fillMaxWidth()
                 .align(Alignment.CenterHorizontally),
         ) {
-            val density = LocalDensity.current
-            val fontScale = density.fontScale.coerceAtLeast(1f)
-            val chartHeight = maxOf(
-                maxHeight,
-                140.dp + 104.dp * fontScale + (112.dp * fontScale + 8.dp) * categorySpending.size,
+            BottleVisualization(
+                geometry = visualization,
+                isSealed = state.bottle.isSealed,
+                accessibilityDescription = bottleAccessibilityDescription,
+                sealProgress = sealProgress.value,
+                remainingLabel = stringResource(R.string.remaining_label),
+                remainingAmount = remainingAmount,
+                onBottleClick = {
+                    if (!isBreaking) {
+                        expandedCategoryId = null
+                        isPopupOpen = true
+                    }
+                },
+                smashProgress = if (isBreaking) smashProgress.value else null,
+                modifier = Modifier.fillMaxSize(),
             )
-            val chartScrollState = rememberScrollState()
-            LaunchedEffect(isBreaking, sealProgress.isRunning, chartHeight, maxHeight) {
-                if (isBreaking) {
-                    chartScrollState.scrollTo(with(density) { ((chartHeight - maxHeight) / 2).roundToPx() })
-                } else if (sealProgress.isRunning) {
-                    val bottleHeight = minOf(chartHeight * 0.80f, maxWidth * 1.45f, 560.dp)
-                    val neckPosition = (chartHeight - bottleHeight) / 2
-                    val scrollTarget = (neckPosition - maxHeight * 0.25f).coerceAtLeast(0.dp)
-                    chartScrollState.scrollTo(with(density) { scrollTarget.roundToPx() })
-                }
-            }
-            Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(chartScrollState),
-            ) {
-                BottleVisualization(
-                    categories = categorySpending,
-                    geometry = visualization,
-                    isSealed = state.bottle.isSealed,
-                    accessibilityDescription = bottleAccessibilityDescription,
-                    sealProgress = sealProgress.value,
-                    remainingLabel = stringResource(R.string.remaining_label),
-                    remainingAmount = remainingAmount,
-                    locale = locale,
-                    onBottleClick = {
-                        if (!isBreaking) {
-                            expandedCategoryId = null
-                            isPopupOpen = true
-                        }
-                    },
-                    smashProgress = if (isBreaking) smashProgress.value else null,
-                    modifier = Modifier.fillMaxWidth().height(chartHeight),
-                )
-            }
         }
     }
 

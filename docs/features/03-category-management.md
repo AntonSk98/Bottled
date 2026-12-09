@@ -28,6 +28,8 @@ behavior, and safe handling of categories referenced by transactions.
   creation and explain that no colors are available.
 - When the user edits an active category, the system shall update its name or
   color in current and historical views.
+- When the user chooses to edit a category, the screen shall scroll to its
+  editing form at the top.
 - While a category is archived, the system shall prevent name and color edits
   until the category is restored.
 - When the user archives a category, the system shall preserve its

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -35,6 +36,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +51,7 @@ import com.ansk98.bottled.domain.model.Category
 import com.ansk98.bottled.domain.model.CategoryColor
 import com.ansk98.bottled.domain.model.CategoryInputError
 import java.time.format.TextStyle
+import kotlinx.coroutines.launch
 
 /** Full-screen editor for creating, editing, archiving, and restoring categories. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -60,6 +63,8 @@ fun CategoryManagementScreen(
     val state by viewModel.uiState.collectAsState()
     val locale = LocalConfiguration.current.locales[0]
     var isColorPickerOpen by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
 
     if (state.isLoading) {
         Box(
@@ -72,6 +77,7 @@ fun CategoryManagementScreen(
     }
 
     LazyColumn(
+        state = listState,
         modifier = modifier.fillMaxSize().wrapContentWidth(Alignment.CenterHorizontally)
             .widthIn(max = 640.dp).fillMaxWidth(),
         contentPadding = PaddingValues(20.dp),
@@ -197,7 +203,10 @@ fun CategoryManagementScreen(
                 CategoryRow(
                     category = category,
                     enabled = !state.isSaving,
-                    onEdit = { viewModel.editCategory(category) },
+                    onEdit = {
+                        viewModel.editCategory(category)
+                        coroutineScope.launch { listState.animateScrollToItem(0) }
+                    },
                     onArchive = { viewModel.archiveCategory(category.id) },
                     onRestore = { viewModel.restoreCategory(category.id) },
                     onDelete = { viewModel.requestDeletion(category) },

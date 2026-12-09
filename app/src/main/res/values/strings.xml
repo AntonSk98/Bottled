@@ -34,6 +34,7 @@
     <string name="amount_error_precision">Use no more than two decimal places.</string>
     <string name="amount_error_large">Amount is too large.</string>
     <string name="transactions_title">Expenses</string>
+    <string name="transactions_latest_date">Latest expense: %1$s</string>
     <string name="transactions_category_expanded">Expanded</string>
     <string name="transactions_category_collapsed">Collapsed</string>
     <string name="transactions_category_expand">Expand category</string>
@@ -122,7 +123,7 @@
     <string name="category_error_empty_name">Enter a category name.</string>
     <string name="category_error_color">Choose a color from the palette.</string>
     <string name="category_error_color_assigned">That color is already used by another category.</string>
-    <string name="category_error_no_colors">All 48 palette colors are assigned. The palette supports up to 48 categories.</string>
+    <string name="category_error_no_colors">All 30 palette colors are assigned. The palette supports up to 30 categories.</string>
     <string name="category_error_storage">Could not update the category. Try again.</string>
     <string name="category_error_not_found">This category is no longer available. Refresh and try again.</string>
     <string name="category_color_coral">Coral</string>

@@ -2,22 +2,14 @@ package com.ansk98.bottled.ui.bottle
 
 import androidx.core.graphics.toColorInt
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,39 +36,32 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ansk98.bottled.R
-import com.ansk98.bottled.domain.model.BottleCategorySpending
 import com.ansk98.bottled.domain.model.BottleVisualizationGeometry
-import com.ansk98.bottled.ui.formatting.formatForUi
-import java.util.Locale
 import kotlin.math.sin
 
 /**
- * Draws a responsive bottle and its category labels. [sealProgress] runs from open (0)
+ * Draws a responsive bottle and its remaining amount. [sealProgress] runs from open (0)
  * to sealed (1); [smashProgress] is null when idle or runs from 0 to 1 when breaking.
  * The bottle Canvas exposes [accessibilityDescription] and an action to open transactions.
  */
 @Composable
 fun BottleVisualization(
-    categories: List<BottleCategorySpending>,
     geometry: BottleVisualizationGeometry,
     isSealed: Boolean,
     accessibilityDescription: String,
     remainingLabel: String,
     remainingAmount: String,
-    locale: Locale,
     onBottleClick: () -> Unit,
     modifier: Modifier = Modifier,
     sealProgress: Float = if (isSealed) 1f else 0f,
     smashProgress: Float? = null,
 ) {
-    val labels = categories.asReversed()
     val colors = MaterialTheme.colorScheme
     val breakProgress = smashProgress?.coerceIn(0f, 1f)
     val shardProgress = breakProgress?.let { ((it - IMPACT_FRACTION) / (1f - IMPACT_FRACTION)).coerceIn(0f, 1f) } ?: 0f
-    val labelAlpha = (1f - shardProgress * 3f).coerceIn(0f, 1f)
+    val annotationAlpha = (1f - shardProgress * 3f).coerceIn(0f, 1f)
     val openTransactionsLabel = stringResource(R.string.bottle_open_transactions)
 
     BoxWithConstraints(modifier = modifier) {
@@ -85,14 +70,12 @@ fun BottleVisualization(
         val bottleHeight = minOf(chartHeight * 0.80f, maxWidth * 1.45f, 560.dp)
         val bottleWidth = minOf(maxWidth * 0.34f, bottleHeight * 0.34f)
         val bottleTop = (chartHeight - bottleHeight) / 2
-        val remainingHeight = 104.dp * fontScale
-        val rowHeight = 112.dp * fontScale
-        val labelSpacing = 8.dp
-        val maxRemainingTop = (
-            chartHeight - (rowHeight * labels.size + labelSpacing * labels.size + remainingHeight + 12.dp)
-            ).coerceAtLeast(0.dp)
+        val remainingHeight = minOf(88.dp * fontScale, chartHeight * 0.4f)
+        val maxRemainingTop = (chartHeight - remainingHeight).coerceAtLeast(0.dp)
         val remainingTop = (bottleTop + bottleHeight * 0.22f).coerceIn(0.dp, maxRemainingTop)
-        val labelWidth = maxWidth * 0.34f
+        val bottleCenter = maxWidth * BOTTLE_CENTER_FRACTION
+        val annotationWidth = (maxWidth - bottleCenter - bottleWidth * BODY_HALF_WIDTH - 8.dp)
+            .coerceAtLeast(0.dp)
 
         Canvas(
             modifier = Modifier
@@ -150,68 +133,25 @@ fun BottleVisualization(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .offset(y = remainingTop)
-                .width(labelWidth)
-                .height(chartHeight - remainingTop)
-                .graphicsLayer { alpha = labelAlpha },
+                .width(annotationWidth)
+                .height(remainingHeight)
+                .graphicsLayer { alpha = annotationAlpha },
+            verticalArrangement = Arrangement.Center,
         ) {
-            Column(
-                modifier = Modifier.height(remainingHeight),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = remainingLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = remainingAmount,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.height(12.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(labelSpacing)) {
-                labels.forEach { category ->
-                    Row(
-                        modifier = Modifier
-                            .width(labelWidth)
-                            .height(rowHeight)
-                            .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Spacer(
-                            Modifier.size(9.dp)
-                                .background(Color(category.colorHex.toColorInt()), CircleShape)
-                                .border(
-                                    BorderStroke(0.5.dp, colors.onSurface.copy(alpha = 0.25f)),
-                                    CircleShape,
-                                ),
-                        )
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = category.name,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = category.spendingCents.formatForUi(locale),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.onSurface,
-                                maxLines = 3,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-            }
+            Text(
+                text = remainingLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = remainingAmount,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

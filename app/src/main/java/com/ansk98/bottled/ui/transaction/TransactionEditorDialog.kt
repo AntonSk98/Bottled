@@ -29,11 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -96,7 +94,6 @@ internal fun TransactionEditorDialog(
         mutableLongStateOf(
             transaction?.categoryId
                 ?.takeIf { id -> categories.any { it.id == id } }
-                ?: categories.firstOrNull()?.id
                 ?: -1L,
         )
     }
@@ -106,15 +103,6 @@ internal fun TransactionEditorDialog(
     val selectedDate = LocalDate.ofEpochDay(selectedDateEpochDay)
     var isDatePickerOpen by rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
-
-    LaunchedEffect(categories, selectedCategoryId) {
-        if (selectedCategoryId == -1L) {
-            categories.firstOrNull { !it.isArchived }?.let {
-                selectedCategoryId = it.id
-                onInputChanged()
-            }
-        }
-    }
 
     AlertDialog(
         onDismissRequest = onDismiss,

@@ -9,10 +9,8 @@ Simplify the bottle annotations and popup entry point, building on features 05,
 
 - When the user taps the bottle, including a category band, the system shall
   open the transactions popup with all categories collapsed.
-- When the user taps a category label, the system shall not open the popup.
-- The bottle screen shall show a category-color circle, name, and amount for
-  each expense category without marks or connector lines extending from the
-  bottle, including when category amounts differ greatly.
+- The bottle screen shall not show category labels or a category summary;
+  category names and totals shall appear in the transactions popup.
 - The bottle shall retain its accessible action for opening the popup, without
   separate category-opening actions.
 

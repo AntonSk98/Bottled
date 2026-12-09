@@ -10,6 +10,8 @@ changes and their verification.
 
 - When the user adds a transaction, the system shall require a positive euro
   amount and one non-archived category.
+- The add form shall start without a selected category and shall not select one
+  automatically when the available categories change.
 - When the user opens the add or edit form, the system shall leave all inputs
   unfocused and keep the keyboard closed until the user selects an input.
 - The form shall default the date to today in the device’s local timezone when
