@@ -13,8 +13,7 @@ mint-light identity, category colors, and existing interactions.
 - The bottle screen shall retain its hand-drawn bottle and readable category
   labels alongside it, including on narrow screens and with enlarged text.
 - The remaining amount shall be visually prominent; category labels shall use
-  color markers matched to short marks at visible bands rather than overlapping
-  connector lines.
+  color circles without marks or connector lines extending from the bottle.
 - The shelf shall adjust its column count to available width and text size
   without horizontal scrolling or obscuring its labels.
 - Sealing, unsealing, and breaking shall retain their existing visual feedback
@@ -31,7 +30,7 @@ Agent status: Complete (Copilot)
   unused bottle-screen UI code.
 - [x] Adapt the shelf and bottle layouts to width and text scaling.
 - [x] Redesign remaining and category annotations with clear hierarchy and
-  matching band markers, retaining category tap actions.
+  category-color markers.
 - [x] Refine bottle transition motion without changing lifecycle behavior.
 - [x] Run the relevant local JVM build and tests.
 - [x] Manually verify bottle, shelf, categories, and dialogs at narrow and wide

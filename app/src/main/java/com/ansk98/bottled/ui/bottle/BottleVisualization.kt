@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -39,10 +38,8 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -51,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ansk98.bottled.R
 import com.ansk98.bottled.domain.model.BottleCategorySpending
-import com.ansk98.bottled.domain.model.BottleLayer
 import com.ansk98.bottled.domain.model.BottleVisualizationGeometry
 import com.ansk98.bottled.ui.formatting.formatForUi
 import java.util.Locale
@@ -60,7 +56,7 @@ import kotlin.math.sin
 /**
  * Draws a responsive bottle and its category labels. [sealProgress] runs from open (0)
  * to sealed (1); [smashProgress] is null when idle or runs from 0 to 1 when breaking.
- * The bottle Canvas exposes [accessibilityDescription] and category transaction actions.
+ * The bottle Canvas exposes [accessibilityDescription] and an action to open transactions.
  */
 @Composable
 fun BottleVisualization(
@@ -72,7 +68,6 @@ fun BottleVisualization(
     remainingAmount: String,
     locale: Locale,
     onBottleClick: () -> Unit,
-    onCategoryClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
     sealProgress: Float = if (isSealed) 1f else 0f,
     smashProgress: Float? = null,
@@ -82,17 +77,6 @@ fun BottleVisualization(
     val breakProgress = smashProgress?.coerceIn(0f, 1f)
     val shardProgress = breakProgress?.let { ((it - IMPACT_FRACTION) / (1f - IMPACT_FRACTION)).coerceIn(0f, 1f) } ?: 0f
     val labelAlpha = (1f - shardProgress * 3f).coerceIn(0f, 1f)
-    val categoryActions = categories.map { category ->
-        CustomAccessibilityAction(
-            label = stringResource(
-                R.string.bottle_show_category_transactions,
-                category.name,
-            ),
-        ) {
-            onCategoryClick(category.categoryId)
-            true
-        }
-    }
     val openTransactionsLabel = stringResource(R.string.bottle_open_transactions)
 
     BoxWithConstraints(modifier = modifier) {
@@ -113,7 +97,7 @@ fun BottleVisualization(
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(geometry, bottleWidth, bottleHeight, onBottleClick, onCategoryClick) {
+                .pointerInput(bottleWidth, bottleHeight, onBottleClick) {
                     detectTapGestures { point ->
                         val cx = size.width * BOTTLE_CENTER_FRACTION
                         val bottleWidthPx = bottleWidth.toPx()
@@ -122,21 +106,8 @@ fun BottleVisualization(
                         val insideBottle =
                             point.x in (cx - bottleWidthPx * BODY_HALF_WIDTH)..(cx + bottleWidthPx * BODY_HALF_WIDTH) &&
                                 point.y in top..(top + bottleHeightPx)
-                        if (!insideBottle) return@detectTapGestures
-
-                        val fillTop = top + bottleHeightPx * FILL_TOP_FRACTION
-                        val fillBottom = top + bottleHeightPx * FILL_BOTTOM_FRACTION
-                        val fraction = (fillBottom - point.y) / (fillBottom - fillTop)
-                        val selectedLayer = geometry.layers.lastOrNull { layer ->
-                            layer.category.spendingCents.cents > 0 &&
-                                fraction >= layer.startFraction &&
-                                fraction < layer.endFraction &&
-                                fraction <= 1.0
-                        }
-                        if (selectedLayer == null) {
+                        if (insideBottle) {
                             onBottleClick()
-                        } else {
-                            onCategoryClick(selectedLayer.category.categoryId)
                         }
                     }
                 }
@@ -147,7 +118,6 @@ fun BottleVisualization(
                         onBottleClick()
                         true
                     }
-                    customActions = categoryActions
                 },
         ) {
             val bottleWidthPx = bottleWidth.toPx()
@@ -171,12 +141,6 @@ fun BottleVisualization(
             } else {
                 drawIntactBottle()
             }
-            drawBandMarkers(
-                layers = geometry.layers,
-                bottleWidth = bottleWidth.toPx(),
-                bottleHeight = bottleHeight.toPx(),
-                alpha = labelAlpha,
-            )
             if (breakProgress != null) {
                 drawSmashHammer(bottleWidthPx, bottleHeightPx, breakProgress)
             }
@@ -216,7 +180,6 @@ fun BottleVisualization(
                         modifier = Modifier
                             .width(labelWidth)
                             .height(rowHeight)
-                            .clickable(role = Role.Button) { onCategoryClick(category.categoryId) }
                             .padding(vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -363,40 +326,6 @@ private fun DrawScope.drawSmashHammer(bottleWidth: Float, bottleHeight: Float, p
                 cornerRadius = CornerRadius(hammerSize * 0.04f),
             )
         }
-    }
-}
-
-private fun DrawScope.drawBandMarkers(
-    layers: List<BottleLayer>,
-    bottleWidth: Float,
-    bottleHeight: Float,
-    alpha: Float,
-) {
-    val centerX = size.width * BOTTLE_CENTER_FRACTION
-    val top = (size.height - bottleHeight) / 2f
-    val bodyRight = centerX + bottleWidth * BODY_HALF_WIDTH
-    val fillTop = top + bottleHeight * FILL_TOP_FRACTION
-    val fillBottom = top + bottleHeight * FILL_BOTTOM_FRACTION
-    layers.filter { it.startFraction < 1.0 && it.endFraction > it.startFraction }.forEach { layer ->
-        // Only the visible portion of an overflowing layer lies inside the glass.
-        val layerCenter = ((layer.startFraction + minOf(layer.endFraction, 1.0)) / 2.0).toFloat()
-        val y = fillBottom - layerCenter * (fillBottom - fillTop)
-        val start = Offset(bodyRight + 2.dp.toPx(), y)
-        val end = Offset(bodyRight + 5.dp.toPx(), y)
-        drawLine(
-            color = Color(0xFF43564D).copy(alpha = alpha * 0.6f),
-            start = start,
-            end = end,
-            strokeWidth = 3.dp.toPx(),
-            cap = StrokeCap.Round,
-        )
-        drawLine(
-            color = Color(layer.category.colorHex.toColorInt()).copy(alpha = alpha),
-            start = start,
-            end = end,
-            strokeWidth = 2.dp.toPx(),
-            cap = StrokeCap.Round,
-        )
     }
 }
 

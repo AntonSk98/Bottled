@@ -12,7 +12,6 @@
     <string name="bottle_status_within_capacity">Im Budget</string>
     <string name="bottle_visualization_accessibility">Flasche für %1$s %2$d, %3$s, %4$s, %5$s: %6$s</string>
     <string name="bottle_open_transactions">Ausgaben dieser Flasche öffnen</string>
-    <string name="bottle_show_category_transactions">Ausgaben für %1$s anzeigen</string>
     <string name="capacity_edit_title">Budget anpassen</string>
     <string name="capacity_edit_description">Dein Budget, deine Entscheidung: Passe es jederzeit an.</string>
     <string name="save_capacity">Speichern</string>
@@ -24,6 +23,8 @@
     <string name="transactions_title">Ausgaben</string>
     <string name="transactions_category_expanded">Ausgeklappt</string>
     <string name="transactions_category_collapsed">Eingeklappt</string>
+    <string name="transactions_category_expand">Kategorie ausklappen</string>
+    <string name="transactions_category_collapse">Kategorie einklappen</string>
     <string name="transaction_popup_row">%1$s · %2$s</string>
     <string name="close">Schließen</string>
     <string name="transactions_loading">Ausgaben werden geladen…</string>

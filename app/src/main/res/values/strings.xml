@@ -12,7 +12,6 @@
     <string name="bottle_status_within_capacity">Within capacity</string>
     <string name="bottle_visualization_accessibility">Bottle for %1$s %2$d, %3$s, %4$s, %5$s: %6$s</string>
     <string name="bottle_open_transactions">Open expenses in this bottle</string>
-    <string name="bottle_show_category_transactions">Show expenses for %1$s</string>
     <string name="capacity_edit_title">Adjust budget</string>
     <string name="capacity_edit_description">Your budget, your choice: adjust it anytime.</string>
     <string name="save_capacity">Save</string>
@@ -24,6 +23,8 @@
     <string name="transactions_title">Expenses</string>
     <string name="transactions_category_expanded">Expanded</string>
     <string name="transactions_category_collapsed">Collapsed</string>
+    <string name="transactions_category_expand">Expand category</string>
+    <string name="transactions_category_collapse">Collapse category</string>
     <string name="transaction_popup_row">%1$s · %2$s</string>
     <string name="close">Close</string>
     <string name="transactions_loading">Loading expenses…</string>

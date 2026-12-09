@@ -1,5 +1,6 @@
 package com.ansk98.bottled.ui.bottle
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,11 +27,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
@@ -109,11 +112,19 @@ internal fun TransactionPopupDialog(
                             val cents = transaction.amountCents.cents
                             if (Long.MAX_VALUE - total < cents) Long.MAX_VALUE else total + cents
                         }
+                        val isExpanded = expandedCategoryId == group.categoryId
                         val categoryStateDescription = stringResource(
-                            if (expandedCategoryId == group.categoryId) {
+                            if (isExpanded) {
                                 R.string.transactions_category_expanded
                             } else {
                                 R.string.transactions_category_collapsed
+                            },
+                        )
+                        val categoryActionLabel = stringResource(
+                            if (isExpanded) {
+                                R.string.transactions_category_collapse
+                            } else {
+                                R.string.transactions_category_expand
                             },
                         )
                         Row(
@@ -121,7 +132,10 @@ internal fun TransactionPopupDialog(
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .semantics { stateDescription = categoryStateDescription }
-                                .clickable(role = Role.Button) { onCategoryClick(group.categoryId) },
+                                .clickable(
+                                    role = Role.Button,
+                                    onClickLabel = categoryActionLabel,
+                                ) { onCategoryClick(group.categoryId) },
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
@@ -143,8 +157,27 @@ internal fun TransactionPopupDialog(
                                 text = EuroCents(categoryTotal).formatForUi(locale),
                                 style = MaterialTheme.typography.labelLarge,
                             )
+                            val indicatorColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            Canvas(modifier = Modifier.size(20.dp)) {
+                                val upper = size.height * if (isExpanded) 0.62f else 0.38f
+                                val lower = size.height * if (isExpanded) 0.38f else 0.62f
+                                drawLine(
+                                    color = indicatorColor,
+                                    start = Offset(size.width * 0.25f, upper),
+                                    end = Offset(size.width * 0.5f, lower),
+                                    strokeWidth = 2.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                )
+                                drawLine(
+                                    color = indicatorColor,
+                                    start = Offset(size.width * 0.5f, lower),
+                                    end = Offset(size.width * 0.75f, upper),
+                                    strokeWidth = 2.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                )
+                            }
                         }
-                        if (expandedCategoryId == group.categoryId) {
+                        if (isExpanded) {
                             if (group.transactions.isEmpty()) {
                                 Text(
                                     text = stringResource(R.string.transactions_empty),

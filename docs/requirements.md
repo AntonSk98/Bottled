@@ -194,9 +194,10 @@ monthly shelf, with sealed bottles remaining read-only.
 8. When spending exceeds capacity, the bottle shall show a cracked,
    overflowing state with capped foam, drips, crack leak, and puddle.
 9. The transactions popup shall be collapsed by default and grouped by
-   category.
-10. Tapping the bottle, a band, or a side label shall open that popup; tapping
-   a band or label shall pre-expand its category.
+   category. Each category row shall show an expansion indicator that changes
+   with its state and provide an accessible expand or collapse action.
+10. Tapping the bottle, including any band, shall open that popup with all
+    categories collapsed. Side labels shall not open the popup.
 11. The shelf shall show sealed and unsealed bottles with month labels and the
     same active/sealed and within-capacity/overflowing visual states as the
     bottle screen.
@@ -228,8 +229,8 @@ monthly shelf, with sealed bottles remaining read-only.
 22. The shelf shall adapt its number of columns to the available width and
     text size, keeping bottle labels readable without horizontal scrolling.
 23. The bottle's remaining amount shall be visually prominent. Expense labels
-    shall use category-color markers matched to short marks at visible bands,
-    avoiding overlapping connector lines while retaining names and amounts.
+    shall show a category-color circle, name, and amount without marks or
+    connector lines extending from the bottle.
 
 ### Purge and safety
 

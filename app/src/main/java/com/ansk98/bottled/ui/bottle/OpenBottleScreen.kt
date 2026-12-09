@@ -501,12 +501,6 @@ private fun OpenBottleContent(
                             isPopupOpen = true
                         }
                     },
-                    onCategoryClick = { categoryId ->
-                        if (!isBreaking) {
-                            expandedCategoryId = categoryId
-                            isPopupOpen = true
-                        }
-                    },
                     smashProgress = if (isBreaking) smashProgress.value else null,
                     modifier = Modifier.fillMaxWidth().height(chartHeight),
                 )

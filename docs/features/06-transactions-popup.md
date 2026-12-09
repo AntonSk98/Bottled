@@ -19,9 +19,12 @@ and sealed bottles.
   system shall navigate to Bottle. When system Back is invoked on Bottle, the
   system shall close the app immediately.
 - When the user taps the bottle, the system shall open the transactions popup.
-- When the user taps a band or side label, the system shall open the popup
-  with that category pre-expanded.
+- When the user taps a band, the system shall open the collapsed popup.
+  Side labels shall not open the popup.
 - The popup shall be collapsed by default and group rows by category.
+- Each category row shall show an expansion indicator that changes with its
+  state and provide an accessible expand or collapse action.
+- When the user taps a category row, the system shall toggle its expansion.
 - When a category row expands, the system shall show each transaction’s title,
   date, and amount.
 - When the user swipes an open-bottle transaction right, the popup shall reveal
@@ -38,13 +41,16 @@ and sealed bottles.
 
 Agent status: Complete (Copilot)
 
+- [x] Add visible and accessible category expansion and collapse indicators.
+- [x] Run the relevant local JVM build.
+- [x] Manually verify category indicators and expand/collapse actions in the
+  transactions popup, including with enlarged text.
 - [x] Implement Bottle/Shelf bottom-navigation selection state.
 - [x] Manually verify Bottle/Shelf navigation.
 - [x] Build the modal popup with collapsed and expanded category rows.
 - [x] Manually verify popup interaction and dismissal.
-- [x] Connect bottle, band, and side-label tap targets with optional category
-  pre-expansion.
-- [x] Manually verify tap targets and optional pre-expansion.
+- [x] Connect the bottle and its bands to the transactions popup.
+- [x] Manually verify bottle tap targets.
 - [x] Disable transaction edit and delete actions in the popup for sealed
   bottles.
 - [x] Implement Back navigation to Bottle and immediate app exit from Bottle.
