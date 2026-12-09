@@ -11,12 +11,13 @@ behavior, and safe handling of categories referenced by transactions.
   assigned, but no other archived category may be newly assigned.
 - The system shall start with no categories.
 - When the user saves a trimmed, non-empty name and a color from the curated
-  pastel palette, the system shall create a category available to new
+  category palette, the system shall create a category available to new
   transactions.
 - When the user enters a blank name or a color outside the curated palette, the
   system shall reject the category input.
-- The curated pastel palette shall contain 48 colors, and the system shall
-  assign each color to no more than one category at a time.
+- The curated category palette shall contain 30 visually distinct colors, with
+  a CIE76 color difference of at least 25 between every pair, and the system
+  shall assign each color to no more than one category at a time.
 - When the user edits a category, the system shall keep its current color
   selectable for that category and hide colors assigned to other categories.
 - When a color is selected, tapping its chip shall open the color picker;
@@ -50,6 +51,6 @@ Agent status: Complete (Copilot session)
 
 - [x] Create the category entity, DAO, repository, and ViewModel.
 - [x] Build the categories screen with create, edit, archive, and restore.
-- [x] Add a 48-color curated palette, unique color assignment, and validation.
+- [x] Add a curated palette, unique color assignment, and validation.
 - [x] Add tests for archive safety, historical references, and color uniqueness.
 - [x] Manually verify category creation, editing, archiving, and restoration.

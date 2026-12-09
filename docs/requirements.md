@@ -121,10 +121,11 @@ monthly shelf, with sealed bottles remaining read-only.
 ### Categories
 
 1. The system shall allow a user to create a category with a trimmed,
-   non-empty name and a color selected from the curated pastel palette.
+   non-empty name and a color selected from the curated category palette.
 2. The system shall allow a user to rename and recolor an active category.
-3. The curated category palette shall contain 48 colors, and each color shall
-   be assigned to no more than one category at a time.
+3. The curated category palette shall contain 30 visually distinct colors,
+   with a CIE76 color difference of at least 25 between every pair, and each
+   color shall be assigned to no more than one category at a time.
 4. When a category is edited, its current color shall remain available to that
    category, while colors assigned to other categories shall not be selectable.
 5. Archived categories shall continue to reserve their assigned colors.

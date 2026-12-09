@@ -18,6 +18,7 @@ derive a playful overflow state without using chart libraries.
 - The bottle screen shall not show a separate expenses block below the bottle.
 - The bottle screen shall show colored bands proportional to each category’s
   spending divided by bottle capacity.
+- The category bands shall use the distinct category palette from feature 21.
 - The bottle screen shall show remaining money as labeled air above the liquid.
 - The bottle and labels shall resize and reflow for the available screen width.
 - If spending exceeds capacity, the system shall show a cracked bottle,

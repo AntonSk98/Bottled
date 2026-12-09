@@ -383,52 +383,34 @@ private fun categoryColorName(color: CategoryColor): String = stringResource(
     when (color) {
         CategoryColor.CORAL -> R.string.category_color_coral
         CategoryColor.PEACH -> R.string.category_color_peach
-        CategoryColor.APRICOT -> R.string.category_color_apricot
-        CategoryColor.SALMON -> R.string.category_color_salmon
-        CategoryColor.MELON -> R.string.category_color_melon
-        CategoryColor.BLUSH -> R.string.category_color_blush
-        CategoryColor.ROSE -> R.string.category_color_rose
         CategoryColor.BERRY -> R.string.category_color_berry
         CategoryColor.TANGERINE -> R.string.category_color_tangerine
-        CategoryColor.AMBER -> R.string.category_color_amber
-        CategoryColor.HONEY -> R.string.category_color_honey
-        CategoryColor.BUTTER -> R.string.category_color_butter
-        CategoryColor.CUSTARD -> R.string.category_color_custard
         CategoryColor.LEMON -> R.string.category_color_lemon
-        CategoryColor.CHARTREUSE -> R.string.category_color_chartreuse
         CategoryColor.OLIVE -> R.string.category_color_olive
         CategoryColor.SAGE -> R.string.category_color_sage
         CategoryColor.MINT -> R.string.category_color_mint
-        CategoryColor.PISTACHIO -> R.string.category_color_pistachio
-        CategoryColor.FERN -> R.string.category_color_fern
-        CategoryColor.MOSS -> R.string.category_color_moss
-        CategoryColor.CELADON -> R.string.category_color_celadon
-        CategoryColor.SEAFOAM -> R.string.category_color_seafoam
-        CategoryColor.TURQUOISE -> R.string.category_color_turquoise
         CategoryColor.TEAL -> R.string.category_color_teal
-        CategoryColor.AQUA -> R.string.category_color_aqua
-        CategoryColor.CYAN -> R.string.category_color_cyan
-        CategoryColor.ICE -> R.string.category_color_ice
         CategoryColor.SKY -> R.string.category_color_sky
-        CategoryColor.DENIM -> R.string.category_color_denim
         CategoryColor.BLUE -> R.string.category_color_blue
-        CategoryColor.PERIWINKLE -> R.string.category_color_periwinkle
-        CategoryColor.SLATE_BLUE -> R.string.category_color_slate_blue
         CategoryColor.LAVENDER -> R.string.category_color_lavender
-        CategoryColor.LILAC -> R.string.category_color_lilac
         CategoryColor.VIOLET -> R.string.category_color_violet
-        CategoryColor.IRIS -> R.string.category_color_iris
-        CategoryColor.ORCHID -> R.string.category_color_orchid
-        CategoryColor.MAUVE -> R.string.category_color_mauve
         CategoryColor.PLUM -> R.string.category_color_plum
-        CategoryColor.SAND -> R.string.category_color_sand
-        CategoryColor.BEIGE -> R.string.category_color_beige
-        CategoryColor.LATTE -> R.string.category_color_latte
         CategoryColor.COCOA -> R.string.category_color_cocoa
-        CategoryColor.STONE -> R.string.category_color_stone
-        CategoryColor.SILVER -> R.string.category_color_silver
         CategoryColor.SLATE -> R.string.category_color_slate
-        CategoryColor.FOG -> R.string.category_color_fog
+        CategoryColor.LIME -> R.string.category_color_lime
+        CategoryColor.COBALT -> R.string.category_color_cobalt
+        CategoryColor.MAGENTA -> R.string.category_color_magenta
+        CategoryColor.ORCHID -> R.string.category_color_orchid
+        CategoryColor.FOREST -> R.string.category_color_forest
+        CategoryColor.EMERALD -> R.string.category_color_emerald
+        CategoryColor.BEIGE -> R.string.category_color_beige
+        CategoryColor.RED -> R.string.category_color_red
+        CategoryColor.CHARTREUSE -> R.string.category_color_chartreuse
+        CategoryColor.BLUSH -> R.string.category_color_blush
+        CategoryColor.CRIMSON -> R.string.category_color_crimson
+        CategoryColor.LILAC -> R.string.category_color_lilac
+        CategoryColor.FERN -> R.string.category_color_fern
+        CategoryColor.MAUVE -> R.string.category_color_mauve
     },
 )
 
