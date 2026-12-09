@@ -111,10 +111,11 @@
     <string name="category_close">Schließen</string>
     <string name="category_delete_title">Kategorie löschen?</string>
     <string name="category_delete_message">„%1$s“ endgültig löschen? Dies kann nicht rückgängig gemacht werden.</string>
-    <string name="category_in_use_title">Kategorie wird noch verwendet</string>
-    <string name="category_in_use_message">„%1$s“ wird in diesen Flaschen verwendet. Ordne ihre Ausgaben vor dem Löschen einer anderen Kategorie zu.</string>
-    <string name="category_in_use_unseal">Öffne versiegelte Flaschen vor der Bearbeitung.</string>
-    <string name="category_in_use_bottle">%1$s %2$d — %3$s</string>
+    <string name="category_in_use_title">Kategorie kann nicht gelöscht werden</string>
+    <string name="category_in_use_message">Die Kategorie „%1$s“ wird von Ausgaben in einer oder mehreren Flaschen verwendet. Um diese Kategorie zu löschen, entferne diese Ausgaben oder ordne sie einer anderen Kategorie zu.</string>
+    <string name="category_in_use_affected">Betroffene Flaschen:</string>
+    <string name="category_in_use_unseal">Versiegelte Flaschen vor der Bearbeitung ihrer Ausgaben entsiegeln.</string>
+    <string name="category_in_use_bottle">%1$s %2$d</string>
     <string name="category_archived_label">Archiviert</string>
     <string name="category_list_title">Deine Kategorien</string>
     <string name="category_list_empty">Noch keine Kategorien vorhanden.</string>

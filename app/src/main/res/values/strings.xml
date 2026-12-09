@@ -111,10 +111,11 @@
     <string name="category_close">Close</string>
     <string name="category_delete_title">Delete category?</string>
     <string name="category_delete_message">Delete “%1$s” permanently? This cannot be undone.</string>
-    <string name="category_in_use_title">Category is still in use</string>
-    <string name="category_in_use_message">“%1$s” is used in these bottles. Change their expenses to another category before deleting.</string>
-    <string name="category_in_use_unseal">Unseal sealed bottles before editing.</string>
-    <string name="category_in_use_bottle">%1$s %2$d — %3$s</string>
+    <string name="category_in_use_title">Cannot delete category</string>
+    <string name="category_in_use_message">Category “%1$s” is used by expenses in one or more bottles. To delete this category, remove those expenses or assign them to another category.</string>
+    <string name="category_in_use_affected">Affected bottles:</string>
+    <string name="category_in_use_unseal">Unseal sealed bottles before editing their expenses.</string>
+    <string name="category_in_use_bottle">%1$s %2$d</string>
     <string name="category_archived_label">Archived</string>
     <string name="category_list_title">Your categories</string>
     <string name="category_list_empty">No categories yet.</string>

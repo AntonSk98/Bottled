@@ -227,6 +227,7 @@ fun CategoryManagementScreen(
                     if (dialog.referencingBottles.any { it.isSealed }) {
                         Text(stringResource(R.string.category_in_use_unseal))
                     }
+                    Text(stringResource(R.string.category_in_use_affected))
                     dialog.referencingBottles.forEach { bottle ->
                         val month = bottle.yearMonth.month.getDisplayName(TextStyle.FULL, locale)
                         Text(
@@ -234,9 +235,6 @@ fun CategoryManagementScreen(
                                 R.string.category_in_use_bottle,
                                 month,
                                 bottle.yearMonth.year,
-                                stringResource(
-                                    if (bottle.isSealed) R.string.bottle_status_sealed else R.string.shelf_status_active,
-                                ),
                             ),
                         )
                     }

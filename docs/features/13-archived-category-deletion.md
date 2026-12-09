@@ -14,9 +14,12 @@ features 04 and 10 with safe permanent deletion of archived categories.
   deleting it and releasing its color.
 - If transactions reference the archived category, the system shall retain it
   and show all distinct bottles containing those transactions, including sealed
-  bottles, and explain that they must be recategorized first.
+  bottles, and explain that their transactions must be removed or recategorized
+  before the category can be deleted. The affected-bottle list shall show
+  month and year only, without active or sealed status.
 - While a bottle is sealed, its transactions shall remain read-only and the
-  user shall be told to unseal it before recategorizing.
+  localized deletion dialog shall tell the user to unseal sealed bottles before
+  editing them.
 - If references or archive status change before deletion, the system shall
   recheck them and shall not delete a referenced or active category.
 - If a storage operation fails, the system shall show an error without claiming
