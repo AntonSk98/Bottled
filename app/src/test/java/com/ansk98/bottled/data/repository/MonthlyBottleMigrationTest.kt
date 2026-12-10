@@ -8,10 +8,10 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Entity
 import androidx.room.Index
+import androidx.room.ForeignKey
 import com.ansk98.bottled.data.local.BottledDatabase
 import com.ansk98.bottled.data.local.entity.CategoryEntity
 import com.ansk98.bottled.data.local.entity.MonthlyBottleEntity
-import com.ansk98.bottled.data.local.entity.TransactionEntity
 import java.time.YearMonth
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -35,17 +35,40 @@ data class LegacyMonthlyBottleV3(
     val openSlot: Int? = if (isSealed) null else 1,
 )
 
+@Entity(
+    tableName = "transactions",
+    foreignKeys = [
+        ForeignKey(entity = LegacyMonthlyBottleV3::class, parentColumns = ["id"], childColumns = ["bottleId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = CategoryEntity::class, parentColumns = ["id"], childColumns = ["categoryId"], onDelete = ForeignKey.RESTRICT),
+    ],
+    indices = [Index("bottleId"), Index("categoryId")],
+)
+data class LegacyTransactionV3(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bottleId: Long,
+    val categoryId: Long,
+    val amountCents: Long,
+    val note: String?,
+    val timestampEpochMillis: Long,
+)
+
 @Dao
 interface LegacyMonthlyBottleV3Dao {
     @Insert
     fun insert(bottle: LegacyMonthlyBottleV3): Long
+
+    @Insert
+    fun insertCategory(category: CategoryEntity): Long
+
+    @Insert
+    fun insertTransaction(transaction: LegacyTransactionV3): Long
 }
 
 @Database(
     entities = [
         LegacyMonthlyBottleV3::class,
         CategoryEntity::class,
-        TransactionEntity::class,
+        LegacyTransactionV3::class,
     ],
     version = 3,
     exportSchema = false,
@@ -68,10 +91,22 @@ class MonthlyBottleMigrationTest {
             LegacyBottledDatabaseV3::class.java,
             databaseName,
         ).allowMainThreadQueries().build()
-        legacyDatabase.monthlyBottleDao().insert(
+        val bottleId = legacyDatabase.monthlyBottleDao().insert(
             LegacyMonthlyBottleV3(
                 yearMonth = YearMonth.of(2026, 12).toString(),
                 totalCapacityCents = 25_000,
+            ),
+        )
+        val categoryId = legacyDatabase.monthlyBottleDao().insertCategory(
+            CategoryEntity(name = "Food", colorHex = "#AABBCC", isArchived = true),
+        )
+        legacyDatabase.monthlyBottleDao().insertTransaction(
+            LegacyTransactionV3(
+                bottleId = bottleId,
+                categoryId = categoryId,
+                amountCents = 1234,
+                note = "Lunch",
+                timestampEpochMillis = 1_800_000_000_000,
             ),
         )
         legacyDatabase.close()
@@ -80,7 +115,8 @@ class MonthlyBottleMigrationTest {
             context,
             BottledDatabase::class.java,
             databaseName,
-        ).addMigrations(BottledDatabase.MIGRATION_3_4)
+        ).addMigrations(BottledDatabase.MIGRATION_3_4, BottledDatabase.MIGRATION_4_5)
+            .addMigrations(BottledDatabase.MIGRATION_5_6)
             .allowMainThreadQueries()
             .build()
         try {
@@ -91,6 +127,14 @@ class MonthlyBottleMigrationTest {
                 ),
             )
             assertEquals(2, upgradedDatabase.monthlyBottleDao().observeBottles().first().size)
+            val expense = upgradedDatabase.transactionDao().observeTransactions(bottleId).first().single()
+            assertEquals("Lunch", expense.note)
+            assertEquals(1234L, expense.amountCents)
+            assertEquals(false, expense.isFromTemplate)
+            val category = upgradedDatabase.categoryDao().observeCategories().first().single()
+            assertEquals(categoryId, category.id)
+            assertEquals("Food", category.name)
+            assertEquals(false, category.isArchived)
         } finally {
             upgradedDatabase.close()
             context.deleteDatabase(databaseName)

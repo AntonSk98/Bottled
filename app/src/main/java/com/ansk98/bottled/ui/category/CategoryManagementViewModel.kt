@@ -31,9 +31,10 @@ enum class CategoryManagementError {
 data class CategoryDeletionDialog(
     val category: Category,
     val referencingBottles: List<MonthlyBottle> = emptyList(),
+    val referencingTemplates: List<String> = emptyList(),
 )
 
-/** State used by the category editor and its active/archived category list. */
+/** State used by the category editor and category list. */
 data class CategoryManagementUiState(
     val categories: List<Category> = emptyList(),
     val name: String = "",
@@ -45,7 +46,7 @@ data class CategoryManagementUiState(
     val isSaving: Boolean = false,
     val deletionDialog: CategoryDeletionDialog? = null,
 ) {
-    /** Palette colors not assigned to a different category, including archived categories. */
+    /** Palette colors not assigned to a different category. */
     val availableColors: List<CategoryColor>
         get() {
             val unavailableColors = categories
@@ -56,7 +57,7 @@ data class CategoryManagementUiState(
         }
 }
 
-/** Manages category editing while keeping archived categories available to history. */
+/** Manages category editing and safe deletion. */
 class CategoryManagementViewModel(
     private val repository: CategoryRepository,
 ) : ViewModel() {
@@ -69,7 +70,7 @@ class CategoryManagementViewModel(
                 _uiState.update { state ->
                     val updated = state.copy(categories = categories, isLoading = false)
                     val editingStillActive = updated.editingCategoryId == null ||
-                        categories.any { it.id == updated.editingCategoryId && !it.isArchived }
+                        categories.any { it.id == updated.editingCategoryId }
                     val editable = if (editingStillActive) updated else updated.copy(
                         name = "",
                         selectedColor = null,
@@ -108,7 +109,7 @@ class CategoryManagementViewModel(
 
     /** Loads an existing category into the editor. */
     fun editCategory(category: Category) {
-        if (category.isArchived || _uiState.value.isSaving) return
+        if (_uiState.value.isSaving) return
         _uiState.update {
             val editing = it.copy(
                 name = category.name,
@@ -198,44 +199,9 @@ class CategoryManagementViewModel(
         }
     }
 
-    /** Archives a category in place so transaction references remain valid. */
-    fun archiveCategory(categoryId: Long) {
-        updateArchiveState(categoryId, archive = true)
-    }
-
-    /** Restores an archived category for new transactions. */
-    fun restoreCategory(categoryId: Long) {
-        updateArchiveState(categoryId, archive = false)
-    }
-
-    private fun updateArchiveState(categoryId: Long, archive: Boolean) {
-        if (_uiState.value.isSaving) return
-        _uiState.update { it.copy(operationError = null, isSaving = true) }
-        viewModelScope.launch {
-            try {
-                val changed = if (archive) {
-                    repository.archiveCategory(categoryId)
-                } else {
-                    repository.restoreCategory(categoryId)
-                }
-                if (!changed) {
-                    _uiState.update {
-                        it.copy(operationError = CategoryManagementError.CATEGORY_NOT_FOUND)
-                    }
-                }
-            } catch (_: SQLiteException) {
-                _uiState.update {
-                    it.copy(operationError = CategoryManagementError.STORAGE)
-                }
-            } finally {
-                _uiState.update { it.copy(isSaving = false) }
-            }
-        }
-    }
-
     /** Checks whether deletion requires recategorizing transactions first. */
     fun requestDeletion(category: Category) {
-        if (!category.isArchived || _uiState.value.isSaving) return
+        if (_uiState.value.isSaving) return
         _uiState.update { it.copy(isSaving = true, operationError = null) }
         viewModelScope.launch {
             try {
@@ -248,17 +214,19 @@ class CategoryManagementViewModel(
         }
     }
 
-    /** Rechecks archive state and references before permanently deleting the category. */
+    /** Rechecks references before permanently deleting the category. */
     fun confirmDeletion() {
         val state = _uiState.value
         val dialog = state.deletionDialog ?: return
-        if (state.isSaving || dialog.referencingBottles.isNotEmpty()) return
+        if (state.isSaving || dialog.referencingBottles.isNotEmpty() ||
+            dialog.referencingTemplates.isNotEmpty()
+        ) return
         _uiState.update { it.copy(isSaving = true, operationError = null) }
         viewModelScope.launch {
             try {
                 showDeletionResult(
                     dialog.category,
-                    repository.deleteArchivedCategory(dialog.category.id),
+                    repository.deleteCategory(dialog.category.id),
                     deleted = true,
                 )
             } catch (_: SQLiteException) {
@@ -287,7 +255,7 @@ class CategoryManagementViewModel(
                     deletionDialog = if (deleted) null else CategoryDeletionDialog(category),
                 )
                 is CategoryDeletionResult.Referenced -> it.copy(
-                    deletionDialog = CategoryDeletionDialog(category, result.bottles),
+                    deletionDialog = CategoryDeletionDialog(category, result.bottles, result.templates),
                 )
                 CategoryDeletionResult.Unavailable -> it.copy(
                     deletionDialog = null,

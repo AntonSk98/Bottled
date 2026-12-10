@@ -9,8 +9,7 @@ make the category bands from feature 05 easier to distinguish.
 
 - The category palette shall contain 30 colors with a CIE76 color difference of
   at least 25 between every pair.
-- Each palette color shall remain assignable to at most one category, including
-  archived categories.
+- Each palette color shall remain assignable to at most one category.
 - When all colors are assigned, the localized message shall state the correct
   palette limit of 30 categories.
 - The transactions popup shall identify categories without relying on color

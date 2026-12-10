@@ -3,11 +3,11 @@
 ## Description
 
 Extend the add-transaction form from feature 04 with direct access to category
-management when no active category is available.
+management when no category is available.
 
 ## EARS requirements
 
-- When the add-transaction form has no active categories, the system shall
+- When the add-transaction form has no categories, the system shall
   show an accessible, rounded plus button next to the category heading instead
   of an empty-category message.
 - The plus button shall use the same background color as the save button.
@@ -16,7 +16,7 @@ management when no active category is available.
 - When the user selects that action, the system shall open category management.
 - When the user returns to the bottle screen, the system shall restore the
   add-transaction form and its entered values.
-- When an active category becomes available, the form shall retain its draft
+- When a category becomes available, the form shall retain its draft
   without automatically selecting a category.
 
 ## Tasks

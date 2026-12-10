@@ -6,6 +6,5 @@ data class BottleCategoryTransactionEntity(
     val categoryId: Long,
     val name: String,
     val colorHex: String,
-    val isArchived: Boolean,
     val amountCents: Long,
 )

@@ -16,10 +16,10 @@ import kotlinx.coroutines.flow.Flow
 interface TransactionDao {
     /** Emits categorized transactions across all bottles in display order. */
     @Query(
-        "SELECT t.bottleId, c.id AS categoryId, c.name, c.colorHex, c.isArchived, " +
+        "SELECT t.bottleId, c.id AS categoryId, c.name, c.colorHex, " +
             "t.amountCents FROM transactions t " +
             "JOIN categories c ON c.id = t.categoryId " +
-            "ORDER BY t.bottleId ASC, c.isArchived ASC, c.name COLLATE NOCASE ASC, " +
+            "ORDER BY t.bottleId ASC, c.name COLLATE NOCASE ASC, " +
             "c.id ASC, t.id ASC",
     )
     fun observeBottleCategoryTransactions(): Flow<List<BottleCategoryTransactionEntity>>
@@ -68,9 +68,7 @@ interface TransactionDao {
         if (!isTransactionInOpenBottle(transaction.id, transaction.bottleId)) {
             throw TransactionWriteException(TransactionWriteError.BOTTLE_NOT_OPEN)
         }
-        if (!isCategoryAvailable(transaction.categoryId) &&
-            !hasCategory(transaction.id, transaction.categoryId)
-        ) {
+        if (!isCategoryAvailable(transaction.categoryId)) {
             throw TransactionWriteException(TransactionWriteError.CATEGORY_UNAVAILABLE)
         }
         return update(
@@ -130,11 +128,8 @@ interface TransactionDao {
     )
     suspend fun isTransactionInOpenBottle(transactionId: Long, bottleId: Long): Boolean
 
-    @Query("SELECT EXISTS(SELECT 1 FROM categories WHERE id = :categoryId AND isArchived = 0)")
+    @Query("SELECT EXISTS(SELECT 1 FROM categories WHERE id = :categoryId)")
     suspend fun isCategoryAvailable(categoryId: Long): Boolean
-
-    @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE id = :transactionId AND categoryId = :categoryId)")
-    suspend fun hasCategory(transactionId: Long, categoryId: Long): Boolean
 
     @Query("SELECT EXISTS(SELECT 1 FROM transactions WHERE id = :transactionId)")
     suspend fun transactionExists(transactionId: Long): Boolean

@@ -10,22 +10,25 @@ import com.ansk98.bottled.data.local.entity.MonthlyBottleEntity
 import com.ansk98.bottled.domain.model.CategoryColorAlreadyAssignedException
 import kotlinx.coroutines.flow.Flow
 
-/** Result of an atomic archived-category deletion check. */
+/** Result of an atomic category deletion check. */
 sealed interface CategoryDeletionCheck {
     data object Allowed : CategoryDeletionCheck
     data object Unavailable : CategoryDeletionCheck
-    data class Referenced(val bottles: List<MonthlyBottleEntity>) : CategoryDeletionCheck
+    data class Referenced(
+        val bottles: List<MonthlyBottleEntity>,
+        val templates: List<String> = emptyList(),
+    ) : CategoryDeletionCheck
 }
 
 /** Database operations for category persistence. */
 @Dao
 interface CategoryDao {
-    /** Emits all categories, with active categories first and names alphabetically within each group. */
-    @Query("SELECT * FROM categories ORDER BY isArchived ASC, name COLLATE NOCASE ASC, id ASC")
+    /** Emits categories alphabetically. */
+    @Query("SELECT * FROM categories ORDER BY name COLLATE NOCASE ASC, id ASC")
     fun observeCategories(): Flow<List<CategoryEntity>>
 
     /** Emits only categories available for new transactions. */
-    @Query("SELECT * FROM categories WHERE isArchived = 0 ORDER BY name COLLATE NOCASE ASC, id ASC")
+    @Query("SELECT * FROM categories ORDER BY name COLLATE NOCASE ASC, id ASC")
     fun observeAvailableCategories(): Flow<List<CategoryEntity>>
 
     /** Inserts a category and returns its generated database ID. */
@@ -39,7 +42,7 @@ interface CategoryDao {
     )
     suspend fun getColorHexes(excludingCategoryId: Long?): List<String>
 
-    /** Checks whether a color is assigned to another category, including archived categories. */
+    /** Checks whether a color is assigned to another category. */
     @Query(
         "SELECT EXISTS(SELECT 1 FROM categories " +
             "WHERE colorHex = :colorHex COLLATE NOCASE " +
@@ -56,8 +59,8 @@ interface CategoryDao {
         return insert(category)
     }
 
-    /** Updates an active category while preserving its database ID. */
-    @Query("UPDATE categories SET name = :name, colorHex = :colorHex WHERE id = :categoryId AND isArchived = 0")
+    /** Updates a category while preserving its database ID. */
+    @Query("UPDATE categories SET name = :name, colorHex = :colorHex WHERE id = :categoryId")
     suspend fun update(categoryId: Long, name: String, colorHex: String): Int
 
     /** Atomically checks color availability and updates a category in place. */
@@ -73,16 +76,8 @@ interface CategoryDao {
         return update(categoryId, name, colorHex) > 0
     }
 
-    /** Archives a category in place, preserving IDs held by historical transactions. */
-    @Query("UPDATE categories SET isArchived = 1 WHERE id = :categoryId AND isArchived = 0")
-    suspend fun archive(categoryId: Long): Int
-
-    /** Restores an archived category in place. */
-    @Query("UPDATE categories SET isArchived = 0 WHERE id = :categoryId AND isArchived = 1")
-    suspend fun restore(categoryId: Long): Int
-
-    @Query("SELECT EXISTS(SELECT 1 FROM categories WHERE id = :categoryId AND isArchived = 1)")
-    suspend fun isArchived(categoryId: Long): Boolean
+    @Query("SELECT EXISTS(SELECT 1 FROM categories WHERE id = :categoryId)")
+    suspend fun exists(categoryId: Long): Boolean
 
     @Query(
         "SELECT DISTINCT b.* FROM monthly_bottles b " +
@@ -91,19 +86,26 @@ interface CategoryDao {
     )
     suspend fun referencingBottles(categoryId: Long): List<MonthlyBottleEntity>
 
+    @Query("SELECT title FROM transaction_templates WHERE categoryId = :categoryId ORDER BY title COLLATE NOCASE, id")
+    suspend fun referencingTemplates(categoryId: Long): List<String>
+
     @Query(
-        "DELETE FROM categories WHERE id = :categoryId AND isArchived = 1 " +
-            "AND NOT EXISTS (SELECT 1 FROM transactions WHERE categoryId = :categoryId)",
+        "DELETE FROM categories WHERE id = :categoryId " +
+            "AND NOT EXISTS (SELECT 1 FROM transactions WHERE categoryId = :categoryId) " +
+            "AND NOT EXISTS (SELECT 1 FROM transaction_templates WHERE categoryId = :categoryId)",
     )
-    suspend fun deleteUnreferencedArchived(categoryId: Long): Int
+    suspend fun deleteUnreferenced(categoryId: Long): Int
 
     /** Checks references and optionally deletes in the same database transaction. */
     @Transaction
-    suspend fun checkArchivedDeletion(categoryId: Long, delete: Boolean): CategoryDeletionCheck {
-        if (!isArchived(categoryId)) return CategoryDeletionCheck.Unavailable
+    suspend fun checkDeletion(categoryId: Long, delete: Boolean): CategoryDeletionCheck {
+        if (!exists(categoryId)) return CategoryDeletionCheck.Unavailable
         val bottles = referencingBottles(categoryId)
-        if (bottles.isNotEmpty()) return CategoryDeletionCheck.Referenced(bottles)
-        if (delete && deleteUnreferencedArchived(categoryId) == 0) {
+        val templates = referencingTemplates(categoryId)
+        if (bottles.isNotEmpty() || templates.isNotEmpty()) {
+            return CategoryDeletionCheck.Referenced(bottles, templates)
+        }
+        if (delete && deleteUnreferenced(categoryId) == 0) {
             return CategoryDeletionCheck.Unavailable
         }
         return CategoryDeletionCheck.Allowed

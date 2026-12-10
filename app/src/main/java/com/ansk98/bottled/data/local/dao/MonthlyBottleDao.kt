@@ -6,6 +6,11 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import com.ansk98.bottled.data.local.entity.MonthlyBottleEntity
+import com.ansk98.bottled.data.local.entity.TransactionEntity
+import com.ansk98.bottled.data.local.entity.TransactionTemplateEntity
+import com.ansk98.bottled.domain.model.TemplateSchedule
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlinx.coroutines.flow.Flow
 
 /** Database operations for monthly bottles. */
@@ -30,8 +35,29 @@ interface MonthlyBottleDao {
     @Transaction
     suspend fun insertIfMonthAvailable(bottle: MonthlyBottleEntity): Long? {
         if (getBottleForYearMonth(bottle.yearMonth) != null) return null
-        return insert(bottle)
+        val id = insert(bottle)
+        val month = YearMonth.parse(bottle.yearMonth)
+        val zone = ZoneId.systemDefault()
+        val transactions = getTemplates()
+            .filter {
+                TemplateSchedule(
+                    startMonth = YearMonth.parse(it.startMonth),
+                    startDayOfMonth = it.startDayOfMonth,
+                    intervalMonths = it.intervalMonths,
+                ).matches(month)
+            }
+            .map { it.toTransaction(id, month, zone) }
+        insertTemplateTransactions(transactions)
+        return id
     }
+
+    @Query(
+        "SELECT * FROM transaction_templates",
+    )
+    suspend fun getTemplates(): List<TransactionTemplateEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertTemplateTransactions(transactions: List<TransactionEntity>)
 
     /** Inserts a bottle and returns its generated database ID. */
     @Insert(onConflict = OnConflictStrategy.ABORT)

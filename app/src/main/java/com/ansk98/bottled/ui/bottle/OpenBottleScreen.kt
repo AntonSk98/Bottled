@@ -87,6 +87,7 @@ fun OpenBottleScreen(
     viewModel: OpenBottleViewModel,
     transactionViewModel: TransactionManagementViewModel,
     onManageCategories: () -> Unit,
+    onManageTemplates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -144,6 +145,7 @@ fun OpenBottleScreen(
             onAmountChanged = viewModel::clearValidationError,
             onSaveCapacity = { amount -> viewModel.updateCapacity(amount, locale) },
             onManageCategories = onManageCategories,
+            onManageTemplates = onManageTemplates,
             modifier = modifier,
         )
     }
@@ -224,6 +226,7 @@ private fun OpenBottleContent(
     onAmountChanged: () -> Unit,
     onSaveCapacity: (String) -> Boolean,
     onManageCategories: () -> Unit,
+    onManageTemplates: () -> Unit,
     modifier: Modifier,
 ) {
     val month = state.bottle.yearMonth.month.getDisplayName(TextStyle.FULL, locale)
@@ -398,6 +401,14 @@ private fun OpenBottleContent(
                         onClick = {
                             isSettingsMenuOpen = false
                             onManageCategories()
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.templates_title)) },
+                        leadingIcon = { BottledIcon(BottledIconType.TEMPLATE) },
+                        onClick = {
+                            isSettingsMenuOpen = false
+                            onManageTemplates()
                         },
                     )
                     if (settingsMenuIsSealed) {

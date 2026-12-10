@@ -27,10 +27,20 @@ Choose how much you want to spend this month to set your bottle's capacity.
 
 ### Choose your categories
 
-Give each category a distinct color, and edit or archive categories as your
-needs change.
+Give each category a distinct color. Edit categories as your needs change, or
+delete them when they are not used by an expense or template.
 
-![Category management with contrasting colors](docs/screenshots/categories.png)
+![Category management with color selection](docs/screenshots/categories-management.png)
+
+If a category is still referenced, Bottled explains exactly where it is used.
+
+![Category deletion blocked by template and bottle references](docs/screenshots/category-delete-blocked.png)
+
+### Save time with templates
+
+Create recurring templates from the settings menu to prefill matching months.
+
+![Template management with recurring schedules](docs/screenshots/templates-management.png)
 
 ### Record an expense
 
@@ -49,7 +59,7 @@ remaining budget.
 
 Tap the bottle to see expenses and totals grouped by category.
 
-![Expenses grouped by category](docs/screenshots/expense-breakdown.png)
+![Expenses grouped by category](docs/screenshots/transactions-popup.png)
 
 ### Browse your shelf
 
@@ -57,10 +67,10 @@ Find your monthly bottles by year and return to the month you want to review.
 
 ![Monthly bottles on the shelf](docs/screenshots/bottle-shelf.png)
 
-### Put a cork in it
+### Close a bottle
 
-Seal a bottle to make it read-only. You can unseal it later if something
-needs changing.
+Close a bottle to make it read-only. You can reopen it later if something needs
+changing.
 
 ![Sealed monthly bottle with a cork](docs/screenshots/sealed-bottle.png)
 
@@ -69,10 +79,10 @@ needs changing.
 - **Set your capacity:** choose a monthly budget and adjust it when life changes.
 - **See your spending:** add expenses to color-coded categories and watch the
   bottle fill. If spending exceeds your budget, the bottle shows it.
-- **Keep your history:** explore your monthly bottles on the shelf. Seal a
-  bottle when you want it read-only, and unseal it if you need to make changes.
-- **Make it yours:** create and color your own categories, and archive ones you
-  no longer use.
+- **Keep your history:** explore your monthly bottles on the shelf. Close a
+  bottle when you want it read-only, and reopen it if you need to make changes.
+- **Save time:** create recurring expense templates to fill matching new bottles.
+- **Make it yours:** create and color your own categories.
 - **Stay offline:** Bottled works without internet access or an account. It
   supports euros and follows your device language in English or German.
 

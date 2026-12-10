@@ -18,8 +18,9 @@ the selected bottle.
 - The month/year picker shall select an existing bottle for the chosen
   non-future month.
   If none exists, it shall ask for confirmation before creating and selecting
-  an empty bottle with the selected bottle's capacity. Canceling shall leave
-  the selected bottle and its transactions unchanged.
+  a bottle with the selected bottle's capacity and matching templates applied,
+  as specified by feature 24. Canceling shall leave the selected bottle and
+  its transactions unchanged.
 - The month/year picker shall disable future local calendar months. Existing
   future bottles shall remain accessible from the shelf.
 - When a bottle creation is confirmed, the system shall recheck the current

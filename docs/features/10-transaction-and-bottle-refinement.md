@@ -15,11 +15,11 @@ the bottle screen artwork.
   keyboard closed until the user selects an input.
 - Existing untitled transactions shall remain visible with a localized
   placeholder and require a title when edited.
-- An edited transaction may retain its existing archived category but may not
-  be assigned to another archived category.
+- An edited transaction shall retain its existing category unless the user
+  selects a replacement.
 - The transaction form shall keep its actions accessible with the keyboard
   open and use one scroll area for the form and its categories.
-- When no active category is available, the add form shall offer a rounded plus
+- When no category is available, the add form shall offer a rounded plus
   action to category management while preserving the draft on return, as
   specified by feature 15.
 - The bottle header shall show the full month and year at narrow widths.

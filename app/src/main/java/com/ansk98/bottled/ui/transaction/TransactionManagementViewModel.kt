@@ -59,7 +59,7 @@ data class TransactionManagementUiState(
 ) {
     /** Categories that may be assigned to new or edited transactions. */
     val availableCategories: List<Category>
-        get() = categories.filterNot(Category::isArchived)
+        get() = categories
 
     /** Sum of positive transaction cents, saturated to avoid wrapping a [Long]. */
     val totalSpendingCents: EuroCents

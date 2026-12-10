@@ -116,5 +116,6 @@ class RoomTransactionRepository(
         amountCents = EuroCents(amountCents),
         note = note,
         timestamp = java.time.Instant.ofEpochMilli(timestampEpochMillis),
+        isFromTemplate = isFromTemplate,
     )
 }

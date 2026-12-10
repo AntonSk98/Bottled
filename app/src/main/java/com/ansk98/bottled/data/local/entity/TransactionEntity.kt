@@ -1,6 +1,7 @@
 package com.ansk98.bottled.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.ColumnInfo
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -32,4 +33,6 @@ data class TransactionEntity(
     val amountCents: Long,
     val note: String?,
     val timestampEpochMillis: Long,
+    @ColumnInfo(defaultValue = "0")
+    val isFromTemplate: Boolean = false,
 )

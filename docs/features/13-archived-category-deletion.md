@@ -3,16 +3,14 @@
 ## Description
 
 Extend category management from feature 03 and transaction editing from
-features 04 and 10 with safe permanent deletion of archived categories.
+features 04 and 10 with safe permanent deletion. Feature 25 removes archiving.
 
 ## EARS requirements
 
-- While a category is archived, the system shall prevent editing its name and
-  color until it is restored.
-- When the user requests deletion of an archived category with no transaction
-  references, the system shall request confirmation before permanently
+- When the user requests deletion of a category with no transaction
+  or template references, the system shall request confirmation before permanently
   deleting it and releasing its color.
-- If transactions reference the archived category, the system shall retain it
+- If transactions reference the category, the system shall retain it
   and show all distinct bottles containing those transactions, including sealed
   bottles, and explain that their transactions must be removed or recategorized
   before the category can be deleted. The affected-bottle list shall show
@@ -20,8 +18,10 @@ features 04 and 10 with safe permanent deletion of archived categories.
 - While a bottle is sealed, its transactions shall remain read-only and the
   localized deletion dialog shall tell the user to unseal sealed bottles before
   editing them.
-- If references or archive status change before deletion, the system shall
-  recheck them and shall not delete a referenced or active category.
+- If references change before deletion, the system shall recheck them and
+  shall not delete a referenced category.
+- If templates reference the category, the system shall explain that they must
+  be removed or recategorized before deletion, as specified by feature 24.
 - If a storage operation fails, the system shall show an error without claiming
   that deletion succeeded.
 

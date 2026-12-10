@@ -35,7 +35,7 @@ import org.robolectric.annotation.Config
 class CategoryManagementViewModelTest {
     @Test
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun createEditArchiveAndRestore_categoriesUsingCuratedInput() = runTest {
+    fun createAndEdit_categoriesUsingCuratedInput() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val viewModelStore = ViewModelStore()
         try {
@@ -61,13 +61,6 @@ class CategoryManagementViewModelTest {
             assertEquals("Food", updated.name)
             assertEquals(CategoryColor.SAGE.hex, updated.colorHex)
 
-            viewModel.archiveCategory(updated.id)
-            runCurrent()
-            assertTrue(viewModel.uiState.value.categories.single().isArchived)
-            assertTrue(repository.observeAvailableCategories().first().isEmpty())
-
-            viewModel.restoreCategory(updated.id)
-            runCurrent()
             assertEquals(updated, viewModel.uiState.value.categories.single())
             assertEquals(1, repository.observeAvailableCategories().first().size)
         } finally {
@@ -164,25 +157,21 @@ class CategoryManagementViewModelTest {
 
     @Test
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun archivedCategory_deletionRequiresConfirmationAndCannotBeEdited() = runTest {
+    fun categoryDeletionRequiresConfirmation() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
             val repository = FakeCategoryRepository()
             val category = repository.createCategory("Travel", CategoryColor.BLUE.hex)
-            repository.archiveCategory(category.id)
-            val archived = category.copy(isArchived = true)
             val viewModel = CategoryManagementViewModel(repository)
             store.put("categories", viewModel)
 
-            viewModel.editCategory(archived)
-            assertNull(viewModel.uiState.value.editingCategoryId)
-            viewModel.requestDeletion(archived)
-            assertEquals(archived, viewModel.uiState.value.deletionDialog?.category)
+            viewModel.requestDeletion(category)
+            assertEquals(category, viewModel.uiState.value.deletionDialog?.category)
             assertEquals(1, viewModel.uiState.value.categories.size)
             viewModel.dismissDeletion()
             assertEquals(1, viewModel.uiState.value.categories.size)
-            viewModel.requestDeletion(archived)
+            viewModel.requestDeletion(category)
             viewModel.confirmDeletion()
             runCurrent()
             assertTrue(viewModel.uiState.value.categories.isEmpty())
@@ -203,10 +192,9 @@ class CategoryManagementViewModelTest {
         try {
             val repository = FakeCategoryRepository()
             val category = repository.createCategory("Travel", CategoryColor.BLUE.hex)
-            repository.archiveCategory(category.id)
             val viewModel = CategoryManagementViewModel(repository)
             store.put("categories", viewModel)
-            viewModel.requestDeletion(category.copy(isArchived = true))
+            viewModel.requestDeletion(category)
             val bottle = MonthlyBottle(1, java.time.YearMonth.of(2026, 12), com.ansk98.bottled.domain.model.EuroCents(100), true)
             repository.references = listOf(bottle)
 
@@ -231,10 +219,9 @@ class CategoryManagementViewModelTest {
         try {
             val repository = FakeCategoryRepository()
             val category = repository.createCategory("Travel", CategoryColor.BLUE.hex)
-            repository.archiveCategory(category.id)
             val viewModel = CategoryManagementViewModel(repository)
             store.put("categories", viewModel)
-            viewModel.requestDeletion(category.copy(isArchived = true))
+            viewModel.requestDeletion(category)
             repository.failDeletion = true
             viewModel.confirmDeletion()
             runCurrent()
@@ -250,7 +237,7 @@ class CategoryManagementViewModelTest {
 
     @Test
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun archivedWhileEditing_closesEditorAndShowsExistingReferences() = runTest {
+    fun referencedCategory_showsExistingReferences() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
@@ -261,12 +248,6 @@ class CategoryManagementViewModelTest {
             val viewModel = CategoryManagementViewModel(repository)
             store.put("categories", viewModel)
             viewModel.requestDeletion(category)
-            assertNull(viewModel.uiState.value.deletionDialog)
-            viewModel.editCategory(category)
-            viewModel.archiveCategory(category.id)
-            runCurrent()
-            assertNull(viewModel.uiState.value.editingCategoryId)
-            viewModel.requestDeletion(category.copy(isArchived = true))
             runCurrent()
             assertEquals(listOf(bottle), viewModel.uiState.value.deletionDialog?.referencingBottles)
         } finally {
@@ -284,8 +265,7 @@ class CategoryManagementViewModelTest {
 
         override fun observeCategories() = categories
 
-        override fun observeAvailableCategories() =
-            categories.map { values -> values.filterNot(Category::isArchived) }
+        override fun observeAvailableCategories() = categories
 
         override suspend fun createCategory(name: String, colorHex: String): Category {
             val input = validate(name, colorHex, excludingCategoryId = null)
@@ -294,7 +274,6 @@ class CategoryManagementViewModelTest {
                 name = input.name,
                 colorHex = input.colorHex,
                 icon = null,
-                isArchived = false,
             ).also { category ->
                 categories.value = categories.value + category
             }
@@ -317,35 +296,21 @@ class CategoryManagementViewModelTest {
             return true
         }
 
-        override suspend fun archiveCategory(categoryId: Long): Boolean =
-            setArchived(categoryId, archived = true)
-
-        override suspend fun restoreCategory(categoryId: Long): Boolean =
-            setArchived(categoryId, archived = false)
-
         override suspend fun checkDeletion(categoryId: Long): CategoryDeletionResult {
-            if (categories.value.none { it.id == categoryId && it.isArchived }) {
+            if (categories.value.none { it.id == categoryId }) {
                 return CategoryDeletionResult.Unavailable
             }
             return if (references.isEmpty()) CategoryDeletionResult.Allowed
             else CategoryDeletionResult.Referenced(references)
         }
 
-        override suspend fun deleteArchivedCategory(categoryId: Long): CategoryDeletionResult {
+        override suspend fun deleteCategory(categoryId: Long): CategoryDeletionResult {
             if (failDeletion) throw SQLiteException("Failed")
             val result = checkDeletion(categoryId)
             if (result == CategoryDeletionResult.Allowed) {
                 categories.value = categories.value.filterNot { it.id == categoryId }
             }
             return result
-        }
-
-        private fun setArchived(categoryId: Long, archived: Boolean): Boolean {
-            if (categories.value.none { it.id == categoryId }) return false
-            categories.value = categories.value.map { category ->
-                if (category.id == categoryId) category.copy(isArchived = archived) else category
-            }
-            return true
         }
 
         private fun validate(

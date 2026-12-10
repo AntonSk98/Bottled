@@ -31,6 +31,8 @@ and sealed bottles.
 - When the user taps a category row, the system shall toggle its expansion.
 - When a category row expands, the system shall show each transaction’s title,
   date, and amount.
+- The popup shall identify template-generated transactions, as specified by
+  feature 24.
 - When the user swipes an open-bottle transaction right, the popup shall reveal
   an edit icon; swiping left shall reveal a delete icon.
 - When the user taps the revealed edit icon, the system shall open its edit

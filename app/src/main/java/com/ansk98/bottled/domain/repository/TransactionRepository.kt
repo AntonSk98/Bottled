@@ -20,13 +20,13 @@ class TransactionWriteException(val error: TransactionWriteError) :
 
 /** Provides access to transactions belonging to monthly bottles. */
 interface TransactionRepository {
-    /** Emits category totals for every bottle, including archived categories used by history. */
+    /** Emits category totals for every bottle. */
     fun observeBottleCategorySpending(): Flow<Map<Long, List<BottleCategorySpending>>>
 
     /** Emits a bottle's transactions newest first. */
     fun observeTransactions(bottleId: Long): Flow<List<ExpenseTransaction>>
 
-    /** Adds a positive expense with a non-blank title to an open bottle and active category. */
+    /** Adds a positive expense with a non-blank title to an open bottle and category. */
     suspend fun createTransaction(
         bottleId: Long,
         categoryId: Long,

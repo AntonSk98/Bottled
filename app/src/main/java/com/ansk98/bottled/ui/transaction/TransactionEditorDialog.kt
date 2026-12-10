@@ -201,7 +201,6 @@ internal fun TransactionEditorDialog(
                         categories.forEach { category ->
                             FilterChip(
                                 selected = selectedCategoryId == category.id,
-                                enabled = !category.isArchived,
                                 onClick = {
                                     selectedCategoryId = category.id
                                     onInputChanged()

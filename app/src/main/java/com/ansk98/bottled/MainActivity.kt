@@ -38,6 +38,7 @@ import com.ansk98.bottled.data.local.BottledDatabase
 import com.ansk98.bottled.data.repository.RoomCategoryRepository
 import com.ansk98.bottled.data.repository.RoomMonthlyBottleRepository
 import com.ansk98.bottled.data.repository.RoomTransactionRepository
+import com.ansk98.bottled.data.repository.RoomTransactionTemplateRepository
 import com.ansk98.bottled.ui.category.CategoryManagementScreen
 import com.ansk98.bottled.ui.category.CategoryManagementViewModel
 import com.ansk98.bottled.ui.bottle.OpenBottleScreen
@@ -47,6 +48,8 @@ import com.ansk98.bottled.ui.BottledIconType
 import com.ansk98.bottled.ui.shelf.ShelfScreen
 import com.ansk98.bottled.ui.shelf.ShelfViewModel
 import com.ansk98.bottled.ui.transaction.TransactionManagementViewModel
+import com.ansk98.bottled.ui.template.TemplateManagementScreen
+import com.ansk98.bottled.ui.template.TemplateManagementViewModel
 import com.ansk98.bottled.ui.theme.BottledTheme
 import com.ansk98.bottled.ui.introduction.BOTTLED_DATABASE_NAME
 import com.ansk98.bottled.ui.introduction.IntroductionCompletion
@@ -63,6 +66,8 @@ class MainActivity : ComponentActivity() {
             BottledDatabase.MIGRATION_1_2,
             BottledDatabase.MIGRATION_2_3,
             BottledDatabase.MIGRATION_3_4,
+            BottledDatabase.MIGRATION_4_5,
+            BottledDatabase.MIGRATION_5_6,
         ).build()
     }
 
@@ -94,6 +99,14 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val templateManagementViewModel: TemplateManagementViewModel by viewModels {
+        TemplateManagementViewModel.Factory(
+            RoomTransactionTemplateRepository(database.transactionTemplateDao()),
+            RoomCategoryRepository(database.categoryDao()),
+            RoomMonthlyBottleRepository(database.monthlyBottleDao(), database.transactionDao()),
+        )
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(
@@ -117,10 +130,12 @@ class MainActivity : ComponentActivity() {
                     val locale = LocalConfiguration.current.locales[0]
                     var selectedScreen by rememberSaveable { mutableIntStateOf(0) }
                     var showCategoryManagement by rememberSaveable { mutableStateOf(false) }
+                    var showTemplateManagement by rememberSaveable { mutableStateOf(false) }
                     val screenStateHolder = rememberSaveableStateHolder()
                     BackHandler {
-                        if (showCategoryManagement || selectedScreen != 0) {
+                        if (showCategoryManagement || showTemplateManagement || selectedScreen != 0) {
                             showCategoryManagement = false
+                            showTemplateManagement = false
                             selectedScreen = 0
                         } else {
                             this@MainActivity.finish()
@@ -147,6 +162,7 @@ class MainActivity : ComponentActivity() {
                                         onClick = {
                                             selectedScreen = 0
                                             showCategoryManagement = false
+                                            showTemplateManagement = false
                                         },
                                         icon = {
                                             BottledIcon(
@@ -169,6 +185,7 @@ class MainActivity : ComponentActivity() {
                                         onClick = {
                                             selectedScreen = 1
                                             showCategoryManagement = false
+                                            showTemplateManagement = false
                                         },
                                         icon = {
                                             BottledIcon(
@@ -191,7 +208,12 @@ class MainActivity : ComponentActivity() {
                         },
                     ) { innerPadding ->
                         val contentModifier = Modifier.padding(innerPadding)
-                        if (showCategoryManagement) {
+                        if (showTemplateManagement) {
+                            TemplateManagementScreen(
+                                viewModel = templateManagementViewModel,
+                                modifier = contentModifier,
+                            )
+                        } else if (showCategoryManagement) {
                             CategoryManagementScreen(
                                 viewModel = categoryManagementViewModel,
                                 modifier = contentModifier,
@@ -204,6 +226,10 @@ class MainActivity : ComponentActivity() {
                                     onManageCategories = {
                                         selectedScreen = 0
                                         showCategoryManagement = true
+                                    },
+                                    onManageTemplates = {
+                                        selectedScreen = 0
+                                        showTemplateManagement = true
                                     },
                                     modifier = contentModifier,
                                 )

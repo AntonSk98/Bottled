@@ -38,7 +38,7 @@ class TransactionManagementViewModelTest {
         val store = ViewModelStore()
         try {
             val bottle = MonthlyBottle(1, YearMonth.of(2026, 12), EuroCents(10_000), false)
-            val category = Category(2, "Food", "#FF0000", null, false)
+            val category = Category(2, "Food", "#FF0000", null)
             val transactions = FakeTransactions()
             val viewModel = TransactionManagementViewModel(
                 transactions,
@@ -66,12 +66,12 @@ class TransactionManagementViewModelTest {
     }
 
     @Test
-    fun edit_preservesExistingArchivedCategory() = runTest {
+    fun edit_preservesExistingCategory() = runTest {
         Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
         val store = ViewModelStore()
         try {
             val bottle = MonthlyBottle(1, YearMonth.of(2026, 12), EuroCents(10_000), false)
-            val category = Category(2, "Food", "#FF0000", null, true)
+            val category = Category(2, "Food", "#FF0000", null)
             val date = bottle.yearMonth.atDay(1)
             val transaction = ExpenseTransaction(3, bottle.id, category.id, EuroCents(100), null,
                 date.atStartOfDay(java.time.ZoneOffset.UTC).toInstant())
@@ -100,7 +100,7 @@ class TransactionManagementViewModelTest {
         val store = ViewModelStore()
         try {
             val bottle = MonthlyBottle(1, YearMonth.of(2026, 12), EuroCents(10_000), false)
-            val category = Category(2, "Food", "#FF0000", null, false)
+            val category = Category(2, "Food", "#FF0000", null)
             val transaction = ExpenseTransaction(
                 3, bottle.id, category.id, EuroCents(100), "Lunch",
                 bottle.yearMonth.atDay(1).atStartOfDay(java.time.ZoneOffset.UTC).toInstant(),
@@ -160,10 +160,8 @@ class TransactionManagementViewModelTest {
         override fun observeAvailableCategories() = flowOf(listOf(category))
         override suspend fun createCategory(name: String, colorHex: String): Category = error("Unexpected create")
         override suspend fun updateCategory(categoryId: Long, name: String, colorHex: String): Boolean = error("Unexpected update")
-        override suspend fun archiveCategory(categoryId: Long): Boolean = error("Unexpected archive")
-        override suspend fun restoreCategory(categoryId: Long): Boolean = error("Unexpected restore")
         override suspend fun checkDeletion(categoryId: Long): com.ansk98.bottled.domain.repository.CategoryDeletionResult = error("Unexpected check")
-        override suspend fun deleteArchivedCategory(categoryId: Long): com.ansk98.bottled.domain.repository.CategoryDeletionResult = error("Unexpected delete")
+        override suspend fun deleteCategory(categoryId: Long): com.ansk98.bottled.domain.repository.CategoryDeletionResult = error("Unexpected delete")
     }
 
     private class FakeBottle(bottle: MonthlyBottle) : MonthlyBottleRepository {

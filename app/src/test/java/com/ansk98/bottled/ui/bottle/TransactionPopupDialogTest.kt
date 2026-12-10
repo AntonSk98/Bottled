@@ -22,8 +22,8 @@ class TransactionPopupDialogTest {
 
     @Test
     fun reassigningLastTransactionRemovesSourceCategory() {
-        val source = Category(1, "Food", "#FF0000", null, false)
-        val target = Category(2, "Travel", "#0000FF", null, false)
+        val source = Category(1, "Food", "#FF0000", null)
+        val target = Category(2, "Travel", "#0000FF", null)
         val transaction = ExpenseTransaction(
             id = 10,
             bottleId = 20,
@@ -44,7 +44,7 @@ class TransactionPopupDialogTest {
 
     @Test
     fun deletingLastTransactionLeavesCategoryListEmpty() {
-        val category = Category(1, "Food", "#FF0000", null, false)
+        val category = Category(1, "Food", "#FF0000", null)
 
         val groups = buildTransactionPopupGroups(
             categories = listOf(category),

@@ -77,7 +77,7 @@ class RoomTransactionRepositoryTest {
     }
 
     @Test
-    fun observeBottleCategorySpending_groupsAcrossBottlesAndKeepsArchivedCategories() = runBlocking {
+    fun observeBottleCategorySpending_groupsAcrossBottles() = runBlocking {
         val january = bottleRepository.createOpenBottle(YearMonth.of(2026, 1), EuroCents(1_000))
         val february = bottleRepository.createOpenBottle(YearMonth.of(2026, 2), EuroCents(1_000))
         val food = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
@@ -86,14 +86,13 @@ class RoomTransactionRepositoryTest {
         repository.createTransaction(january.id, food.id, EuroCents(500), "Dinner", LocalDate.of(2026, 1, 2))
         repository.createTransaction(january.id, travel.id, EuroCents(100), "Bus", LocalDate.of(2026, 1, 3))
         repository.createTransaction(february.id, food.id, EuroCents(50), "Coffee", LocalDate.of(2026, 2, 1))
-        categoryRepository.archiveCategory(food.id)
 
         val totals = repository.observeBottleCategorySpending().first()
 
         assertEquals(
             listOf(
-                BottleCategorySpending(travel.id, "Travel", CategoryColor.BLUE.hex, EuroCents(100)),
                 BottleCategorySpending(food.id, "Food", CategoryColor.CORAL.hex, EuroCents(800)),
+                BottleCategorySpending(travel.id, "Travel", CategoryColor.BLUE.hex, EuroCents(100)),
             ),
             totals[january.id],
         )
@@ -141,13 +140,13 @@ class RoomTransactionRepositoryTest {
     }
 
     @Test
-    fun createTransaction_rejectsArchivedCategory() = runBlocking {
+    fun createTransaction_rejectsDeletedCategory() = runBlocking {
         val bottle = bottleRepository.createOpenBottle(
             YearMonth.of(2026, 12),
             EuroCents(25_000),
         )
         val category = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
-        categoryRepository.archiveCategory(category.id)
+        categoryRepository.deleteCategory(category.id)
 
         val exception = assertThrows(TransactionWriteException::class.java) {
             runBlocking {
@@ -280,14 +279,13 @@ class RoomTransactionRepositoryTest {
     }
 
     @Test
-    fun updateTransaction_mayKeepButNotNewlyAssignAnArchivedCategory() = runBlocking {
+    fun updateTransaction_rejectsMissingCategory() = runBlocking {
         val bottle = bottleRepository.createOpenBottle(YearMonth.of(2026, 12), EuroCents(25_000))
         val original = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
         val other = categoryRepository.createCategory("Travel", CategoryColor.BLUE.hex)
         val date = LocalDate.of(2026, 12, 1)
         val created = repository.createTransaction(bottle.id, original.id, EuroCents(100), "Lunch", date)
-        categoryRepository.archiveCategory(original.id)
-        categoryRepository.archiveCategory(other.id)
+        categoryRepository.deleteCategory(other.id)
 
         assertTrue(repository.updateTransaction(created.id, bottle.id, original.id, EuroCents(200), "Meal", date))
         val error = assertThrows(TransactionWriteException::class.java) {

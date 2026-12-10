@@ -41,7 +41,7 @@ monthly shelf, and sealed months stay read-only.
    must be reported.
 
 7. **Month navigation:** The bottle header month/year picker selects an existing
-   bottle or asks for confirmation before creating an empty bottle for a month.
+   bottle or asks for confirmation before creating a bottle for a month.
    A new bottle uses the previously selected bottle's capacity. Canceling leaves
    the original bottle and transactions unchanged. New bottles cannot be
    created for future calendar months; existing future bottles remain accessible.
@@ -54,13 +54,13 @@ monthly shelf, and sealed months stay read-only.
    handled as a capacity adjustment. Refunds and negative transactions are not
    supported.
 
-10. **Categories:** Categories may be archived and restored. Archived categories
-    disappear from new-expense pickers but remain included in historical totals.
-    They can be permanently deleted only when no transactions reference them.
-    Otherwise, the app lists the bottles containing those transactions.
+10. **Categories:** Categories can be permanently deleted only when no
+    transactions or templates reference them. Otherwise, the app identifies
+    the references. Category archiving is not available; previously archived
+    categories are automatically restored without changing transactions.
 
 11. **Category updates:** Recoloring a category updates every bottle that uses
-    that category. Archived categories cannot be edited until restored.
+    that category.
 
 12. **Sealing:** The user confirms before sealing the selected open bottle.
     Sealing makes the bottle read-only and keeps it selected without creating
@@ -97,6 +97,14 @@ monthly shelf, and sealed months stay read-only.
     mint-green interface with layouts that adapt to screen size and text scaling.
     Category colors and hand-drawn bottle artwork remain distinct. The launcher
     icon is a distinct Bottled bottle with the mint-light visual identity.
+
+19. **Transaction templates:** Templates define a title, category,
+    positive amount, start date, and positive interval in months (default one).
+    Matching templates apply when a bottle is created. Generated transactions
+    use the configured day-of-month (clamped to the target month length when
+    needed). On creation of a template, the user chooses separately whether to
+    apply it to each matching open bottle. Existing generated transactions
+    remain unchanged when their template is edited or deleted.
 
 ## Actors
 
@@ -135,28 +143,25 @@ monthly shelf, and sealed months stay read-only.
 
 1. The system shall allow a user to create a category with a trimmed,
    non-empty name and a color selected from the curated category palette.
-2. The system shall allow a user to rename and recolor an active category.
+2. The system shall allow a user to rename and recolor a category.
 3. The curated category palette shall contain 30 visually distinct colors,
    with a CIE76 color difference of at least 25 between every pair, and each
    color shall be assigned to no more than one category at a time.
 4. When a category is edited, its current color shall remain available to that
    category, while colors assigned to other categories shall not be selectable.
-5. Archived categories shall continue to reserve their assigned colors.
+5. Categories shall continue to reserve their assigned colors.
 6. If no unassigned color remains, the system shall prevent category creation
    and explain that no colors are available.
-7. When the user archives a category, the system shall preserve its
-   transactions. The system shall never delete a referenced category.
-8. The system shall allow an archived category to be restored.
-9. The system shall hide archived categories from new-transaction pickers while
-   retaining their historical transactions and totals.
-10. When editing a transaction, the system shall allow its existing archived
-    category to remain assigned, but shall not allow assigning another archived
-    category.
-11. While a category is archived, the system shall prevent editing its name
-    and color until it is restored.
-12. When the user requests permanent deletion of an archived category, the
+7. The system shall never delete a category referenced by transactions or
+   templates.
+8. The system shall not offer category archiving or restoration.
+9. During upgrade, the system shall automatically restore previously archived
+   categories without changing their transactions or category details.
+10. All categories shall be available for new transactions and templates.
+11. The system shall allow editing each category's name and color.
+12. When the user requests permanent deletion of a category, the
     system shall require confirmation before deleting an unreferenced category.
-13. If transactions reference the archived category, the system shall not
+13. If transactions reference the category, the system shall not
     delete it and shall list every containing bottle, including sealed bottles,
     and explain that transactions must be removed or recategorized before the
     category can be deleted. The bottle list shall show month and year only,
@@ -167,11 +172,13 @@ monthly shelf, and sealed months stay read-only.
     without a separate change-color action.
 15. When the user chooses to edit a category, the category management screen
     shall scroll to the editing form at the top.
+16. If a template references a category, the system shall prevent deletion and
+    explain that the template must be removed or recategorized.
 
 ### Transactions
 
 1. The system shall allow a user to add a positive expense to exactly one
-   unsealed bottle and exactly one non-archived category.
+   unsealed bottle and exactly one category.
 2. The system shall store amount as integer euro cents in a `Long`.
 3. The system shall default the date to today in the device’s local timezone
    when today belongs to the open bottle’s month; otherwise it shall default
@@ -188,13 +195,38 @@ monthly shelf, and sealed months stay read-only.
    and cancel actions accessible when the keyboard is open.
 8. The transaction form shall scroll as one surface, without a separate
    category-list scroll area.
-9. When no active categories are available in the add-transaction form, the
+9. When no categories are available in the add-transaction form, the
    system shall provide a rounded plus action to category management and retain
    the draft when the user returns.
 10. The add-transaction form shall not select a category automatically, even
     when categories become available while preserving a draft. The user must
-    select an active category before saving. Editing retains the existing
+    select a category before saving. Editing retains the existing
     category.
+11. The transactions popup shall visibly identify transactions generated from
+    templates, including after a template is edited or deleted.
+
+### Transaction templates
+
+1. The settings menu shall provide access to template management.
+2. The system shall allow creating, editing, and deleting templates with a
+   trimmed non-empty title, positive euro amount, category, start date,
+   and positive whole-month interval, defaulting to one month.
+3. A template shall match its start month and every Nth month thereafter.
+4. When a bottle is created, the system shall apply every matching template
+   creating a normal expense on the template day of that month, clamped to the
+   last day when needed.
+5. When a template is created, the system shall ask separately for each
+   matching unsealed bottle whether to apply it, and shall apply it only when
+   the user agrees. Prompts shall be shown in ascending chronological bottle
+   order. Sealed and nonmatching bottles shall not be changed.
+6. Editing or deleting a template shall not change existing transactions.
+7. The system shall not offer category-based pausing of templates.
+8. Generated transactions shall obey the ordinary editing, deletion, and
+   sealed-bottle rules and retain their template identification.
+9. The template start date shall be selected using the date picker, and the
+   selected day shall define the generated expense day in each matching month.
+10. Template actions and markers shall use a dedicated template icon and
+    category color cues consistent with the transaction editor and popup UI.
 
 ### Visualization and navigation
 
@@ -246,8 +278,9 @@ monthly shelf, and sealed months stay read-only.
     the system shall close the app immediately.
 19. When the user taps the bottle month and year, the system shall open a
     month/year picker. It shall select an existing bottle for the chosen month;
-    if none exists, it shall ask for explicit confirmation before creating an
-    empty bottle for that month with the selected bottle's capacity. If the
+    if none exists, it shall ask for explicit confirmation before creating a
+    bottle for that month with the selected bottle's capacity and matching
+    templates applied. If the
     user cancels, the system shall leave the selected bottle unchanged and
     create no bottle. The picker shall disable months after the current local
     month. Existing future bottles shall remain accessible from the shelf.
@@ -279,9 +312,13 @@ monthly shelf, and sealed months stay read-only.
 ## Data model
 
 - `MonthlyBottle(id, yearMonth, totalCapacityCents, isSealed)`
-- `Category(id, name, colorHex, icon, isArchived)`
+- `Category(id, name, colorHex, icon)`; the legacy archive flag is cleared
+  during upgrade.
 - `Transaction(id, bottleId, categoryId, amountCents, title, timestamp)`; the
   nullable note column stores titles and retains legacy untitled transactions.
+- `TransactionTemplate(id, title, categoryId, amountCents, startMonth, intervalMonths)`;
+  generated transactions retain their template origin independently of the
+  template's later deletion.
 
 Derived values must not be persisted: category sums, remaining cents,
 overflow cents, and overspent status.
@@ -317,7 +354,7 @@ history grows.
 ## Explicitly out of scope
 
 Cloud sync, accounts, bank APIs, ads, analytics, multi-currency, negative
-transactions, recurring costs, bank CSV import, notifications, Goal Tank,
+transactions, bank CSV import, notifications, Goal Tank,
 monetization, and backup export/import are not v1 requirements.
 
 ## Requirement notation

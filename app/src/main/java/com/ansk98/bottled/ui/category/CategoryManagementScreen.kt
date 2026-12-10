@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import com.ansk98.bottled.R
@@ -53,7 +54,7 @@ import com.ansk98.bottled.domain.model.CategoryInputError
 import java.time.format.TextStyle
 import kotlinx.coroutines.launch
 
-/** Full-screen editor for creating, editing, archiving, and restoring categories. */
+/** Full-screen editor for creating, editing, and safely deleting categories. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CategoryManagementScreen(
@@ -207,8 +208,6 @@ fun CategoryManagementScreen(
                         viewModel.editCategory(category)
                         coroutineScope.launch { listState.animateScrollToItem(0) }
                     },
-                    onArchive = { viewModel.archiveCategory(category.id) },
-                    onRestore = { viewModel.restoreCategory(category.id) },
                     onDelete = { viewModel.requestDeletion(category) },
                 )
             }
@@ -216,7 +215,7 @@ fun CategoryManagementScreen(
     }
 
     state.deletionDialog?.let { dialog ->
-        val hasReferences = dialog.referencingBottles.isNotEmpty()
+        val hasReferences = dialog.referencingBottles.isNotEmpty() || dialog.referencingTemplates.isNotEmpty()
         AlertDialog(
             onDismissRequest = viewModel::dismissDeletion,
             title = {
@@ -233,19 +232,33 @@ fun CategoryManagementScreen(
                             dialog.category.name,
                         ),
                     )
+                    if (dialog.referencingTemplates.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.category_in_use_templates),
+                            color = MaterialTheme.colorScheme.tertiary,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        )
+                        dialog.referencingTemplates.forEach { Text(it) }
+                    }
+                    if (dialog.referencingBottles.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.category_in_use_affected),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        )
+                        dialog.referencingBottles.forEach { bottle ->
+                            val month = bottle.yearMonth.month.getDisplayName(TextStyle.FULL, locale)
+                            Text(
+                                stringResource(
+                                    R.string.category_in_use_bottle,
+                                    month,
+                                    bottle.yearMonth.year,
+                                ),
+                            )
+                        }
+                    }
                     if (dialog.referencingBottles.any { it.isSealed }) {
                         Text(stringResource(R.string.category_in_use_unseal))
-                    }
-                    Text(stringResource(R.string.category_in_use_affected))
-                    dialog.referencingBottles.forEach { bottle ->
-                        val month = bottle.yearMonth.month.getDisplayName(TextStyle.FULL, locale)
-                        Text(
-                            stringResource(
-                                R.string.category_in_use_bottle,
-                                month,
-                                bottle.yearMonth.year,
-                            ),
-                        )
                     }
                     state.operationError?.let { error ->
                         Text(operationErrorText(error), color = MaterialTheme.colorScheme.error)
@@ -316,8 +329,6 @@ private fun CategoryRow(
     category: Category,
     enabled: Boolean,
     onEdit: () -> Unit,
-    onArchive: () -> Unit,
-    onRestore: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Card(
@@ -347,29 +358,13 @@ private fun CategoryRow(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                if (category.isArchived) {
-                    Text(
-                        text = stringResource(R.string.category_archived_label),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (category.isArchived) {
-                    TextButton(onClick = onRestore, enabled = enabled) {
-                        Text(stringResource(R.string.category_restore))
-                    }
-                    TextButton(onClick = onDelete, enabled = enabled) {
-                        Text(stringResource(R.string.category_delete))
-                    }
-                } else {
-                    TextButton(onClick = onEdit, enabled = enabled) {
-                        Text(stringResource(R.string.category_edit))
-                    }
-                    TextButton(onClick = onArchive, enabled = enabled) {
-                        Text(stringResource(R.string.category_archive))
-                    }
+                TextButton(onClick = onEdit, enabled = enabled) {
+                    Text(stringResource(R.string.category_edit))
+                }
+                TextButton(onClick = onDelete, enabled = enabled) {
+                    Text(stringResource(R.string.category_delete))
                 }
             }
         }

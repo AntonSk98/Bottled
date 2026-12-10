@@ -1,10 +1,9 @@
 package com.ansk98.bottled.domain.model
 
-/** A spending category that can be archived without losing historical references. */
+/** A spending category shared by expenses and templates. */
 data class Category(
     val id: Long,
     val name: String,
     val colorHex: String,
     val icon: String?,
-    val isArchived: Boolean,
 )

@@ -20,6 +20,7 @@ enum class BottledIconType {
     ADD,
     SETTINGS,
     CATEGORY,
+    TEMPLATE,
     BOTTLE,
     SEAL,
     SHELF,
@@ -45,6 +46,7 @@ fun BottledIcon(
             }
             BottledIconType.SETTINGS -> drawSettingsIcon(tint, unit)
             BottledIconType.CATEGORY -> drawCategoryIcon(tint, unit)
+            BottledIconType.TEMPLATE -> drawTemplateIcon(tint, unit)
             BottledIconType.BOTTLE -> drawBottleIcon(tint, unit)
             BottledIconType.SEAL -> drawSealIcon(tint, unit)
             BottledIconType.SHELF -> drawShelfIcon(tint, unit)
@@ -146,6 +148,49 @@ private fun DrawScope.drawCategoryIcon(color: Color, unit: Float) {
             1.8f * unit,
         )
     }
+}
+
+private fun DrawScope.drawTemplateIcon(color: Color, unit: Float) {
+    // Calendar proportions tuned to match the visual weight of the other line icons.
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(center.x - 8.5f * unit, center.y - 8f * unit),
+        size = Size(17f * unit, 16.5f * unit),
+        cornerRadius = CornerRadius(2.2f * unit),
+        style = Stroke(width = 1.8f * unit),
+    )
+    drawLine(
+        color = color,
+        start = Offset(center.x - 8.5f * unit, center.y - 3f * unit),
+        end = Offset(center.x + 8.5f * unit, center.y - 3f * unit),
+        strokeWidth = 1.8f * unit,
+    )
+    drawCircle(color = color, radius = 1.05f * unit, center = Offset(center.x - 4.5f * unit, center.y - 8f * unit))
+    drawCircle(color = color, radius = 1.05f * unit, center = Offset(center.x + 4.5f * unit, center.y - 8f * unit))
+    drawLine(
+        color,
+        Offset(center.x - 5.2f * unit, center.y + 1f * unit),
+        Offset(center.x + 5.2f * unit, center.y + 1f * unit),
+        1.5f * unit,
+    )
+    drawLine(
+        color,
+        Offset(center.x - 5.2f * unit, center.y + 4.8f * unit),
+        Offset(center.x + 5.2f * unit, center.y + 4.8f * unit),
+        1.5f * unit,
+    )
+    drawLine(
+        color,
+        Offset(center.x - 1.7f * unit, center.y - 1f * unit),
+        Offset(center.x - 1.7f * unit, center.y + 7f * unit),
+        1.5f * unit,
+    )
+    drawLine(
+        color,
+        Offset(center.x + 1.8f * unit, center.y - 1f * unit),
+        Offset(center.x + 1.8f * unit, center.y + 7f * unit),
+        1.5f * unit,
+    )
 }
 
 private fun DrawScope.drawBottleIcon(color: Color, unit: Float) {

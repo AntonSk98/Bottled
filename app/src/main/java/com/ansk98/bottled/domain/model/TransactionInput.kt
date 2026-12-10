@@ -11,7 +11,7 @@ enum class TransactionInputError {
     CATEGORY_UNAVAILABLE,
 }
 
-/** A validated transaction amount, date, and active category. */
+/** A validated transaction amount, date, and category. */
 sealed interface TransactionInputResult {
     data class Valid(
         val amountCents: EuroCents,

@@ -13,4 +13,5 @@ data class ExpenseTransaction(
     val amountCents: EuroCents,
     val note: String?,
     val timestamp: Instant,
+    val isFromTemplate: Boolean = false,
 )

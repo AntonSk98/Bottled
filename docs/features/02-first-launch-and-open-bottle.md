@@ -13,7 +13,7 @@ app before this setup on a fresh installation.
 - The setup screen shall show its title and budget input without a descriptive
   subtitle, as specified by feature 14.
 - When setup completes, the system shall create one unsealed bottle for the
-  current calendar month.
+  current calendar month and apply matching templates as specified by feature 24.
 - If a bottle for the current month already exists when setup creates the
   first bottle, the system shall select it instead of creating a duplicate.
 - If setup cannot save or find the bottle because of a storage failure, the

@@ -185,6 +185,11 @@ internal fun TransactionPopupDialog(
                                     SwipeableTransactionRow(
                                         title = transaction.note?.takeIf(String::isNotBlank)
                                             ?: stringResource(R.string.transaction_untitled),
+                                        templateLabel = if (transaction.isFromTemplate) {
+                                            stringResource(R.string.transaction_template_badge)
+                                        } else {
+                                            null
+                                        },
                                         details = stringResource(
                                             R.string.transaction_popup_row,
                                             dateFormatter.format(viewModel.localDate(transaction.timestamp)),
@@ -217,12 +222,10 @@ internal fun TransactionPopupDialog(
 
     editorTransaction?.let { transaction ->
         state.bottle?.let { bottle ->
-            val currentArchivedCategory = state.categories
-                .firstOrNull { it.id == transaction.categoryId && it.isArchived }
             TransactionEditorDialog(
                 bottle = bottle,
                 transaction = transaction,
-                categories = state.availableCategories + listOfNotNull(currentArchivedCategory),
+                categories = state.availableCategories,
                 transactionDate = viewModel.localDate(transaction.timestamp),
                 defaultDate = viewModel.defaultDateForOpenBottle(bottle),
                 amountError = state.amountError,

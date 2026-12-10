@@ -9,7 +9,7 @@ changes and their verification.
 ## EARS requirements
 
 - When the user adds a transaction, the system shall require a positive euro
-  amount and one non-archived category.
+  amount and one category.
 - The add form shall start without a selected category and shall not select one
   automatically when the available categories change.
 - When the user opens the add or edit form, the system shall leave all inputs
@@ -30,14 +30,14 @@ changes and their verification.
 - The transaction form shall keep save and cancel accessible with the keyboard
   open.
 - The transaction form shall use one scroll area for the form and categories.
-- When no active category is available, the add-transaction form shall offer a
+- When no category is available, the add-transaction form shall offer a
   rounded plus action to category management and preserve the draft on return,
   as specified by feature 15.
 - The system shall allow a date only within the open bottle’s calendar month.
 - While a bottle is unsealed, the system shall allow transaction editing and
   deletion.
-- When editing a transaction in an archived category, the system shall retain
-  that category unless the user selects an active replacement.
+- When editing a transaction, the system shall retain its category unless the
+  user selects a replacement.
 - While a bottle is sealed, the system shall expose transactions read-only.
 
 ## Tasks

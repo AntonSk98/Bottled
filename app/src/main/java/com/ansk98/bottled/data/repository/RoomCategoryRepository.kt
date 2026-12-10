@@ -17,7 +17,7 @@ import java.time.YearMonth
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Room-backed category repository that retains archived rows and their stable IDs. */
+/** Room-backed category repository with safe deletion of referenced categories. */
 class RoomCategoryRepository(
     private val dao: CategoryDao,
 ) : CategoryRepository {
@@ -45,17 +45,11 @@ class RoomCategoryRepository(
         return dao.updateIfColorAvailable(categoryId, input.name, input.colorHex)
     }
 
-    override suspend fun archiveCategory(categoryId: Long): Boolean =
-        dao.archive(categoryId) > 0
-
-    override suspend fun restoreCategory(categoryId: Long): Boolean =
-        dao.restore(categoryId) > 0
-
     override suspend fun checkDeletion(categoryId: Long): CategoryDeletionResult =
-        dao.checkArchivedDeletion(categoryId, delete = false).toDomain()
+        dao.checkDeletion(categoryId, delete = false).toDomain()
 
-    override suspend fun deleteArchivedCategory(categoryId: Long): CategoryDeletionResult =
-        dao.checkArchivedDeletion(categoryId, delete = true).toDomain()
+    override suspend fun deleteCategory(categoryId: Long): CategoryDeletionResult =
+        dao.checkDeletion(categoryId, delete = true).toDomain()
 
     private fun CategoryDeletionCheck.toDomain(): CategoryDeletionResult = when (this) {
         CategoryDeletionCheck.Allowed -> CategoryDeletionResult.Allowed
@@ -64,6 +58,7 @@ class RoomCategoryRepository(
             bottles.map {
                 MonthlyBottle(it.id, YearMonth.parse(it.yearMonth), EuroCents(it.totalCapacityCents), it.isSealed)
             },
+            templates,
         )
     }
 
@@ -72,7 +67,6 @@ class RoomCategoryRepository(
         name = name,
         colorHex = colorHex,
         icon = icon,
-        isArchived = isArchived,
     )
 
     private suspend fun validateInput(
