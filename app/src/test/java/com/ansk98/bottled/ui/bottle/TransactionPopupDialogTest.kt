@@ -54,4 +54,24 @@ class TransactionPopupDialogTest {
 
         assertTrue(groups.isEmpty())
     }
+
+    @Test
+    fun popupGroupsPlaceHighestSpendingCategoryAtBottom() {
+        val lower = Category(1, "Food", "#FF0000", null)
+        val higher = Category(2, "Travel", "#0000FF", null)
+        val transactions = listOf(
+            ExpenseTransaction(10, 20, lower.id, EuroCents(250), "Lunch", Instant.EPOCH),
+            ExpenseTransaction(11, 20, higher.id, EuroCents(500), "Train", Instant.EPOCH),
+            ExpenseTransaction(12, 20, higher.id, EuroCents(300), "Taxi", Instant.EPOCH),
+        )
+
+        val groups = buildTransactionPopupGroups(
+            categories = listOf(higher, lower),
+            transactions = transactions,
+            unknownCategoryName = "Unknown",
+        )
+
+        assertEquals(listOf(lower.id, higher.id), groups.map(TransactionPopupGroup::categoryId))
+        assertEquals(listOf(250L, 800L), groups.map(TransactionPopupGroup::totalSpendingCents))
+    }
 }

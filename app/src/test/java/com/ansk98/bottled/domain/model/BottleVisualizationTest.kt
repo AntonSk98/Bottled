@@ -23,11 +23,23 @@ class BottleVisualizationTest {
             listOf(category(1, 25), category(2, 50)),
         )
 
-        assertEquals(0.25, geometry.layers[0].endFraction, 0.0)
-        assertEquals(0.25, geometry.layers[1].startFraction, 0.0)
+        assertEquals(0.5, geometry.layers[0].endFraction, 0.0)
+        assertEquals(0.5, geometry.layers[1].startFraction, 0.0)
         assertEquals(0.75, geometry.layers[1].endFraction, 0.0)
         assertEquals(0.75, geometry.fillFraction, 0.0)
         assertEquals(EuroCents(0), geometry.overflowCents)
+    }
+
+    @Test
+    fun calculateBottleVisualization_placesHighestSpendingCategoryAtBase() {
+        val geometry = calculateBottleVisualization(
+            EuroCents(100),
+            listOf(category(1, 25), category(2, 50)),
+        )
+
+        assertEquals(listOf(2L, 1L), geometry.layers.map { it.category.categoryId })
+        assertEquals(0.0, geometry.layers.first().startFraction, 0.0)
+        assertEquals(0.5, geometry.layers.first().endFraction, 0.0)
     }
 
     @Test
@@ -41,10 +53,12 @@ class BottleVisualizationTest {
         val geometry = calculateBottleVisualization(EuroCents(100), categories)
 
         assertEquals(categories.size, geometry.layers.size)
-        assertEquals(0.0, geometry.layers[0].endFraction, 0.0)
-        assertEquals(0.0, geometry.layers[1].startFraction, 0.0)
-        assertEquals(0.2, geometry.layers[2].startFraction, 0.0)
-        assertEquals(0.5, geometry.layers[2].endFraction, 0.0)
+        assertEquals(listOf(3L, 2L, 1L, 4L), geometry.layers.map { it.category.categoryId })
+        assertEquals(0.0, geometry.layers[0].startFraction, 0.0)
+        assertEquals(0.3, geometry.layers[0].endFraction, 0.0)
+        assertEquals(0.3, geometry.layers[1].startFraction, 0.0)
+        assertEquals(0.5, geometry.layers[1].endFraction, 0.0)
+        assertEquals(0.5, geometry.layers[2].startFraction, 0.0)
         assertEquals(0.5, geometry.layers[3].startFraction, 0.0)
     }
 
@@ -68,7 +82,7 @@ class BottleVisualizationTest {
             EuroCents(0),
             listOf(category(1, 1), category(2, 3)),
         )
-        assertEquals(0.25, zeroCapacity.layers[0].endFraction, 0.0)
+        assertEquals(0.75, zeroCapacity.layers[0].endFraction, 0.0)
         assertEquals(1.0, zeroCapacity.layers[1].endFraction, 0.0)
         assertEquals(1.0, zeroCapacity.fillFraction, 0.0)
         assertEquals(EuroCents(4), zeroCapacity.overflowCents)

@@ -144,10 +144,7 @@ internal fun TransactionPopupDialog(
                     Text(stringResource(R.string.transactions_empty))
                 } else {
                     groups.forEach { group ->
-                        val categoryTotal = group.transactions.fold(0L) { total, transaction ->
-                            val cents = transaction.amountCents.cents
-                            if (Long.MAX_VALUE - total < cents) Long.MAX_VALUE else total + cents
-                        }
+                        val categoryTotal = group.totalSpendingCents
                         val isExpanded = expandedCategoryId == group.categoryId
                         val bringIntoViewRequester = remember(group.categoryId) {
                             BringIntoViewRequester()
@@ -321,6 +318,7 @@ internal data class TransactionPopupGroup(
     val name: String,
     val colorHex: String?,
     val transactions: List<ExpenseTransaction>,
+    val totalSpendingCents: Long,
 )
 
 internal fun latestTransactionTimestamp(transactions: List<ExpenseTransaction>): Instant? =
@@ -333,14 +331,22 @@ internal fun buildTransactionPopupGroups(
 ): List<TransactionPopupGroup> {
     val transactionsByCategory = transactions.groupBy(ExpenseTransaction::categoryId)
     val categoriesById = categories.associateBy(Category::id)
+    fun totalSpendingCents(groupedTransactions: List<ExpenseTransaction>): Long =
+        groupedTransactions.fold(0L) { total, transaction ->
+            val cents = transaction.amountCents.cents
+            if (Long.MAX_VALUE - total < cents) Long.MAX_VALUE else total + cents
+        }
+
     return categories
         .filter { category -> transactionsByCategory.containsKey(category.id) }
         .map { category ->
+            val categoryTransactions = transactionsByCategory.getValue(category.id)
             TransactionPopupGroup(
                 categoryId = category.id,
                 name = category.name,
                 colorHex = category.colorHex,
-                transactions = transactionsByCategory.getValue(category.id),
+                transactions = categoryTransactions,
+                totalSpendingCents = totalSpendingCents(categoryTransactions),
             )
         }
         .plus(
@@ -352,8 +358,13 @@ internal fun buildTransactionPopupGroups(
                         name = unknownCategoryName,
                         colorHex = null,
                         transactions = groupedTransactions,
+                        totalSpendingCents = totalSpendingCents(groupedTransactions),
                     )
                 },
         )
-        .sortedBy(TransactionPopupGroup::name)
+        .sortedWith(
+            compareBy<TransactionPopupGroup> { it.totalSpendingCents }
+                .thenByDescending(TransactionPopupGroup::name)
+                .thenByDescending(TransactionPopupGroup::categoryId),
+        )
 }

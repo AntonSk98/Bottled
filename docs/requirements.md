@@ -272,24 +272,28 @@ monthly shelf, and sealed months stay read-only.
 10. Tapping the bottle, including any band, shall open that popup with all
     categories collapsed. The bottle screen shall not add a separate action
     for opening expenses.
-11. The shelf shall show sealed and unsealed bottles with month labels and the
+11. The bottle shall stack category bands from highest total spending at the
+    bottom to lowest at the top. The transactions popup shall list category
+    groups from lowest total spending at the top to highest at the bottom, so
+    both surfaces place the highest-spending category at the bottom.
+12. The shelf shall show sealed and unsealed bottles with month labels and the
     same active/sealed and within-capacity/overflowing visual states as the
     bottle screen.
-12. Tapping a shelf bottle shall navigate to the bottle screen with that bottle
+13. Tapping a shelf bottle shall navigate to the bottle screen with that bottle
    selected, without opening the transactions popup.
-13. The shelf shall group bottles by calendar year.
-14. The shelf shall order year groups and bottles within each group newest first.
-15. The shelf shall omit months for which no bottle exists.
-16. The app shall use its mint-green light appearance regardless of the
+14. The shelf shall group bottles by calendar year.
+15. The shelf shall order year groups and bottles within each group newest first.
+16. The shelf shall omit months for which no bottle exists.
+17. The app shall use its mint-green light appearance regardless of the
     device's dark-mode or dynamic-color settings.
-17. When the user swipes an open bottle's transaction right, the popup shall
+18. When the user swipes an open bottle's transaction right, the popup shall
     reveal an edit icon; swiping left shall reveal a delete icon. Tapping the
     edit icon shall open the editor, and tapping delete shall request
     confirmation. Tapping the transaction itself shall not open the editor.
-18. When system Back is invoked from a top-level screen other than Bottle, the
+19. When system Back is invoked from a top-level screen other than Bottle, the
     system shall navigate to Bottle. When system Back is invoked on Bottle,
     the system shall close the app immediately.
-19. When the user taps the bottle month and year, the system shall open a
+20. When the user taps the bottle month and year, the system shall open a
     month/year picker. It shall select an existing bottle for the chosen month;
     if none exists, it shall ask for explicit confirmation before creating a
     bottle for that month with the selected bottle's capacity and matching
@@ -297,14 +301,14 @@ monthly shelf, and sealed months stay read-only.
     user cancels, the system shall leave the selected bottle unchanged and
     create no bottle. The picker shall disable months after the current local
     month. Existing future bottles shall remain accessible from the shelf.
-20. The shelf shall label an unsealed bottle as active rather than open.
-21. The bottle, shelf, category-management, and transaction surfaces shall use
+21. The shelf shall label an unsealed bottle as active rather than open.
+22. The bottle, shelf, category-management, and transaction surfaces shall use
     a cohesive, sophisticated mint-light visual style with clear hierarchy,
     deliberate spacing, restrained motion, and polished controls while
     preserving the hand-drawn cartoon bottle artwork.
-22. The shelf shall adapt its number of columns to the available width and
+23. The shelf shall adapt its number of columns to the available width and
     text size, keeping bottle labels readable without horizontal scrolling.
-23. The bottle's remaining amount shall be visually prominent. The transactions
+24. The bottle's remaining amount shall be visually prominent. The transactions
     popup shall identify categories by name and amount, without relying on color
     alone.
 

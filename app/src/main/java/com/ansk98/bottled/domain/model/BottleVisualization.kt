@@ -1,6 +1,6 @@
 package com.ansk98.bottled.domain.model
 
-/** Spending for one category, supplied in the order used to stack bottle layers. */
+/** Spending for one category, which is stacked by total spending at the bottle base. */
 data class BottleCategorySpending(
     val categoryId: Long,
     val name: String,
@@ -26,8 +26,8 @@ data class BottleVisualizationGeometry(
 }
 
 /**
- * Calculates layer heights against capacity; overflow extends beyond the bottle's fill area
- * and is clipped by the drawing surface.
+ * Calculates layer heights against capacity, stacking highest-spending categories at the base.
+ * Overflow extends beyond the bottle's fill area and is clipped by the drawing surface.
  *
  * When capacity is zero, positive category totals share the bottle height proportionally.
  *
@@ -47,8 +47,12 @@ fun calculateBottleVisualization(
         if (Long.MAX_VALUE - total < amount) Long.MAX_VALUE else total + amount
     }
     var cumulativeFraction = 0.0
-    val zeroCapacityTotal = categories.sumOf { it.spendingCents.cents.toDouble() }
-    val layers = categories.map { category ->
+    val orderedCategories = categories.sortedWith(
+        compareByDescending<BottleCategorySpending> { it.spendingCents.cents }
+            .thenBy(BottleCategorySpending::name),
+    )
+    val zeroCapacityTotal = orderedCategories.sumOf { it.spendingCents.cents.toDouble() }
+    val layers = orderedCategories.map { category ->
         val start = cumulativeFraction
         val amountFraction = when {
             capacityCents.cents > 0 ->
