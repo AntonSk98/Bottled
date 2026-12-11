@@ -31,6 +31,13 @@ interface TransactionDao {
     )
     fun observeTransactions(bottleId: Long): Flow<List<TransactionEntity>>
 
+    /** Emits distinct non-empty transaction titles from every bottle. */
+    @Query(
+        "SELECT DISTINCT note FROM transactions " +
+            "WHERE note IS NOT NULL AND TRIM(note) <> '' ORDER BY note COLLATE NOCASE ASC",
+    )
+    fun observeTransactionTitles(): Flow<List<String>>
+
     /** Returns the requested bottle only while it is unsealed. */
     @Query(
         "SELECT * FROM monthly_bottles " +

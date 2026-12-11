@@ -32,17 +32,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
@@ -52,6 +58,7 @@ import com.ansk98.bottled.domain.model.Category
 import com.ansk98.bottled.domain.model.ExpenseTransaction
 import com.ansk98.bottled.domain.model.MonthlyBottle
 import com.ansk98.bottled.domain.model.TransactionInputError
+import com.ansk98.bottled.domain.model.matchingTransactionTitles
 import com.ansk98.bottled.ui.BottledIcon
 import com.ansk98.bottled.ui.BottledIconType
 import com.ansk98.bottled.ui.formatting.EuroAmountInputError
@@ -71,6 +78,7 @@ internal fun TransactionEditorDialog(
     bottle: MonthlyBottle,
     transaction: ExpenseTransaction?,
     categories: List<Category>,
+    titleSuggestions: List<String>,
     transactionDate: LocalDate?,
     defaultDate: LocalDate,
     amountError: EuroAmountInputError?,
@@ -84,11 +92,17 @@ internal fun TransactionEditorDialog(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val focusManager = LocalFocusManager.current
+    val titleFocusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
     var amount by rememberSaveable(transaction?.id, bottle.id) {
         mutableStateOf(transaction?.amountCents?.formatAsAmountInput(locale) ?: "")
     }
-    var note by rememberSaveable(transaction?.id, bottle.id) {
-        mutableStateOf(transaction?.note.orEmpty())
+    var titleFieldValue by rememberSaveable(
+        transaction?.id,
+        bottle.id,
+        stateSaver = TextFieldValue.Saver,
+    ) {
+        mutableStateOf(TextFieldValue(transaction?.note.orEmpty()))
     }
     var selectedCategoryId by rememberSaveable(transaction?.id, bottle.id) {
         mutableLongStateOf(
@@ -103,6 +117,7 @@ internal fun TransactionEditorDialog(
     val selectedDate = LocalDate.ofEpochDay(selectedDateEpochDay)
     var isDatePickerOpen by rememberSaveable { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val matchingTitles = matchingTransactionTitles(titleSuggestions, titleFieldValue.text)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -121,22 +136,47 @@ internal fun TransactionEditorDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                OutlinedTextField(
-                    modifier = Modifier.fillMaxWidth(),
-                    value = note,
-                    onValueChange = {
-                        note = it
-                        onInputChanged()
-                    },
-                    label = { Text(stringResource(R.string.transaction_title_label)) },
-                    isError = inputError == TransactionInputError.TITLE_REQUIRED,
-                    supportingText = if (inputError == TransactionInputError.TITLE_REQUIRED) {
-                        { Text(stringResource(R.string.transaction_error_title)) }
-                    } else {
-                        null
-                    },
-                    singleLine = true,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedTextField(
+                        modifier = Modifier.fillMaxWidth().focusRequester(titleFocusRequester),
+                        value = titleFieldValue,
+                        onValueChange = {
+                            titleFieldValue = it
+                            onInputChanged()
+                        },
+                        label = { Text(stringResource(R.string.transaction_title_label)) },
+                        isError = inputError == TransactionInputError.TITLE_REQUIRED,
+                        supportingText = if (inputError == TransactionInputError.TITLE_REQUIRED) {
+                            { Text(stringResource(R.string.transaction_error_title)) }
+                        } else {
+                            null
+                        },
+                        singleLine = true,
+                    )
+                    if (matchingTitles.isNotEmpty()) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            matchingTitles.forEach { title ->
+                                FilterChip(
+                                    selected = false,
+                                    onClick = {
+                                        titleFieldValue = TextFieldValue(
+                                            text = title,
+                                            selection = TextRange(title.length),
+                                        )
+                                        titleFocusRequester.requestFocus()
+                                        keyboardController?.show()
+                                        onInputChanged()
+                                    },
+                                    label = { Text(title) },
+                                )
+                            }
+                        }
+                    }
+                }
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
                     value = amount,
@@ -267,7 +307,7 @@ internal fun TransactionEditorDialog(
                                 amount,
                                 selectedCategoryId,
                                 selectedDate,
-                                note,
+                                titleFieldValue.text,
                                 locale,
                             )
                         ) {

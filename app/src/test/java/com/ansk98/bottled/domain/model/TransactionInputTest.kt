@@ -3,6 +3,7 @@ package com.ansk98.bottled.domain.model
 import java.time.LocalDate
 import java.time.YearMonth
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TransactionInputTest {
@@ -106,5 +107,26 @@ class TransactionInputTest {
             month.atDay(1),
             defaultTransactionDate(LocalDate.of(2026, 11, 30), month),
         )
+    }
+
+    @Test
+    fun matchingTransactionTitles_returnsUniqueCaseInsensitiveSubstringMatches() {
+        assertEquals(
+            listOf("Edeka", "Edelweiss", "Restaurant PL"),
+            matchingTransactionTitles(
+                listOf("Edeka", "Edeka", "edeka", "Edelweiss", "Restaurant PL", ""),
+                "e",
+            ),
+        )
+        assertEquals(
+            listOf("Restaurant PL"),
+            matchingTransactionTitles(listOf("Edeka", "Restaurant PL"), "pl"),
+        )
+    }
+
+    @Test
+    fun matchingTransactionTitles_omitsEmptyAndAlreadyCompletedInput() {
+        assertTrue(matchingTransactionTitles(listOf("Edeka", "Restaurant PL"), "").isEmpty())
+        assertTrue(matchingTransactionTitles(listOf("Edeka"), " edeka ").isEmpty())
     }
 }

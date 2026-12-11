@@ -46,6 +46,9 @@ class RoomTransactionRepository(
             transactions.map { transaction -> transaction.toDomain() }
         }
 
+    override fun observeTransactionTitles(): Flow<List<String>> =
+        dao.observeTransactionTitles()
+
     override suspend fun createTransaction(
         bottleId: Long,
         categoryId: Long,

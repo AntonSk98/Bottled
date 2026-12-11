@@ -105,6 +105,21 @@ class RoomTransactionRepositoryTest {
     }
 
     @Test
+    fun observeTransactionTitles_emitsDistinctTitlesAcrossBottles() = runBlocking {
+        val january = bottleRepository.createOpenBottle(YearMonth.of(2026, 1), EuroCents(1_000))
+        val february = bottleRepository.createOpenBottle(YearMonth.of(2026, 2), EuroCents(1_000))
+        val food = categoryRepository.createCategory("Food", CategoryColor.CORAL.hex)
+        repository.createTransaction(january.id, food.id, EuroCents(300), "Edeka", LocalDate.of(2026, 1, 1))
+        repository.createTransaction(january.id, food.id, EuroCents(500), "Restaurant PL", LocalDate.of(2026, 1, 2))
+        repository.createTransaction(february.id, food.id, EuroCents(100), "Edeka", LocalDate.of(2026, 2, 1))
+
+        assertEquals(
+            listOf("Edeka", "Restaurant PL"),
+            repository.observeTransactionTitles().first(),
+        )
+    }
+
+    @Test
     fun createTransaction_rejectsNonPositiveAmountsAndDatesOutsideBottleMonth() = runBlocking {
         val bottle = bottleRepository.createOpenBottle(
             YearMonth.of(2026, 12),

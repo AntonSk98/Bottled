@@ -268,6 +268,7 @@ internal fun TransactionPopupDialog(
                 bottle = bottle,
                 transaction = transaction,
                 categories = state.availableCategories,
+                titleSuggestions = state.titleSuggestions,
                 transactionDate = viewModel.localDate(transaction.timestamp),
                 defaultDate = viewModel.defaultDateForOpenBottle(bottle),
                 amountError = state.amountError,

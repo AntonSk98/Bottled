@@ -499,6 +499,7 @@ private fun OpenBottleContent(
             bottle = state.bottle,
             transaction = null,
             categories = transactionState.availableCategories,
+            titleSuggestions = transactionState.titleSuggestions,
             transactionDate = null,
             defaultDate = transactionViewModel.defaultDateForOpenBottle(state.bottle),
             amountError = transactionState.amountError,

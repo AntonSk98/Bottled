@@ -105,6 +105,10 @@ monthly shelf, and sealed months stay read-only.
     needed). On creation of a template, the user chooses separately whether to
     apply it to each matching open bottle. Existing generated transactions
     remain unchanged when their template is edited or deleted.
+20. **Transaction title suggestions:** While entering a transaction title, the
+    app suggests matching titles already used by transactions across bottles.
+    Suggestions help repeat common expenses without restricting manual title
+    entry.
 
 ## Actors
 
@@ -204,6 +208,12 @@ monthly shelf, and sealed months stay read-only.
     category.
 11. The transactions popup shall visibly identify transactions generated from
     templates, including after a template is edited or deleted.
+12. While the user types a transaction title, the system shall suggest
+    matching titles from existing transactions across bottles, including
+    matches anywhere within the title regardless of case. Suggestions shall
+    update as the title changes, wrap using the app's chip style, and allow
+    selecting a match to replace the entire title without dismissing the
+    keyboard.
 
 ### Transaction templates
 

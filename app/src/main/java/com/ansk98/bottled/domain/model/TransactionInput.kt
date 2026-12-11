@@ -2,6 +2,7 @@ package com.ansk98.bottled.domain.model
 
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.Locale
 
 /** Validation failures for adding or editing a transaction. */
 enum class TransactionInputError {
@@ -45,3 +46,17 @@ fun validateTransactionInput(
 /** Uses today when valid, otherwise clamps it to the nearest date in the bottle month. */
 fun defaultTransactionDate(today: LocalDate, bottleMonth: YearMonth): LocalDate =
     today.coerceIn(bottleMonth.atDay(1), bottleMonth.atEndOfMonth())
+
+/** Returns distinct case-insensitive substring matches for a transaction title. */
+fun matchingTransactionTitles(titles: List<String>, input: String): List<String> {
+    val query = input.trim()
+    if (query.isEmpty()) return emptyList()
+
+    val seen = mutableSetOf<String>()
+    return titles.filter { title ->
+        title.isNotBlank() &&
+        title.contains(query, ignoreCase = true) &&
+        !title.equals(query, ignoreCase = true) &&
+        seen.add(title.lowercase(Locale.ROOT))
+    }
+}

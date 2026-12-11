@@ -138,6 +138,8 @@ class TransactionManagementViewModelTest {
         var writes = 0
         override fun observeBottleCategorySpending() = flowOf(emptyMap<Long, List<BottleCategorySpending>>())
         override fun observeTransactions(bottleId: Long) = flowOf(initialTransactions)
+        override fun observeTransactionTitles() =
+            flowOf(initialTransactions.mapNotNull { it.note }.distinct())
         override suspend fun createTransaction(
             bottleId: Long, categoryId: Long, amountCents: EuroCents, note: String?, date: LocalDate,
         ): ExpenseTransaction {

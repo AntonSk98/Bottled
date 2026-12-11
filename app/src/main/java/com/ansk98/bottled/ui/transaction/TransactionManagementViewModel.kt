@@ -51,6 +51,7 @@ data class TransactionManagementUiState(
     val bottle: MonthlyBottle? = null,
     val categories: List<Category> = emptyList(),
     val transactions: List<ExpenseTransaction> = emptyList(),
+    val titleSuggestions: List<String> = emptyList(),
     val amountError: EuroAmountInputError? = null,
     val inputError: TransactionInputError? = null,
     val operationError: TransactionManagementError? = null,
@@ -91,6 +92,11 @@ class TransactionManagementViewModel(
         viewModelScope.launch {
             categoryRepository.observeCategories().collect { categories ->
                 _uiState.update { it.copy(categories = categories) }
+            }
+        }
+        viewModelScope.launch {
+            transactionRepository.observeTransactionTitles().collect { titles ->
+                _uiState.update { it.copy(titleSuggestions = titles) }
             }
         }
         viewModelScope.launch {

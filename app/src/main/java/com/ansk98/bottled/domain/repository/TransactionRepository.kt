@@ -26,6 +26,9 @@ interface TransactionRepository {
     /** Emits a bottle's transactions newest first. */
     fun observeTransactions(bottleId: Long): Flow<List<ExpenseTransaction>>
 
+    /** Emits distinct non-empty titles used by transactions across all bottles. */
+    fun observeTransactionTitles(): Flow<List<String>>
+
     /** Adds a positive expense with a non-blank title to an open bottle and category. */
     suspend fun createTransaction(
         bottleId: Long,
