@@ -45,21 +45,24 @@ Create recurring templates from the settings menu to prefill matching months.
 ### Record an expense
 
 Enter a title and amount, choose a category, and select the spending date.
+Matching titles from previous expenses appear as optional suggestions while
+you type.
 
-![Adding a categorized expense](docs/screenshots/add-expense.png)
+![Expense form showing a matching saved-title suggestion](docs/screenshots/add-expense.png)
 
 ### See what remains
 
 Colored layers show category spending, while the empty space represents your
 remaining budget.
 
-![Monthly bottle showing spending and remaining budget](docs/screenshots/monthly-bottle.png)
+![Monthly bottle with category layers ordered by spending](docs/screenshots/monthly-bottle.png)
 
 ### Explore your spending
 
-Tap the bottle to see expenses and totals grouped by category.
+Tap the bottle to see expenses and totals grouped by category, ordered from
+the lowest-spending category to the highest.
 
-![Expenses grouped by category](docs/screenshots/transactions-popup.png)
+![Category totals ordered from lowest spending to highest](docs/screenshots/transactions-popup.png)
 
 ### Browse your shelf
 
@@ -78,10 +81,14 @@ changing.
 
 - **Set your capacity:** choose a monthly budget and adjust it when life changes.
 - **See your spending:** add expenses to color-coded categories and watch the
-  bottle fill. If spending exceeds your budget, the bottle shows it.
+  bottle fill. Categories are ordered by spending, and the highest-spending
+  category sits at the bottom of the bottle. If spending exceeds your budget,
+  the bottle shows it.
 - **Keep your history:** explore your monthly bottles on the shelf. Close a
   bottle when you want it read-only, and reopen it if you need to make changes.
 - **Save time:** create recurring expense templates to fill matching new bottles.
+- **Reuse expense titles:** get optional suggestions from titles you've used
+  before as you type.
 - **Make it yours:** create and color your own categories.
 - **Stay offline:** Bottled works without internet access or an account. It
   supports euros and follows your device language in English or German.
