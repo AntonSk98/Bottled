@@ -256,6 +256,9 @@ monthly shelf, and sealed months stay read-only.
    Categories without transactions shall not appear in the popup. When the
    bottle has transactions, the popup shall show the latest transaction date
    beneath its title; it shall omit the date for an empty bottle.
+   When a category expands, the popup shall position its heading and the
+   beginning of its transactions in view, including when another category
+   collapses.
 10. Tapping the bottle, including any band, shall open that popup with all
     categories collapsed. The bottle screen shall not add a separate action
     for opening expenses.

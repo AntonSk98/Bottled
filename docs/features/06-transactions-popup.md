@@ -31,6 +31,9 @@ and sealed bottles.
 - When the user taps a category row, the system shall toggle its expansion.
 - When a category row expands, the system shall show each transaction’s title,
   date, and amount.
+- When a category expands, the popup shall position its heading and the
+  beginning of its transactions in view, including when another category
+  collapses.
 - The popup shall identify template-generated transactions, as specified by
   feature 24.
 - When the user swipes an open-bottle transaction right, the popup shall reveal
@@ -47,6 +50,11 @@ and sealed bottles.
 
 Agent status: Complete (Copilot)
 
+- [x] Keep the expanded category and beginning of its transactions in view
+  when switching categories.
+- [x] Run the relevant local JVM build.
+- [x] Manually verify switching between categories with long transaction
+  lists, including open and sealed bottles and enlarged text.
 - [x] Add visible and accessible category expansion and collapse indicators.
 - [x] Run the relevant local JVM build.
 - [x] Manually verify category indicators and expand/collapse actions in the

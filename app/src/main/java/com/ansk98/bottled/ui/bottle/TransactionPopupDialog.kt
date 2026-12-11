@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -26,11 +28,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +55,7 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Shows transactions grouped by category with editing and deletion for open bottles. */
@@ -65,6 +70,7 @@ internal fun TransactionPopupDialog(
 ) {
     var editorTransaction by remember { mutableStateOf<ExpenseTransaction?>(null) }
     var deleteCandidate by remember { mutableStateOf<ExpenseTransaction?>(null) }
+    var categoryToReveal by remember { mutableStateOf<Long?>(null) }
     val coroutineScope = rememberCoroutineScope()
     val canEdit = state.bottle?.isSealed == false && !state.isLoading && !state.isSaving
     val transactionsByCategory = state.transactions.groupBy(ExpenseTransaction::categoryId)
@@ -100,6 +106,34 @@ internal fun TransactionPopupDialog(
             }
         },
         text = {
+            @Composable
+            fun TransactionRow(transaction: ExpenseTransaction) {
+                SwipeableTransactionRow(
+                    title = transaction.note?.takeIf(String::isNotBlank)
+                        ?: stringResource(R.string.transaction_untitled),
+                    templateLabel = if (transaction.isFromTemplate) {
+                        stringResource(R.string.transaction_template_badge)
+                    } else {
+                        null
+                    },
+                    details = stringResource(
+                        R.string.transaction_popup_row,
+                        dateFormatter.format(viewModel.localDate(transaction.timestamp)),
+                        transaction.amountCents.formatForUi(locale),
+                    ),
+                    enabled = canEdit,
+                    onEdit = {
+                        viewModel.clearErrors()
+                        editorTransaction = transaction
+                    },
+                    onDelete = {
+                        viewModel.clearErrors()
+                        deleteCandidate = transaction
+                    },
+                    modifier = Modifier.padding(start = 20.dp),
+                )
+            }
+
             Column(
                 modifier = Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -115,6 +149,19 @@ internal fun TransactionPopupDialog(
                             if (Long.MAX_VALUE - total < cents) Long.MAX_VALUE else total + cents
                         }
                         val isExpanded = expandedCategoryId == group.categoryId
+                        val bringIntoViewRequester = remember(group.categoryId) {
+                            BringIntoViewRequester()
+                        }
+                        var isPlaced by remember(group.categoryId, isExpanded) {
+                            mutableStateOf(false)
+                        }
+                        LaunchedEffect(group.categoryId, isExpanded, categoryToReveal) {
+                            if (isExpanded && categoryToReveal == group.categoryId) {
+                                snapshotFlow { isPlaced }.first { it }
+                                bringIntoViewRequester.bringIntoView()
+                                categoryToReveal = null
+                            }
+                        }
                         val categoryStateDescription = stringResource(
                             if (isExpanded) {
                                 R.string.transactions_category_expanded
@@ -129,83 +176,78 @@ internal fun TransactionPopupDialog(
                                 R.string.transactions_category_expand
                             },
                         )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .semantics { stateDescription = categoryStateDescription }
-                                .clickable(
-                                    role = Role.Button,
-                                    onClickLabel = categoryActionLabel,
-                                ) { onCategoryClick(group.categoryId) },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            group.colorHex?.let { hex ->
-                                Box(
+                        key(group.categoryId, isExpanded) {
+                            Column(
+                                modifier = Modifier
+                                    .bringIntoViewRequester(bringIntoViewRequester)
+                                    .onGloballyPositioned { isPlaced = true },
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Row(
                                     modifier = Modifier
-                                        .size(12.dp)
-                                        .background(Color(hex.toColorInt()), CircleShape),
-                                )
-                            }
-                            Text(
-                                text = group.name,
-                                modifier = Modifier.weight(1f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            Text(
-                                text = EuroCents(categoryTotal).formatForUi(locale),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                            val indicatorColor = MaterialTheme.colorScheme.onSurfaceVariant
-                            Canvas(modifier = Modifier.size(20.dp)) {
-                                val upper = size.height * if (isExpanded) 0.62f else 0.38f
-                                val lower = size.height * if (isExpanded) 0.38f else 0.62f
-                                drawLine(
-                                    color = indicatorColor,
-                                    start = Offset(size.width * 0.25f, upper),
-                                    end = Offset(size.width * 0.5f, lower),
-                                    strokeWidth = 2.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                )
-                                drawLine(
-                                    color = indicatorColor,
-                                    start = Offset(size.width * 0.5f, lower),
-                                    end = Offset(size.width * 0.75f, upper),
-                                    strokeWidth = 2.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                )
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .semantics { stateDescription = categoryStateDescription }
+                                        .clickable(
+                                            role = Role.Button,
+                                            onClickLabel = categoryActionLabel,
+                                        ) {
+                                            categoryToReveal =
+                                                if (isExpanded) null else group.categoryId
+                                            onCategoryClick(group.categoryId)
+                                        },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    group.colorHex?.let { hex ->
+                                        Box(
+                                            modifier = Modifier
+                                                .size(12.dp)
+                                                .background(Color(hex.toColorInt()), CircleShape),
+                                        )
+                                    }
+                                    Text(
+                                        text = group.name,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = MaterialTheme.typography.titleSmall,
+                                    )
+                                    Text(
+                                        text = EuroCents(categoryTotal).formatForUi(locale),
+                                        style = MaterialTheme.typography.labelLarge,
+                                    )
+                                    val indicatorColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                    Canvas(modifier = Modifier.size(20.dp)) {
+                                        val upper = size.height * if (isExpanded) 0.62f else 0.38f
+                                        val lower = size.height * if (isExpanded) 0.38f else 0.62f
+                                        drawLine(
+                                            color = indicatorColor,
+                                            start = Offset(size.width * 0.25f, upper),
+                                            end = Offset(size.width * 0.5f, lower),
+                                            strokeWidth = 2.dp.toPx(),
+                                            cap = StrokeCap.Round,
+                                        )
+                                        drawLine(
+                                            color = indicatorColor,
+                                            start = Offset(size.width * 0.5f, lower),
+                                            end = Offset(size.width * 0.75f, upper),
+                                            strokeWidth = 2.dp.toPx(),
+                                            cap = StrokeCap.Round,
+                                        )
+                                    }
+                                }
+                                if (isExpanded) {
+                                    group.transactions.firstOrNull()?.let { transaction ->
+                                        key(transaction.id) { TransactionRow(transaction) }
+                                    }
+                                }
                             }
                         }
                         if (isExpanded) {
-                            group.transactions.forEach { transaction ->
+                            group.transactions.drop(1).forEach { transaction ->
                                 key(transaction.id) {
-                                    SwipeableTransactionRow(
-                                        title = transaction.note?.takeIf(String::isNotBlank)
-                                            ?: stringResource(R.string.transaction_untitled),
-                                        templateLabel = if (transaction.isFromTemplate) {
-                                            stringResource(R.string.transaction_template_badge)
-                                        } else {
-                                            null
-                                        },
-                                        details = stringResource(
-                                            R.string.transaction_popup_row,
-                                            dateFormatter.format(viewModel.localDate(transaction.timestamp)),
-                                            transaction.amountCents.formatForUi(locale),
-                                        ),
-                                        enabled = canEdit,
-                                        onEdit = {
-                                            viewModel.clearErrors()
-                                            editorTransaction = transaction
-                                        },
-                                        onDelete = {
-                                            viewModel.clearErrors()
-                                            deleteCandidate = transaction
-                                        },
-                                        modifier = Modifier.padding(start = 20.dp),
-                                    )
+                                    TransactionRow(transaction)
                                 }
                             }
                         }
