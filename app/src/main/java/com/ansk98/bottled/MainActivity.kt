@@ -8,6 +8,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.viewModels
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -211,7 +212,7 @@ class MainActivity : ComponentActivity() {
                         if (showTemplateManagement) {
                             TemplateManagementScreen(
                                 viewModel = templateManagementViewModel,
-                                modifier = contentModifier,
+                                modifier = contentModifier.consumeWindowInsets(innerPadding),
                             )
                         } else if (showCategoryManagement) {
                             CategoryManagementScreen(

@@ -13,6 +13,9 @@ templates and apply them to matching bottles without changing sealed history.
   and positive whole-month interval, defaulting to one month.
 - When choosing a template's start date, the system shall provide a date
   picker instead of requiring a typed date.
+- While the keyboard is open in template management, the form shall use the
+  available space above it without an extra navigation-bar-sized gap and
+  shall remain scrollable to all fields and actions.
 - A template shall match its start month and every Nth month thereafter.
 - When a bottle is created, the system shall apply each matching template as a
   normal transaction dated on the template day of that month, clamped to the
@@ -35,7 +38,7 @@ templates and apply them to matching bottles without changing sealed history.
 
 ## Tasks
 
-Agent status: Complete (Copilot)
+Agent status: In progress (Copilot)
 
 - [x] Implement and test the template recurrence rule.
 - [x] Implement template persistence, migration, and atomic bottle
@@ -47,3 +50,7 @@ Agent status: Complete (Copilot)
 - [x] Run the relevant local JVM build and tests.
 - [x] Manually verify template management, prompts, transaction identification,
   category deletion, and sealed bottles in English and German.
+- [x] Correct template form keyboard insets and run the relevant JVM tests.
+- [ ] Manually verify that the form uses the available space and all fields
+  and actions remain reachable with the keyboard open.
+  Blocker: Full field and action reachability has not been confirmed.
